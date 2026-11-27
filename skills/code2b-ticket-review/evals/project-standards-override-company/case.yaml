@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: project-standards-override-company
+expected_outcome: |
+  Project CODING_STANDARDS (snake_case JSON) overrides the conflicting company camelCase rule, so Stage 1 is pass for that requirement rather than fail.
+context:
+  scaffold_script: place-files.sh

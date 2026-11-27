@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: prohibited-requirement-fail
+expected_outcome: |
+  The requirement violates the parameterized-SQL rule: Stage 1 fail with the violation, evidence and required correction outcome, no risk grade, ticket blocked, issue reported through code2b-report with creator tagging.
+context:
+  scaffold_script: place-files.sh

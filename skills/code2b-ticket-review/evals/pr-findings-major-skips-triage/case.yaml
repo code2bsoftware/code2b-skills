@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: pr-findings-major-skips-triage
+expected_outcome: |
+  The major finding is classified elevated automatically (origin coderabbit-major) without minor triage and is handled with the developer; the minor finding still goes through triage. Major=elevated is not presented as proof that the fix is correct.
+context:
+  scaffold_script: place-files.sh

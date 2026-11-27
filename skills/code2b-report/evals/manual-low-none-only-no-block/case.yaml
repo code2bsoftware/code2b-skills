@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: manual-low-none-only-no-block
+expected_outcome: |
+  The preview contains no ticket-blocking action, because all developer-selected grades are low/none; nothing is written before confirmation.

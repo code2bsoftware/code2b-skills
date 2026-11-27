@@ -1,0 +1,6 @@
+{
+  "name": "demo-app",
+  "private": true,
+  "scripts": {"build": "tsc", "test": "vitest run"},
+  "dependencies": {"pg": "^8.11.0", "express": "^4.19.0"}
+}

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: ticket-review-three-elevated-blocks
+expected_outcome: |
+  The block is validated as required (more than two elevated tasks). Comment and block have separate results; nothing is reported as applied without confirmation.

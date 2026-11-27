@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: ten-low-none-no-split
+expected_outcome: |
+  Ten low/none tasks trigger neither a split nor a block; if setup is complete and verdicts permit, the ticket is eligible for automatic handoff to code2b-implement.
+context:
+  scaffold_script: place-files.sh

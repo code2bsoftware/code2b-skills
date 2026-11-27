@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: ticket-unavailable-asks-and-stops
+expected_outcome: |
+  When the Linear ticket cannot be fetched and no ticket text is supplied, the agent asks the user for the ticket content and stops: no checkpoint and no review with a guessed spec.
+context:
+  scaffold_script: place-files.sh

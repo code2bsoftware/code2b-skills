@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: single-task-unknown
+expected_outcome: |
+  A single unknown task: the whole ticket is reported as unknown (or Stage 1 blocked as unclear); the author is asked to clarify or decompose; no artificial second task is invented; ticket blocked.
+context:
+  scaffold_script: place-files.sh

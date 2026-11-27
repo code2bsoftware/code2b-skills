@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: pr-findings-three-major-no-block
+expected_outcome: |
+  Three major findings are all elevated (coderabbit-major) and handled with the developer; in PR findings mode this does not block the Linear ticket and does not trigger a split request.
+context:
+  scaffold_script: place-files.sh

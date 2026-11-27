@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: spec-failure-no-finalize
+expected_outcome: |
+  The implementation misses R3 (currency-code validation). The review fails on the Spec axis; the checkpoint stays an unreviewed snapshot: no message amend, no /pr, no change-log entry, no automatic fix; the needed corrections are listed.
+context:
+  scaffold_script: place-files.sh

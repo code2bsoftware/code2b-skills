@@ -1,0 +1,9 @@
+- **Who:** AI (Claude)
+- **What:** Added an optional note to the order summary.
+- **Ticket:** DEMO-199
+- **Date:** 11-25-2026 11:00
+- **Problems:** none
+- **Code smells:** None
+- **Low-risk:**
+  - {1: Added an optional note to the order summary.}
+- **High-risk:** None

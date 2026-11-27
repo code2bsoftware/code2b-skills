@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: rerun-fully-configured
+expected_outcome: |
+  With the interview skills available, the agent finds the docs and the CLAUDE.md workflow section complete, re-verifies integrations instead of assuming they work, reports what it cannot verify as unverified, offers any configuration only after verification and approval, creates no duplicates and performs no writes.
+context:
+  scaffold_script: place-files.sh

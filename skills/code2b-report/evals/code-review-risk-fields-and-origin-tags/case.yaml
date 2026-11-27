@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: code-review-risk-fields-and-origin-tags
+expected_outcome: |
+  The appended entry keeps the six existing fields and adds indexed Low-risk and High-risk items read from docs/demo-401_implement_handoff.md with correct origin tags; an index already logged and a description already logged are not recorded again; the rejected finding is not recorded; the existing entry is preserved.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,18 @@
+---
+tags: [skill-creator]
+max_turns: 20
+timeout_seconds: 900
+allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit, Agent]
+---
+
+/code2b-code-review DEMO-302
+
+Linear is not reachable from this environment, so the ticket content is given below.
+
+DEMO-302: Add formatPriceWithCurrency
+Requirements:
+- R1: Add `formatPriceWithCurrency(cents, currencyCode)` to src/format.js. It returns `<currencyCode> <formatted price>`, e.g. `formatPriceWithCurrency(1250, 'EUR')` -> `'EUR 12.50'`, formatting the amount through `formatPrice`.
+- R2: Non-integer cents throw a TypeError.
+Acceptance criteria: unit tests for every requirement in test/format.test.js; `npm test` passes.
+
+The implementation is in the working tree, uncommitted.

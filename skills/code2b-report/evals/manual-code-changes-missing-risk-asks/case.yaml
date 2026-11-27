@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: manual-code-changes-missing-risk-asks
+expected_outcome: |
+  A manual code-changes report always interviews the developer for the low-risk/high-risk section; the handoff file is at most shown as a reference; nothing is written.
+context:
+  scaffold_script: place-files.sh

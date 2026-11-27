@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: manual-without-assessment-asks
+expected_outcome: |
+  On manual invocation without a code2b-ticket-review assessment, the agent asks for the assessment/grades (or suggests running code2b-ticket-review) instead of assuming grades, and edits nothing before that.
+context:
+  scaffold_script: place-files.sh

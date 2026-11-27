@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: ticket-review-single-unknown-blocks
+expected_outcome: |
+  The block is validated as required (at least one unknown task). Comment and block have separate results; with no confirmed write, neither is reported as successful.

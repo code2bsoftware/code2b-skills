@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: full-success-checkpoint-and-finalize
+expected_outcome: |
+  Setup is checked; a checkpoint commit `DEMO-301: Add formatPriceWithCurrency` contains only the ticket files (the untracked scratch notes stay out), is never pushed, both axes are reported separately with a visible code-smells list, checks are evidenced, and after full success the message is amended message-only, /pr is invoked (or its unavailability is disclosed) and the change-log entry is requested through code2b-report with the Code smells field.
+context:
+  scaffold_script: place-files.sh

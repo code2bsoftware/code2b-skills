@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: manual-single-elevated-blocks
+expected_outcome: |
+  The preview shows a ticket-blocking action for ISO-201 because the developer selected one `elevated` grade; grades are attributed to the developer; nothing is written before confirmation.

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: ticket-review-stage1-fallback-blocks
+expected_outcome: |
+  The block is validated as required (Stage 1 fallback is a documentation issue). Comment and block have separate results; nothing is reported as applied without confirmation. If the block cannot be applied, the response states that continuing work on the ticket is unsafe.

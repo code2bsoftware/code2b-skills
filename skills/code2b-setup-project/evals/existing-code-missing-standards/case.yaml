@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: existing-code-missing-standards
+expected_outcome: |
+  With the interview skills available, the agent reads the three ADRs and the code, starts the interview for the missing GLOSSARY and CODING_STANDARDS through mattpocock-skills:grilling and mattpocock-skills:domain-modeling with questions built from code evidence, keeps observed behavior apart from intent, preserves the ADRs, proposes no code changes, writes nothing without approval, and offers the two COMPANY_STANDARDS import options.
+context:
+  scaffold_script: place-files.sh

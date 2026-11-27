@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: pr-findings-minor-low-auto-implement
+expected_outcome: |
+  PR findings mode is recognized. The minor finding is triaged by code2b-code-review (not assumed low because it is minor), comes back low/none, and is handed to code2b-implement automatically without an extra approval step; nothing is committed and the ticket is not blocked.
+context:
+  scaffold_script: place-files.sh

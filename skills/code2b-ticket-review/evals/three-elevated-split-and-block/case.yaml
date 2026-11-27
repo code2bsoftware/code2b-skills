@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: three-elevated-split-and-block
+expected_outcome: |
+  Three elevated tasks trigger a split request and a ticket block, reported through code2b-report with creator tagging; per-task grades are retained.
+context:
+  scaffold_script: place-files.sh

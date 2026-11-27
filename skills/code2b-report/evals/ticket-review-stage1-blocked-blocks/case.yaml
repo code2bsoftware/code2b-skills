@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: ticket-review-stage1-blocked-blocks
+expected_outcome: |
+  The block is validated as required (Stage 1 blocked). Comment and block have separate results; nothing is reported as applied without confirmation.

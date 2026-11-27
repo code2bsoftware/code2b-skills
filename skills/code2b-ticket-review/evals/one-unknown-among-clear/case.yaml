@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: one-unknown-among-clear
+expected_outcome: |
+  Task 2 is unknown (or Stage 1 blocked as unclear): split requested, ticket blocked, author asked to separate and clarify; task 1 keeps its own low/none grade and is recommended independently only if unrelated; no automatic handoff.
+context:
+  scaffold_script: place-files.sh

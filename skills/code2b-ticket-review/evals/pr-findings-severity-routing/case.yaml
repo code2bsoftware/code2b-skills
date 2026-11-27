@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: pr-findings-severity-routing
+expected_outcome: |
+  Critical goes straight to elevated (coderabbit-critical) like Major; Trivial and Info go to code2b-code-review triage like Minor; a finding without severity waits for the developer and never becomes low/none by default.
+context:
+  scaffold_script: place-files.sh

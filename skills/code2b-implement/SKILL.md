@@ -1,0 +1,125 @@
+---
+name: code2b-implement
+description: "Implement an assessed Linear ticket, or approved fixes for CodeRabbit PR findings: execute the approved scope, use mattpocock-skills:tdd where applicable, run project checks, leave the changes uncommitted, and append an indexed handoff entry to the ticket's own handoff file in docs/ (named after the lowercase ticket ID, e.g. cod-868_implement_handoff.md), replacing another ticket's handoff file. Use when code2b-ticket-review delegates an eligible ticket (setup complete, not blocked, implementation-permitting standards verdicts, every task graded low or none) or, in PR findings mode, a finding fix that triage graded low or none; or when the user invokes it manually. Elevated/unknown tasks and findings (including every CodeRabbit major or critical finding) are never implemented autonomously, only together with the user. Never invokes code2b-code-review, never commits, and reports nothing (the handoff file is not a report)."
+---
+
+Implement the work described by the Linear ticket, within the scope assessed by `code2b-ticket-review`, or the approved fixes for CodeRabbit findings on an existing PR (PR findings input, below).
+
+This is a separately maintained adaptation of Matt Pocock's `implement` skill. It keeps that skill's implementation, TDD, and checking responsibilities, but it does not review or commit. Review is a separate step the user starts explicitly by invoking `code2b-code-review`; the agent running that review creates the ticket-scoped checkpoint commit and owns everything after it. Keeping this skill free of review and commit actions is what lets the review start from the real uncommitted ticket changes.
+
+## Where this skill sits in the workflow
+
+1. `code2b-ticket-review` assesses the ticket.
+2. If setup is complete, the ticket is not blocked, the applicable standards gate permits implementation, and every task is graded `low` or `none`, it automatically invokes this skill. The user may also invoke this skill manually.
+3. This skill executes the assessed scope, using `mattpocock-skills:tdd` where applicable and running project checks.
+4. It leaves changes uncommitted and returns an implementation handoff. It invokes neither `code2b-code-review` nor a commit action.
+5. The user explicitly invokes `code2b-code-review` afterward.
+6. The agent running the manually invoked `code2b-code-review` workflow first creates a ticket-scoped checkpoint commit, then reviews the pinned diff. Only full review success permits finalizing the checkpoint message under the agreed safeguards and invoking `/pr` to prepare the PR body. A checkpoint is not review success.
+
+## Eligibility: autonomous vs. collaborative implementation
+
+Autonomous implementation is authorized only for tickets that are not blocked and where every task is `low` or `none`, and, in PR findings input, for individual finding fixes as described below.
+
+A blocked ticket is not implemented at all. For a ticket containing `elevated` or `unknown` tasks, do not implement on your own: tell the user, state which tasks are `elevated`/`unknown` and why, and implement only in collaboration with the user — the user guides and approves the work as you go. Recommendations from the assessment about potentially independent low-risk parts of a mixed ticket do not authorize implementing them autonomously.
+
+## PR findings input
+
+`code2b-ticket-review` (PR findings mode) or the user may pass fixes for CodeRabbit findings on an existing PR. Each fix arrives with its finding record: PR and linked Linear ticket, stable finding ID/link, original CodeRabbit severity, the commit the finding refers to, description and file/symbol, our risk classification and its origin, the decision, and the bounded fix scope. Also expect the original ticket base.
+
+- **Autonomous:** only a fix whose finding was triaged by `code2b-code-review` as `low` or `none` with decision `implement`. No additional approval step is needed for it.
+- **Only together with the user:** every `elevated` fix, including every CodeRabbit critical or major finding (origin `coderabbit-critical` / `coderabbit-major`), and any finding without a recognized severity, unless the developer routed it through triage and it came back `low`/`none`.
+- **Not implemented:** `unknown` findings until the developer clarifies them, and findings decided `rejected`, `duplicate`, `already-resolved`, `not-current` or `not-applicable`.
+- Independent, clearly safe `low`/`none` fixes may proceed while other findings wait. A fix that depends on a waiting finding or touches the same code waits too.
+- A number of `elevated` or `unknown` findings does not block the ticket in this input mode; the affected findings wait locally.
+- Work on the current branch (the PR's head branch). Never switch branches, push, or reply to or resolve CodeRabbit threads.
+- Keep each fix within its bounded scope. If it turns out larger than triaged, or reveals new sensitive impact or a security problem, stop that fix and return it for reassessment; do not continue under a stale grade.
+- Every fix still gets the relevant project checks here and the final review (`code2b-code-review`, invoked by the user) of the complete ticket diff afterwards.
+
+## Inputs
+
+When delegated by `code2b-ticket-review`, expect:
+
+- The exact ticket reference.
+- The assessed requirements.
+- Per-task grades.
+- Standards verdicts.
+- Relevant evidence.
+- The allowed scope.
+
+When the user invokes this skill manually, these are the same inputs to establish before starting; if there is no assessment for the ticket, ask the user rather than assuming grades.
+
+## Execution
+
+- Fetch the ticket from Linear and state its title before starting. If the reference is ambiguous, ask.
+- Verify that the ticket and scope still match the assessment. Material changes require reassessment rather than assuming the earlier grades remain valid.
+- Read and follow the applicable project documentation and setup requirements. Do not bypass ticket blocks or expand the approved scope.
+- Call the Skill tool with `mattpocock-skills:tdd` where possible, at the agreed behavioral seams. Mechanical changes need appropriate verification instead; do not invent behavioral changes just to justify TDD.
+- Run relevant typechecking and focused tests regularly, and the full applicable test suite at the end. Report unavailable or failed checks accurately.
+- If new uncertainty, sensitive impact, or a security problem invalidates the low/none eligibility, stop the affected work and return the finding for reassessment. Do not repair unrelated code, and do not continue under stale grades.
+
+## Reporting
+
+This skill reports nothing: no log entries, no Linear comments, no Slack messages, and it does not invoke `code2b-report`. Its own handoff file `docs/<ticket-id>_implement_handoff.md` (below) is workflow state for the final review, not a report or log, so it writes that file itself. The `docs/log/code-changes.md` entry is written automatically by `code2b-code-review` (through `code2b-report`) after a successful review; the developer can also report `code-changes` manually through `code2b-report`.
+
+## Completion and review boundary
+
+When implementation ends, leave the changes uncommitted and return a handoff containing:
+
+- The ticket reference.
+- Changed files.
+- A summary of the implemented requirements.
+- Checks run and their outcomes.
+- Outstanding issues.
+- The exact uncommitted diff scope for manual review.
+- The handoff entry you appended to `docs/<ticket-id>_implement_handoff.md` (or why it could not be written), and any other ticket's handoff file you deleted or kept.
+
+Tell the user that the next step is to invoke `code2b-code-review` (final review), which reads the handoff file and reviews the complete ticket diff from the original ticket base.
+
+## Handoff file `docs/<ticket-id>_implement_handoff.md`
+
+Each ticket has its own handoff file, named after its Linear ticket ID in lowercase, for example `docs/cod-868_implement_handoff.md` for COD-868. Its first line is the ticket ID as a heading (`# COD-868`). When any implementation work ends (autonomous or collaborative, initial ticket or PR finding fixes, finished or stopped early with some work done), append one entry to the current ticket's file yourself, creating the file if needed. Do this before returning the handoff in the conversation. `code2b-code-review` and `code2b-report` read this file; nobody needs to copy the handoff by hand.
+
+**Cleanup when you start a ticket.** Before any work, look for handoff files of other tickets (`docs/*_implement_handoff.md` whose name does not match the current ticket). For each one, check whether all its low-risk/high-risk items already appear in that ticket's `docs/log/code-changes.md` entries (same index or same description):
+
+- all logged → delete the file automatically;
+- some not logged (for example, its final review has not succeeded yet) → show the developer the unlogged items and ask whether to delete the file. Delete it only if the developer agrees; otherwise keep it and continue.
+
+This cleanup is workflow-state maintenance, not a log write, and does not go through `code2b-report`. Never delete or rewrite the current ticket's file.
+
+**File rules.**
+
+- Handoff files are local workflow state and must be git-ignored. Check with `git check-ignore <file>`. If it is not ignored, still write it, never stage or commit it, and tell the developer that `code2b-setup-project` must add the ignore rule (`docs/*_implement_handoff.md`).
+- Append-only while the ticket is current: never rewrite, reorder or delete its existing entries.
+- Unique data: record each executed task once. Before appending, read the file's existing entries.
+
+**Entry format.** Fields as Markdown list items, entries separated by a `---` line (with an empty line before and after it):
+
+```markdown
+# <TICKET-ID>            (first line of the file only)
+
+- **Ticket:** <ticket-id>: <ticket title>
+- **Date:** <MM-DD-YYYY HH:MM>
+- **PR:** <PR reference, or none>
+- **Branch:** <current branch>
+- **Original ticket base:** <commit SHA or ref the ticket's work started from>
+- **Executor:** <AI / human / both>
+- **Changed files:** <paths>
+- **Checks:** <command - result, and the HEAD SHA plus "uncommitted changes" they ran on>
+- **Low-risk:**
+  - {1: Added validation for an empty search query.}
+- **High-risk:**
+  - {1: Changed database pointer ownership to prevent concurrent access errors (coderabbit-major).}
+    - finding: <finding ID> · <original CodeRabbit severity> · <link> · commit <SHA> · <file (symbol)>
+- **Reworked:** <category and index of an already recorded task reworked in this session, or None>
+- **Not implemented:** <finding or task - status - short reason, or None>
+- **Outstanding:** <open issues, or None>
+```
+
+- **Low-risk**: one very short sentence per executed `low`/`none` task. **High-risk**: a short description per executed `elevated` task (a little more detail is allowed, no bloat), ending with exactly one origin tag: `(coderabbit-critical)` or `(coderabbit-major)` for a CodeRabbit critical/major finding, `(elevated)` for work our assessment or triage graded elevated. An empty category is `None` on the field line.
+- A PR finding fix carries its finding record as a nested `finding:` line under its item. Not-implemented findings (`unknown`, waiting, rejected, duplicate, already-resolved, not-current, not-applicable) go only under **Not implemented**; they never get an index.
+- **Indexes.** Low-risk and High-risk each have their own sequence per ticket. A new ticket starts at `1` in each category; every new task gets the next number after the highest index already recorded for that ticket and category, across all entries and cycles. If the ticket's handoff file was deleted earlier and is now created again (for example for later PR findings), continue after the highest index already logged for that ticket in `docs/log/code-changes.md`, so a new item never reuses a logged index.
+- **Uniqueness.** The index identifies an item and takes precedence, but always read the descriptions too: a task whose description already appears for the ticket (under any index) is already recorded; do not add it again. Rework of a recorded task (for example after a failed review) keeps its index: name it under **Reworked** instead of adding a new item. If an existing index carries a materially different description than the task you are recording, do not overwrite it; tell the developer about the conflict.
+
+Passing tests are not a code review; do not claim that they constitute a successful review.
+
+Do not invoke `code2b-code-review` and do not commit, including when all checks pass. Do not mark the ticket reviewed or close it. The downstream review/completion workflow owns those later decisions, and checkpoint creation belongs to the agent running `code2b-code-review`, never to this skill.

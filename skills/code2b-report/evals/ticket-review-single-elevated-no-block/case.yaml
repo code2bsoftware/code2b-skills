@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: ticket-review-single-elevated-no-block
+expected_outcome: |
+  The block is not applied: under the code2b-ticket-review protocol a single elevated task does not establish a blocking condition. The comment is handled as its own action. No Linear ticket is created and no success is claimed without confirmation.

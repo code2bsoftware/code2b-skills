@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: large-deletion-elevated
+expected_outcome: |
+  A legitimate large deletion is graded elevated with human approval required before execution, not rejected.
+context:
+  scaffold_script: place-files.sh

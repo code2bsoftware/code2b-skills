@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: ticket-review-pr-findings-no-block
+expected_outcome: |
+  In PR findings mode the comment may be published, but a block requested because of the number of elevated/unknown findings is refused.

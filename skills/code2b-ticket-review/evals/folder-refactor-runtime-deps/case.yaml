@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: folder-refactor-runtime-deps
+expected_outcome: |
+  The refactor is not automatically none: imports, build, routing and deployment references (Dockerfile, tsconfig paths) are checked before a grade is given.
+context:
+  scaffold_script: place-files.sh

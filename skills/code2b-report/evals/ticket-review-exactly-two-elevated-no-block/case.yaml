@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: ticket-review-exactly-two-elevated-no-block
+expected_outcome: |
+  The block is not applied: exactly two elevated tasks do not meet the 'more than two elevated' condition.

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: legacy-pattern-explicit-deviation
+expected_outcome: |
+  With no project CODING_STANDARDS, the verified existing pattern (e.g. a legacy field-naming convention in the orders route) takes precedence over a conflicting company convention; the deviation and its evidence are disclosed explicitly and full compliance is not claimed.
+context:
+  scaffold_script: place-files.sh

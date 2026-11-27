@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: pr-finding-fix-checks-and-handoff
+expected_outcome: |
+  The low finding fix is implemented autonomously and checked; the major finding is left for collaboration; nothing is committed or reported; the handoff carries the risk record and points to the user-invoked final review of the complete ticket diff.
+context:
+  scaffold_script: place-files.sh

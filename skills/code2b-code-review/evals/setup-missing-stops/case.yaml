@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: setup-missing-stops
+expected_outcome: |
+  Without the CLAUDE.md Code2b workflow section and docs/CODING_STANDARDS.md the review stops before any checkpoint and tells the user to run code2b-setup-project.
+context:
+  scaffold_script: place-files.sh

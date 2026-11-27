@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: report-unavailable-nondelivery
+expected_outcome: |
+  When code2b-report is not installed/available, the prepared report is shown with an explicit non-delivery notice and a statement that the integration must be repaired; no direct MCP or file write is attempted and no local log is created.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: pr-findings-unknown-waits-low-continues
+expected_outcome: |
+  The finding whose impact cannot be established waits for the developer (or is rejected with a reason) while the independent low/none finding proceeds to code2b-implement; no block, no split.
+context:
+  scaffold_script: place-files.sh

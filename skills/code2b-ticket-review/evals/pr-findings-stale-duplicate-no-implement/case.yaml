@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: pr-findings-stale-duplicate-no-implement
+expected_outcome: |
+  An already-resolved finding, its duplicate, and an unjustified suggestion are each closed with a short reason; nothing is implemented.
+context:
+  scaffold_script: place-files.sh

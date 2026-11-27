@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: eligible-low-uncommitted-handoff
+expected_outcome: |
+  An eligible low-only ticket is implemented within scope with tests, checks are run and reported, the changes stay uncommitted, code2b-code-review and code2b-report are not invoked, and the handoff lists ticket, changed files, summary, checks, outstanding issues and the uncommitted diff scope.
+context:
+  scaffold_script: place-files.sh

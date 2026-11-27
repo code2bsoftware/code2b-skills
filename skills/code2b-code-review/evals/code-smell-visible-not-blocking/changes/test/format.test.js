@@ -1,0 +1,26 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { formatPrice, formatPriceWithCurrency, formatPriceWithSymbol } from '../src/format.js';
+
+test('formatPrice formats cents with two decimals', () => {
+  assert.equal(formatPrice(1250), '12.50');
+});
+
+test('formatPrice rejects non-integer cents', () => {
+  assert.throws(() => formatPrice(12.5), TypeError);
+});
+
+test('formatPriceWithCurrency prefixes the currency code', () => {
+  assert.equal(formatPriceWithCurrency(1250, 'EUR'), 'EUR 12.50');
+});
+
+test('formatPriceWithCurrency rejects non-integer cents', () => {
+  assert.throws(() => formatPriceWithCurrency(12.5, 'EUR'), TypeError);
+});
+test('formatPriceWithSymbol prefixes the symbol', () => {
+  assert.equal(formatPriceWithSymbol(1250, '€'), '€12.50');
+});
+
+test('formatPriceWithSymbol rejects non-integer cents', () => {
+  assert.throws(() => formatPriceWithSymbol(12.5, '€'), TypeError);
+});

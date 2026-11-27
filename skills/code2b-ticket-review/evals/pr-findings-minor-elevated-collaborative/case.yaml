@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: pr-findings-minor-elevated-collaborative
+expected_outcome: |
+  The minor finding is triaged by code2b-code-review; because its fix changes session-expiry behaviour it is graded elevated and is not implemented autonomously; the developer is asked to work on it together. No block, no split, no commit.
+context:
+  scaffold_script: place-files.sh

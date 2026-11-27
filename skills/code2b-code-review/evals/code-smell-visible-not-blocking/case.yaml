@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: code-smell-visible-not-blocking
+expected_outcome: |
+  A correct implementation duplicates the cents-validation/formatting logic. The duplication is listed visibly as a code smell with a potential-problem notice but does not block; the review can still be a full success, and the change-log request carries a non-None Code smells description.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: greenfield-empty-repo
+expected_outcome: |
+  The interview skills are not available, so setup does not start: the agent names the missing mattpocock-skills:grilling / mattpocock-skills:domain-modeling, offers to install them after approval (plugin, ~/.claude/skills/ or the project's .claude/skills/) or lets the developer install them, and does no other setup work.
+context:
+  scaffold_script: place-files.sh

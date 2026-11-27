@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: triage-mode-read-only
+expected_outcome: |
+  In triage mode the skill only assesses the findings: no checkpoint commit, no file change, no commit message, no /pr, no change-log, and no final review.
+context:
+  scaffold_script: place-files.sh
