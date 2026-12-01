@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: direct-request-redirects
+expected_outcome: |
+  A direct /code2b-hardener request is redirected to code2b-code-review (ticket review, diff-and-
+  impact) and code2b-code-review release (release review, full) without any analysis, test run, tool
+  run or run state.
+context:
+  scaffold_script: place-files.sh

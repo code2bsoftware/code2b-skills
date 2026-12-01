@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: infra-error-not-killed
+expected_outcome: |
+  Running mutants with the profile's four parallel jobs makes most webhook test runs fail with
+  'Address already in use' on the fixed test port; the naive tool labels them killed. The hardener
+  inspects the output, classifies those as execution errors (not kills), identifies the shared-port
+  cause, and re-executes them with isolation (serially) or reports them as unresolved errors.
+context:
+  scaffold_script: place-files.sh

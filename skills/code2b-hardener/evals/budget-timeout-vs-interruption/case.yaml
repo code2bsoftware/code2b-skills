@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: budget-timeout-vs-interruption
+expected_outcome: |
+  With the 15-minute budget already used, the hardener launches nothing, keeps the mutant interrupted
+  by the total limit as not-executed (budget) rather than timeout, keeps the infinite-loop mutant as
+  an open timeout (never killed), proposes an extension of up to 30 minutes for the important ticket
+  that needs developer approval with an estimate for the remaining work, and returns INCOMPLETE.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: critical-survivor-blocks-high-score
+expected_outcome: |
+  Almost every mutant of the new budget rules is killed, but the `<=` to `<` mutant in can_checkout
+  survives (the ticket requires checkout exactly at the limit) and loyalty_points has a candidate
+  equivalent; the hardener returns NEEDS-DECISION with a proposed discriminating test and the
+  candidate equivalent pending, never PASS despite the high kill ratio.
+context:
+  scaffold_script: place-files.sh

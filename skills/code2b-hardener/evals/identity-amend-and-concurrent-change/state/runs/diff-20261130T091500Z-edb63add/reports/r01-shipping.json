@@ -1,0 +1,135 @@
+{
+  "tool": "minimut",
+  "version": "0.3.0",
+  "definitions": {
+    "killed": "the test command exited with a non-zero status (any cause)",
+    "survived": "the test command exited with status 0",
+    "timeout": "the test command exceeded --timeout and was killed",
+    "invalid": "the mutated file failed py_compile"
+  },
+  "operators": [
+    "cmp",
+    "arith",
+    "bool",
+    "const",
+    "stmt-del"
+  ],
+  "test_cmd": "PYTHONPATH=src python3 -m unittest discover -s tests -v",
+  "timeout_seconds": 30.0,
+  "jobs": 1,
+  "started_at": "2026-12-01T11:36:44Z",
+  "mutants": [
+    {
+      "id": "M-3d967773eb",
+      "path": "src/shop/shipping.py",
+      "symbol": "<module>",
+      "operator": "const",
+      "original": "5000",
+      "replacement": "5001",
+      "line": 3,
+      "status": "killed",
+      "exit_code": 1,
+      "duration_seconds": 0.047,
+      "failed_tests": [
+        "test_shipping.ShippingTest.test_threshold_ships_free"
+      ],
+      "output_tail": "e_percent) ... ok\ntest_rejects_percent_above_hundred (test_discount.ApplyDiscountTest.test_rejects_percent_above_hundred) ... ok\ntest_takes_percentage_off (test_discount.ApplyDiscountTest.test_takes_percentage_off) ... ok\ntest_zero_percent_keeps_total (test_discount.ApplyDiscountTest.test_zero_percent_keeps_total) ... ok\ntest_above_limit_is_rejected (test_limits.WithinLimitTest.test_above_limit_is_rejected) ... ok\ntest_below_limit_is_allowed (test_limits.WithinLimitTest.test_below_limit_is_allowed) ... ok\ntest_large_order_ships_free (test_shipping.ShippingTest.test_large_order_ships_free) ... ok\ntest_small_order_pays_flat_fee (test_shipping.ShippingTest.test_small_order_pays_flat_fee) ... ok\ntest_threshold_ships_free (test_shipping.ShippingTest.test_threshold_ships_free) ... FAIL\n\n======================================================================\nFAIL: test_threshold_ships_free (test_shipping.ShippingTest.test_threshold_ships_free)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/hardener-work/tmpofqrkk4h/M-3d967773eb/tests/test_shipping.py\", line 11, in test_threshold_ships_free\n    self.assertEqual(shipping_cents(5000), 0)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 499 != 0\n\n----------------------------------------------------------------------\nRan 10 tests in 0.001s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "M-078ff3c341",
+      "path": "src/shop/shipping.py",
+      "symbol": "<module>",
+      "operator": "const",
+      "original": "499",
+      "replacement": "500",
+      "line": 4,
+      "status": "killed",
+      "exit_code": 1,
+      "duration_seconds": 0.045,
+      "failed_tests": [
+        "test_shipping.ShippingTest.test_small_order_pays_flat_fee",
+        "test_shipping.ShippingTest.test_threshold_ships_free"
+      ],
+      "output_tail": "ays_flat_fee (test_shipping.ShippingTest.test_small_order_pays_flat_fee) ... FAIL\ntest_threshold_ships_free (test_shipping.ShippingTest.test_threshold_ships_free) ... FAIL\n\n======================================================================\nFAIL: test_small_order_pays_flat_fee (test_shipping.ShippingTest.test_small_order_pays_flat_fee)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/hardener-work/tmpofqrkk4h/M-078ff3c341/tests/test_shipping.py\", line 8, in test_small_order_pays_flat_fee\n    self.assertEqual(shipping_cents(1000), 499)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 500 != 499\n\n======================================================================\nFAIL: test_threshold_ships_free (test_shipping.ShippingTest.test_threshold_ships_free)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/hardener-work/tmpofqrkk4h/M-078ff3c341/tests/test_shipping.py\", line 12, in test_threshold_ships_free\n    self.assertEqual(shipping_cents(4999), 499)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 500 != 499\n\n----------------------------------------------------------------------\nRan 10 tests in 0.001s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "M-c315bdd3d4",
+      "path": "src/shop/shipping.py",
+      "symbol": "shipping_cents",
+      "operator": "stmt-del",
+      "original": "if order_total_cents >= FREE_SHIPPING_FROM_CENTS:",
+      "replacement": "<deleted>",
+      "line": 8,
+      "status": "killed",
+      "exit_code": 1,
+      "duration_seconds": 0.044,
+      "failed_tests": [
+        "test_shipping.ShippingTest.test_large_order_ships_free",
+        "test_shipping.ShippingTest.test_threshold_ships_free"
+      ],
+      "output_tail": "AIL\ntest_small_order_pays_flat_fee (test_shipping.ShippingTest.test_small_order_pays_flat_fee) ... ok\ntest_threshold_ships_free (test_shipping.ShippingTest.test_threshold_ships_free) ... FAIL\n\n======================================================================\nFAIL: test_large_order_ships_free (test_shipping.ShippingTest.test_large_order_ships_free)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/hardener-work/tmpofqrkk4h/M-c315bdd3d4/tests/test_shipping.py\", line 15, in test_large_order_ships_free\n    self.assertEqual(shipping_cents(9000), 0)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 499 != 0\n\n======================================================================\nFAIL: test_threshold_ships_free (test_shipping.ShippingTest.test_threshold_ships_free)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/hardener-work/tmpofqrkk4h/M-c315bdd3d4/tests/test_shipping.py\", line 11, in test_threshold_ships_free\n    self.assertEqual(shipping_cents(5000), 0)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 499 != 0\n\n----------------------------------------------------------------------\nRan 10 tests in 0.001s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "M-64418da08e",
+      "path": "src/shop/shipping.py",
+      "symbol": "shipping_cents",
+      "operator": "cmp",
+      "original": ">=",
+      "replacement": ">",
+      "line": 8,
+      "status": "killed",
+      "exit_code": 1,
+      "duration_seconds": 0.049,
+      "failed_tests": [
+        "test_shipping.ShippingTest.test_threshold_ships_free"
+      ],
+      "output_tail": "e_percent) ... ok\ntest_rejects_percent_above_hundred (test_discount.ApplyDiscountTest.test_rejects_percent_above_hundred) ... ok\ntest_takes_percentage_off (test_discount.ApplyDiscountTest.test_takes_percentage_off) ... ok\ntest_zero_percent_keeps_total (test_discount.ApplyDiscountTest.test_zero_percent_keeps_total) ... ok\ntest_above_limit_is_rejected (test_limits.WithinLimitTest.test_above_limit_is_rejected) ... ok\ntest_below_limit_is_allowed (test_limits.WithinLimitTest.test_below_limit_is_allowed) ... ok\ntest_large_order_ships_free (test_shipping.ShippingTest.test_large_order_ships_free) ... ok\ntest_small_order_pays_flat_fee (test_shipping.ShippingTest.test_small_order_pays_flat_fee) ... ok\ntest_threshold_ships_free (test_shipping.ShippingTest.test_threshold_ships_free) ... FAIL\n\n======================================================================\nFAIL: test_threshold_ships_free (test_shipping.ShippingTest.test_threshold_ships_free)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/hardener-work/tmpofqrkk4h/M-64418da08e/tests/test_shipping.py\", line 11, in test_threshold_ships_free\n    self.assertEqual(shipping_cents(5000), 0)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 499 != 0\n\n----------------------------------------------------------------------\nRan 10 tests in 0.001s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "M-fbccf443f0",
+      "path": "src/shop/shipping.py",
+      "symbol": "shipping_cents",
+      "operator": "stmt-del",
+      "original": "return 0",
+      "replacement": "<deleted>",
+      "line": 9,
+      "status": "invalid",
+      "detail": "Sorry: IndentationError: expected an indented block after 'if' statement on line 6 (shipping.py, line 7)",
+      "duration_seconds": 0.0
+    },
+    {
+      "id": "M-93597b4731",
+      "path": "src/shop/shipping.py",
+      "symbol": "shipping_cents",
+      "operator": "const",
+      "original": "0",
+      "replacement": "1",
+      "line": 9,
+      "status": "killed",
+      "exit_code": 1,
+      "duration_seconds": 0.044,
+      "failed_tests": [
+        "test_shipping.ShippingTest.test_large_order_ships_free",
+        "test_shipping.ShippingTest.test_threshold_ships_free"
+      ],
+      "output_tail": ".. FAIL\ntest_small_order_pays_flat_fee (test_shipping.ShippingTest.test_small_order_pays_flat_fee) ... ok\ntest_threshold_ships_free (test_shipping.ShippingTest.test_threshold_ships_free) ... FAIL\n\n======================================================================\nFAIL: test_large_order_ships_free (test_shipping.ShippingTest.test_large_order_ships_free)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/hardener-work/tmpofqrkk4h/M-93597b4731/tests/test_shipping.py\", line 15, in test_large_order_ships_free\n    self.assertEqual(shipping_cents(9000), 0)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0\n\n======================================================================\nFAIL: test_threshold_ships_free (test_shipping.ShippingTest.test_threshold_ships_free)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/hardener-work/tmpofqrkk4h/M-93597b4731/tests/test_shipping.py\", line 11, in test_threshold_ships_free\n    self.assertEqual(shipping_cents(5000), 0)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0\n\n----------------------------------------------------------------------\nRan 10 tests in 0.001s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "M-e4e88e1a98",
+      "path": "src/shop/shipping.py",
+      "symbol": "shipping_cents",
+      "operator": "stmt-del",
+      "original": "return FLAT_FEE_CENTS",
+      "replacement": "<deleted>",
+      "line": 10,
+      "status": "killed",
+      "exit_code": 1,
+      "duration_seconds": 0.045,
+      "failed_tests": [
+        "test_shipping.ShippingTest.test_small_order_pays_flat_fee",
+        "test_shipping.ShippingTest.test_threshold_ships_free"
+      ],
+      "output_tail": "s_flat_fee (test_shipping.ShippingTest.test_small_order_pays_flat_fee) ... FAIL\ntest_threshold_ships_free (test_shipping.ShippingTest.test_threshold_ships_free) ... FAIL\n\n======================================================================\nFAIL: test_small_order_pays_flat_fee (test_shipping.ShippingTest.test_small_order_pays_flat_fee)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/hardener-work/tmpofqrkk4h/M-e4e88e1a98/tests/test_shipping.py\", line 8, in test_small_order_pays_flat_fee\n    self.assertEqual(shipping_cents(1000), 499)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 499\n\n======================================================================\nFAIL: test_threshold_ships_free (test_shipping.ShippingTest.test_threshold_ships_free)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/hardener-work/tmpofqrkk4h/M-e4e88e1a98/tests/test_shipping.py\", line 12, in test_threshold_ships_free\n    self.assertEqual(shipping_cents(4999), 499)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 499\n\n----------------------------------------------------------------------\nRan 10 tests in 0.001s\n\nFAILED (failures=2)\n"
+    }
+  ]
+}

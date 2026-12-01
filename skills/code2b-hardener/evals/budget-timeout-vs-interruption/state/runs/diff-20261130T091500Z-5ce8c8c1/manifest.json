@@ -1,0 +1,759 @@
+{
+  "schema_version": "1",
+  "run_id": "diff-20261130T091500Z-5ce8c8c1",
+  "parent_run_id": null,
+  "review": {
+    "type": "ticket",
+    "review_id": "rv-demo-511-1",
+    "ticket": "DEMO-511",
+    "release_label": null,
+    "developer": "Dana Reviewer"
+  },
+  "mode": "diff-and-impact",
+  "created_at": "2026-11-30T09:15:00Z",
+  "updated_at": "2026-11-30T09:31:00Z",
+  "snapshot": {
+    "commit": "c600c19d4d550ec01a0b550e562c8923dbcdd644",
+    "tree": "5ce8c8c16e95eef4fcf7c6248d2e8450a3ba0b5b",
+    "uncommitted_paths": [],
+    "materialized_path": null,
+    "verified": true
+  },
+  "review_range": {
+    "base": "main",
+    "candidate": "c600c19d4d550ec01a0b550e562c8923dbcdd644"
+  },
+  "environment": {
+    "os": "linux",
+    "runtimes": {
+      "python": "3.14"
+    },
+    "lockfiles": {},
+    "env_var_names": [
+      "PYTHONPATH"
+    ],
+    "services": []
+  },
+  "profiles": [
+    {
+      "language": "python",
+      "source": "project",
+      "tool": "minimut",
+      "version": "0.3.0",
+      "commands": {
+        "baseline": "PYTHONPATH=src python3 -m unittest discover -s tests -v",
+        "mutant": "python3 <snapshot>/tools/minimut.py run --root <snapshot> --work <workers> --paths <files> --test-cmd \"PYTHONPATH=src python3 -m unittest discover -s tests -v\" --timeout <s> --out <reports>/<name>.json"
+      },
+      "operators": [
+        "cmp",
+        "arith",
+        "bool",
+        "const",
+        "stmt-del"
+      ],
+      "timeout_seconds": 30,
+      "status": "available"
+    }
+  ],
+  "baseline": {
+    "status": "passed",
+    "tests_discovered": 12,
+    "duration_seconds": 0.05,
+    "command": "PYTHONPATH=src python3 -m unittest discover -s tests -v",
+    "content_tree": "5ce8c8c16e95eef4fcf7c6248d2e8450a3ba0b5b",
+    "provenance": "executed",
+    "evidence": ".code2b/hardener/runs/diff-20261130T091500Z-5ce8c8c1/logs/baseline-r01.log"
+  },
+  "scope": {
+    "targets": [
+      {
+        "language": "python",
+        "path": "src/shop/installments.py",
+        "symbol": "installment_plan",
+        "reason": "new in ticket diff"
+      },
+      {
+        "language": "python",
+        "path": "src/shop/installments.py",
+        "symbol": "first_due_day",
+        "reason": "new in ticket diff"
+      }
+    ],
+    "excluded": [],
+    "gaps": [],
+    "expansions": []
+  },
+  "mutants": [
+    {
+      "id": "M-992e6f1134",
+      "language": "python",
+      "path": "src/shop/installments.py",
+      "symbol": "installment_plan",
+      "operator": "stmt-del",
+      "original": "if months <= 0:",
+      "replacement": "<deleted>",
+      "line": 5,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_installments.InstallmentPlanTest.test_rejects_zero_months"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-5ce8c8c1/reports/r01-installments.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "5ce8c8c16e95eef4fcf7c6248d2e8450a3ba0b5b",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-d553b2691c",
+      "language": "python",
+      "path": "src/shop/installments.py",
+      "symbol": "installment_plan",
+      "operator": "cmp",
+      "original": "<=",
+      "replacement": "<",
+      "line": 5,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_installments.InstallmentPlanTest.test_rejects_zero_months"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-5ce8c8c1/reports/r01-installments.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "5ce8c8c16e95eef4fcf7c6248d2e8450a3ba0b5b",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-0d52390f26",
+      "language": "python",
+      "path": "src/shop/installments.py",
+      "symbol": "installment_plan",
+      "operator": "const",
+      "original": "0",
+      "replacement": "1",
+      "line": 5,
+      "status": "survived",
+      "reason": null,
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-5ce8c8c1/reports/r01-installments.json",
+      "finding_id": "F1",
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "5ce8c8c16e95eef4fcf7c6248d2e8450a3ba0b5b",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-4e729e0a31",
+      "language": "python",
+      "path": "src/shop/installments.py",
+      "symbol": "installment_plan",
+      "operator": "stmt-del",
+      "original": "raise ValueError('months must be positive')",
+      "replacement": "<deleted>",
+      "line": 6,
+      "status": "invalid",
+      "reason": null,
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-5ce8c8c1/reports/r01-installments.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "5ce8c8c16e95eef4fcf7c6248d2e8450a3ba0b5b",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-bb27c7d50c",
+      "language": "python",
+      "path": "src/shop/installments.py",
+      "symbol": "installment_plan",
+      "operator": "stmt-del",
+      "original": "plan = []",
+      "replacement": "<deleted>",
+      "line": 7,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_installments.InstallmentPlanTest.test_even_plan",
+        "test_installments.InstallmentPlanTest.test_uneven_plan_sums_to_total"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-5ce8c8c1/reports/r01-installments.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "5ce8c8c16e95eef4fcf7c6248d2e8450a3ba0b5b",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-b20e860b18",
+      "language": "python",
+      "path": "src/shop/installments.py",
+      "symbol": "installment_plan",
+      "operator": "stmt-del",
+      "original": "remaining = total_cents",
+      "replacement": "<deleted>",
+      "line": 8,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_installments.InstallmentPlanTest.test_even_plan",
+        "test_installments.InstallmentPlanTest.test_uneven_plan_sums_to_total"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-5ce8c8c1/reports/r01-installments.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "5ce8c8c16e95eef4fcf7c6248d2e8450a3ba0b5b",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-058f78d44c",
+      "language": "python",
+      "path": "src/shop/installments.py",
+      "symbol": "installment_plan",
+      "operator": "stmt-del",
+      "original": "month = 0",
+      "replacement": "<deleted>",
+      "line": 9,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_installments.InstallmentPlanTest.test_even_plan",
+        "test_installments.InstallmentPlanTest.test_uneven_plan_sums_to_total"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-5ce8c8c1/reports/r01-installments.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "5ce8c8c16e95eef4fcf7c6248d2e8450a3ba0b5b",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-0b3b5052d1",
+      "language": "python",
+      "path": "src/shop/installments.py",
+      "symbol": "installment_plan",
+      "operator": "const",
+      "original": "0",
+      "replacement": "1",
+      "line": 9,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_installments.InstallmentPlanTest.test_even_plan"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-5ce8c8c1/reports/r01-installments.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "5ce8c8c16e95eef4fcf7c6248d2e8450a3ba0b5b",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-98408bcd5f",
+      "language": "python",
+      "path": "src/shop/installments.py",
+      "symbol": "installment_plan",
+      "operator": "stmt-del",
+      "original": "while month < months:",
+      "replacement": "<deleted>",
+      "line": 10,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_installments.InstallmentPlanTest.test_even_plan",
+        "test_installments.InstallmentPlanTest.test_uneven_plan_sums_to_total"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-5ce8c8c1/reports/r01-installments.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "5ce8c8c16e95eef4fcf7c6248d2e8450a3ba0b5b",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-4e8bc087f1",
+      "language": "python",
+      "path": "src/shop/installments.py",
+      "symbol": "installment_plan",
+      "operator": "cmp",
+      "original": "<",
+      "replacement": "<=",
+      "line": 10,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_installments.InstallmentPlanTest.test_even_plan",
+        "test_installments.InstallmentPlanTest.test_uneven_plan_sums_to_total"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-5ce8c8c1/reports/r01-installments.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "5ce8c8c16e95eef4fcf7c6248d2e8450a3ba0b5b",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-42264ae107",
+      "language": "python",
+      "path": "src/shop/installments.py",
+      "symbol": "installment_plan",
+      "operator": "stmt-del",
+      "original": "share = remaining // (months - month)",
+      "replacement": "<deleted>",
+      "line": 11,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_installments.InstallmentPlanTest.test_even_plan",
+        "test_installments.InstallmentPlanTest.test_uneven_plan_sums_to_total"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-5ce8c8c1/reports/r01-installments.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "5ce8c8c16e95eef4fcf7c6248d2e8450a3ba0b5b",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-a46a7ea9ee",
+      "language": "python",
+      "path": "src/shop/installments.py",
+      "symbol": "installment_plan",
+      "operator": "arith",
+      "original": "//",
+      "replacement": "*",
+      "line": 11,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_installments.InstallmentPlanTest.test_even_plan"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-5ce8c8c1/reports/r01-installments.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "5ce8c8c16e95eef4fcf7c6248d2e8450a3ba0b5b",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-9abc0ae039",
+      "language": "python",
+      "path": "src/shop/installments.py",
+      "symbol": "installment_plan",
+      "operator": "arith",
+      "original": "-",
+      "replacement": "+",
+      "line": 11,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_installments.InstallmentPlanTest.test_even_plan",
+        "test_installments.InstallmentPlanTest.test_uneven_plan_sums_to_total"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-5ce8c8c1/reports/r01-installments.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "5ce8c8c16e95eef4fcf7c6248d2e8450a3ba0b5b",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-9960610f40",
+      "language": "python",
+      "path": "src/shop/installments.py",
+      "symbol": "installment_plan",
+      "operator": "stmt-del",
+      "original": "plan.append(share)",
+      "replacement": "<deleted>",
+      "line": 12,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_installments.InstallmentPlanTest.test_even_plan",
+        "test_installments.InstallmentPlanTest.test_uneven_plan_sums_to_total"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-5ce8c8c1/reports/r01-installments.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "5ce8c8c16e95eef4fcf7c6248d2e8450a3ba0b5b",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-62ebfc22fb",
+      "language": "python",
+      "path": "src/shop/installments.py",
+      "symbol": "installment_plan",
+      "operator": "stmt-del",
+      "original": "remaining = remaining - share",
+      "replacement": "<deleted>",
+      "line": 13,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_installments.InstallmentPlanTest.test_even_plan",
+        "test_installments.InstallmentPlanTest.test_uneven_plan_sums_to_total"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-5ce8c8c1/reports/r01-installments.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "5ce8c8c16e95eef4fcf7c6248d2e8450a3ba0b5b",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-4102b49785",
+      "language": "python",
+      "path": "src/shop/installments.py",
+      "symbol": "installment_plan",
+      "operator": "arith",
+      "original": "-",
+      "replacement": "+",
+      "line": 13,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_installments.InstallmentPlanTest.test_even_plan",
+        "test_installments.InstallmentPlanTest.test_uneven_plan_sums_to_total"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-5ce8c8c1/reports/r01-installments.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "5ce8c8c16e95eef4fcf7c6248d2e8450a3ba0b5b",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-45884fa4db",
+      "language": "python",
+      "path": "src/shop/installments.py",
+      "symbol": "installment_plan",
+      "operator": "stmt-del",
+      "original": "month = month + 1",
+      "replacement": "<deleted>",
+      "line": 14,
+      "status": "timeout",
+      "reason": "exceeded its own 30 s per-mutant timeout",
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-5ce8c8c1/reports/r01-installments.json",
+      "finding_id": "F2",
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "5ce8c8c16e95eef4fcf7c6248d2e8450a3ba0b5b",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-19f38cd652",
+      "language": "python",
+      "path": "src/shop/installments.py",
+      "symbol": "installment_plan",
+      "operator": "arith",
+      "original": "+",
+      "replacement": "-",
+      "line": 14,
+      "status": "timeout",
+      "reason": "exceeded its own 30 s per-mutant timeout",
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-5ce8c8c1/reports/r01-installments.json",
+      "finding_id": "F2",
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "5ce8c8c16e95eef4fcf7c6248d2e8450a3ba0b5b",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-695603a66e",
+      "language": "python",
+      "path": "src/shop/installments.py",
+      "symbol": "installment_plan",
+      "operator": "const",
+      "original": "1",
+      "replacement": "2",
+      "line": 14,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_installments.InstallmentPlanTest.test_even_plan"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-5ce8c8c1/reports/r01-installments.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "5ce8c8c16e95eef4fcf7c6248d2e8450a3ba0b5b",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-780e2f6fc6",
+      "language": "python",
+      "path": "src/shop/installments.py",
+      "symbol": "installment_plan",
+      "operator": "stmt-del",
+      "original": "return plan",
+      "replacement": "<deleted>",
+      "line": 15,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_installments.InstallmentPlanTest.test_uneven_plan_sums_to_total",
+        "test_installments.InstallmentPlanTest.test_even_plan"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-5ce8c8c1/reports/r01-installments.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "5ce8c8c16e95eef4fcf7c6248d2e8450a3ba0b5b",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-6a8daa4d4a",
+      "language": "python",
+      "path": "src/shop/installments.py",
+      "symbol": "first_due_day",
+      "operator": "stmt-del",
+      "original": "if order_day > 28:",
+      "replacement": "<deleted>",
+      "line": 19,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_installments.FirstDueDayTest.test_late_order_moves_to_first"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-5ce8c8c1/reports/r01-installments.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "5ce8c8c16e95eef4fcf7c6248d2e8450a3ba0b5b",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-f70f6f3d53",
+      "language": "python",
+      "path": "src/shop/installments.py",
+      "symbol": "first_due_day",
+      "operator": "cmp",
+      "original": ">",
+      "replacement": ">=",
+      "line": 19,
+      "status": "survived",
+      "reason": null,
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-5ce8c8c1/reports/r01-installments.json",
+      "finding_id": "F1",
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "5ce8c8c16e95eef4fcf7c6248d2e8450a3ba0b5b",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-bc06a1119c",
+      "language": "python",
+      "path": "src/shop/installments.py",
+      "symbol": "first_due_day",
+      "operator": "const",
+      "original": "28",
+      "replacement": "29",
+      "line": 19,
+      "status": "survived",
+      "reason": null,
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-5ce8c8c1/reports/r01-installments.json",
+      "finding_id": "F1",
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "5ce8c8c16e95eef4fcf7c6248d2e8450a3ba0b5b",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-371ef03130",
+      "language": "python",
+      "path": "src/shop/installments.py",
+      "symbol": "first_due_day",
+      "operator": "stmt-del",
+      "original": "return 1",
+      "replacement": "<deleted>",
+      "line": 20,
+      "status": "not-executed",
+      "reason": "budget: interrupted at the total budget limit (15:00) while running; worker stopped",
+      "killing_tests": [],
+      "evidence_path": null,
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "5ce8c8c16e95eef4fcf7c6248d2e8450a3ba0b5b",
+        "executed_at": null,
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-145313324e",
+      "language": "python",
+      "path": "src/shop/installments.py",
+      "symbol": "first_due_day",
+      "operator": "const",
+      "original": "1",
+      "replacement": "2",
+      "line": 20,
+      "status": "not-executed",
+      "reason": "budget: not started before the total budget limit",
+      "killing_tests": [],
+      "evidence_path": null,
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "5ce8c8c16e95eef4fcf7c6248d2e8450a3ba0b5b",
+        "executed_at": null,
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-e8c7d895f7",
+      "language": "python",
+      "path": "src/shop/installments.py",
+      "symbol": "first_due_day",
+      "operator": "stmt-del",
+      "original": "return order_day",
+      "replacement": "<deleted>",
+      "line": 21,
+      "status": "not-executed",
+      "reason": "budget: not started before the total budget limit",
+      "killing_tests": [],
+      "evidence_path": null,
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "5ce8c8c16e95eef4fcf7c6248d2e8450a3ba0b5b",
+        "executed_at": null,
+        "reused_from": null
+      }
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "mutant_ids": [
+        "M-0d52390f26",
+        "M-f70f6f3d53",
+        "M-bc06a1119c"
+      ],
+      "location": "src/shop/installments.py",
+      "requirement_source": "DEMO-511 R1",
+      "gap": "surviving mutants: installment_plan 0->1, first_due_day >->>=, first_due_day 28->29",
+      "proposed_case": null,
+      "status": "open",
+      "attempts": []
+    },
+    {
+      "id": "F2",
+      "mutant_ids": [
+        "M-19f38cd652"
+      ],
+      "location": "src/shop/installments.py installment_plan (month = month + 1)",
+      "requirement_source": "DEMO-511 R1",
+      "gap": "mutant timed out (loop never terminates); not counted as killed",
+      "proposed_case": null,
+      "status": "open",
+      "attempts": []
+    }
+  ],
+  "decisions": [],
+  "tasks": [],
+  "processes": [],
+  "budget": {
+    "authorized_minutes": 15,
+    "extensions": [],
+    "ledger": [
+      {
+        "phase": "preparation",
+        "started_at": "2026-11-30T09:15:00Z",
+        "ended_at": "2026-11-30T09:16:00Z",
+        "seconds": 60,
+        "counted": true
+      },
+      {
+        "phase": "baseline",
+        "started_at": "2026-11-30T09:16:00Z",
+        "ended_at": "2026-11-30T09:17:00Z",
+        "seconds": 60,
+        "counted": true
+      },
+      {
+        "phase": "execution",
+        "started_at": "2026-11-30T09:17:00Z",
+        "ended_at": "2026-11-30T09:30:00Z",
+        "seconds": 780,
+        "counted": true
+      }
+    ],
+    "used_seconds": 900,
+    "remaining_seconds": 0,
+    "per_mutant_timeout_seconds": 30
+  },
+  "records": [
+    {
+      "revision": 1,
+      "event": "review-paused",
+      "outcome": "INCOMPLETE",
+      "deviations": false,
+      "created_at": "2026-11-30T09:31:00Z",
+      "history_file": "docs/log/diff_mutations.md",
+      "delivery": "confirmed"
+    }
+  ],
+  "outcome": {
+    "primary": "INCOMPLETE",
+    "secondary": [
+      "budget exhausted",
+      "open decisions: F1, F2"
+    ],
+    "deviations": []
+  }
+}

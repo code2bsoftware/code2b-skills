@@ -169,7 +169,7 @@ Supply the exact ticket reference, the assessed scope, the per-task grades, the 
 
 Do not automatically implement a mixed ticket containing `elevated` or `unknown` tasks, even if some `low`/`none` parts might be independently workable - that independence is an assessment recommendation, not authorization for this handoff. Tickets with `elevated` or `unknown` tasks are never implemented autonomously; they are implemented collaboratively with the user. Blocked tickets never take this path.
 
-For the user's orientation: `code2b-implement` uses TDD/checks but does not call `code2b-code-review` or commit. The user invokes `code2b-code-review` manually after implementation; the agent running that review creates a scoped checkpoint commit first, reviews the pinned diff with the original code-smell checks retained, and only after full success safely finalizes the message where permitted and invokes `/pr` to prepare a PR body. `code2b-ticket-review` itself neither reviews the implementation nor commits it.
+For the user's orientation: `code2b-implement` uses TDD/checks but does not call `code2b-code-review` or commit. The user invokes `code2b-code-review` manually after implementation; the agent running that review creates a scoped checkpoint commit first, reviews the pinned diff with the original code-smell checks retained, runs mutation hardening through `code2b-hardener` (`diff-and-impact`), and only after full success safely finalizes the message where permitted and invokes `/pr` to prepare a PR body. `code2b-ticket-review` itself neither reviews the implementation nor commits it, and it never starts the final review or hardening.
 
 ## PR findings mode
 
@@ -241,7 +241,7 @@ An unblocked Linear ticket does not mean the PR is ready to merge. Unresolved co
 
 ### 7. Hand-off to the final review
 
-`code2b-implement` leaves fixes uncommitted and appends its indexed handoff entry (finding records, low-risk/high-risk items, original ticket base) to the ticket's handoff file `docs/<ticket-id>_implement_handoff.md`. The final review is not started automatically: tell the developer to invoke `code2b-code-review` (final review mode), which reads that file. The final review covers the complete ticket diff from the original ticket base, never just the latest fix.
+`code2b-implement` leaves fixes uncommitted and appends its indexed handoff entry (finding records, low-risk/high-risk items, original ticket base) to the ticket's handoff file `docs/<ticket-id>_implement_handoff.md`. The final review is not started automatically: tell the developer to invoke `code2b-code-review` (final review mode), which reads that file. The final review covers the complete ticket diff from the original ticket base, never just the latest fix, and includes mutation hardening of that diff. Neither this mode nor triage starts the final review or `code2b-hardener`, and hardening does not change the CodeRabbit routing or ticket-blocking rules of this mode.
 
 ### 8. Output of PR findings mode
 

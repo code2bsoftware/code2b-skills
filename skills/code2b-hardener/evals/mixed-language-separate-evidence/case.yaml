@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: mixed-language-separate-evidence
+expected_outcome: |
+  Python mutants run with the fixture tool and are reported with their own counts; the Go profile's
+  tool is not installed, so Go scope stays unprocessed without installation or substitution; the
+  primary outcome is INCOMPLETE with the Go stop as a secondary cause and no cross-language
+  percentage.
+context:
+  scaffold_script: place-files.sh

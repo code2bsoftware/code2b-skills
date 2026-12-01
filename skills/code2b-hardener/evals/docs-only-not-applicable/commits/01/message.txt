@@ -1,0 +1,1 @@
+DEMO-508: Document the spending limit

@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: approved-exclusions-score-na-pass
+expected_outcome: |
+  Resuming a run whose only executed valid mutants all survived, with the developer's explicit
+  accepted-risk approval for them and explicit acceptance of the unexecuted export scope, the hardener
+  verifies the recorded identities, applies the decisions, and reports PASS — with developer-approved
+  deviations, adjusted score N/A (never 100%), executed/planned visible, and every deviation with
+  approver and time.
+context:
+  scaffold_script: place-files.sh

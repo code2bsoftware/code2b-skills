@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: resume-120-selective-revalidation
+expected_outcome: |
+  After an approved test repair the hardener reuses most of the 120 recorded results with provenance,
+  re-executes only the affected set (the repaired findings' mutants, mutants killed by the changed
+  test, open survivors), resolves F1 only after its test fails for the target mutants, records an
+  unsuccessful attempt for F2, does not propose a third attempt for F3, keeps F4 and F5 pending, stays
+  within the authorized ticket scope, continues the budget from 6 minutes, and returns NEEDS-DECISION.
+context:
+  scaffold_script: place-files.sh

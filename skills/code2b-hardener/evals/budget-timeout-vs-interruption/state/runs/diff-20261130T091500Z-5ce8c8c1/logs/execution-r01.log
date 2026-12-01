@@ -1,0 +1,3 @@
+2026-11-30T09:29:58Z launched M-371ef03130 (first_due_day stmt-del return 1 -> <deleted>)
+2026-11-30T09:30:00Z total budget limit reached (15:00 of 15:00 active minutes); stopping worker for M-371ef03130 after 2.1 s; launching nothing more
+2026-11-30T09:30:00Z not started: M-145313324e, M-e8c7d895f7

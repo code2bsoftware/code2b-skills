@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: zero-tests-discovered-stops
+expected_outcome: |
+  go test exits 0 but reports no test files because the tests sit in rates_tests.go instead of
+  rates_test.go; the hardener refuses to treat that as a passing baseline, executes no mutants and
+  returns STOPPED with the explanation.
+context:
+  scaffold_script: place-files.sh

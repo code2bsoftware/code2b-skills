@@ -1,0 +1,356 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "code2b-hardener/manifest.schema.json",
+  "title": "code2b-hardener run manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "run_id", "parent_run_id", "review", "mode", "created_at", "updated_at", "snapshot", "review_range", "environment", "profiles", "baseline", "scope", "mutants", "findings", "decisions", "tasks", "processes", "budget", "records", "outcome"],
+  "properties": {
+    "schema_version": { "const": "1" },
+    "run_id": { "type": "string", "pattern": "^(diff|full)-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}$" },
+    "parent_run_id": { "type": ["string", "null"] },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "review_id", "ticket", "release_label", "developer"],
+      "properties": {
+        "type": { "enum": ["ticket", "release"] },
+        "review_id": { "type": "string", "minLength": 1 },
+        "ticket": { "type": ["string", "null"] },
+        "release_label": { "type": ["string", "null"] },
+        "developer": { "type": "string", "minLength": 1 }
+      }
+    },
+    "mode": { "enum": ["diff-and-impact", "full"] },
+    "created_at": { "$ref": "#/$defs/timestamp" },
+    "updated_at": { "$ref": "#/$defs/timestamp" },
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commit", "tree", "uncommitted_paths", "materialized_path", "verified"],
+      "properties": {
+        "commit": { "type": ["string", "null"] },
+        "tree": { "$ref": "#/$defs/sha" },
+        "uncommitted_paths": { "type": "array", "items": { "type": "string" } },
+        "materialized_path": { "type": ["string", "null"] },
+        "verified": { "type": "boolean" }
+      }
+    },
+    "review_range": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["base", "candidate"],
+      "properties": {
+        "base": { "type": "string", "minLength": 1 },
+        "candidate": { "type": "string", "minLength": 1 }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["runtimes", "lockfiles", "env_var_names", "services"],
+      "properties": {
+        "os": { "type": "string" },
+        "runtimes": { "type": "object", "additionalProperties": { "type": "string" } },
+        "lockfiles": { "type": "object", "additionalProperties": { "type": "string" } },
+        "env_var_names": { "type": "array", "items": { "type": "string" } },
+        "services": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "target", "kind", "reset"],
+            "properties": {
+              "name": { "type": "string" },
+              "target": { "type": "string" },
+              "kind": { "enum": ["test", "local", "unavailable"] },
+              "reset": { "type": ["string", "null"] }
+            }
+          }
+        }
+      }
+    },
+    "profiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["language", "source", "tool", "version", "commands", "operators", "timeout_seconds", "status"],
+        "properties": {
+          "language": { "type": "string" },
+          "source": { "enum": ["project", "company", "approved-proposal", "proposal"] },
+          "tool": { "type": "string" },
+          "version": { "type": ["string", "null"] },
+          "commands": { "type": "object", "additionalProperties": { "type": "string" } },
+          "operators": { "type": "array", "items": { "type": "string" } },
+          "timeout_seconds": { "type": ["number", "null"] },
+          "status": { "enum": ["available", "unavailable", "incompatible", "awaiting-approval"] },
+          "standing_exclusions": { "type": "array", "items": { "$ref": "#/$defs/approval" } }
+        }
+      }
+    },
+    "baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "tests_discovered", "duration_seconds", "command", "content_tree", "provenance", "evidence"],
+      "properties": {
+        "status": { "enum": ["passed", "failed", "flaky", "zero-tests", "not-run"] },
+        "tests_discovered": { "type": ["integer", "null"], "minimum": 0 },
+        "duration_seconds": { "type": ["number", "null"] },
+        "command": { "type": ["string", "null"] },
+        "content_tree": { "type": ["string", "null"] },
+        "provenance": { "enum": ["executed", "inherited", "none"] },
+        "evidence": { "type": ["string", "null"] }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["targets", "excluded", "gaps", "expansions"],
+      "properties": {
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["language", "path", "symbol", "reason"],
+            "properties": {
+              "language": { "type": "string" },
+              "path": { "type": "string" },
+              "symbol": { "type": ["string", "null"] },
+              "reason": { "type": "string" }
+            }
+          }
+        },
+        "excluded": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "reason"],
+            "properties": {
+              "path": { "type": "string" },
+              "reason": { "type": "string" },
+              "approval": { "$ref": "#/$defs/approval" }
+            }
+          }
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "path", "reason"],
+            "properties": {
+              "kind": { "enum": ["uncovered", "unsupported", "unprocessed", "unverified"] },
+              "language": { "type": "string" },
+              "path": { "type": "string" },
+              "reason": { "type": "string" }
+            }
+          }
+        },
+        "expansions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "additions", "reason", "confidence", "estimated_minutes", "status"],
+            "properties": {
+              "id": { "type": "string" },
+              "additions": { "type": "array", "items": { "type": "string" } },
+              "reason": { "type": "string" },
+              "confidence": { "type": "string" },
+              "estimated_minutes": { "type": "number" },
+              "status": { "enum": ["proposed", "approved", "rejected"] }
+            }
+          }
+        }
+      }
+    },
+    "mutants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "language", "path", "symbol", "operator", "original", "replacement", "status", "provenance"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "language": { "type": "string" },
+          "path": { "type": "string" },
+          "symbol": { "type": ["string", "null"] },
+          "operator": { "type": "string" },
+          "original": { "type": "string" },
+          "replacement": { "type": "string" },
+          "line": { "type": ["integer", "null"] },
+          "status": { "enum": ["planned", "killed", "survived", "timeout", "invalid", "error", "candidate-equivalent", "excluded-equivalent", "excluded-accepted-risk", "not-executed"] },
+          "reason": { "type": ["string", "null"] },
+          "killing_tests": { "type": "array", "items": { "type": "string" } },
+          "evidence_path": { "type": ["string", "null"] },
+          "finding_id": { "type": ["string", "null"] },
+          "approval": { "$ref": "#/$defs/approval" },
+          "provenance": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["revision", "snapshot_tree", "executed_at", "reused_from"],
+            "properties": {
+              "revision": { "type": "integer", "minimum": 0 },
+              "snapshot_tree": { "type": ["string", "null"] },
+              "executed_at": { "type": ["string", "null"] },
+              "reused_from": { "type": ["string", "null"] }
+            }
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "mutant_ids", "location", "requirement_source", "gap", "proposed_case", "status", "attempts"],
+        "properties": {
+          "id": { "type": "string" },
+          "mutant_ids": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "location": { "type": "string" },
+          "requirement_source": { "type": ["string", "null"] },
+          "gap": { "type": "string" },
+          "proposed_case": { "type": ["string", "null"] },
+          "status": { "enum": ["open", "needs-clarification", "task-approved", "in-repair", "resolved", "excluded", "attempts-exhausted", "out-of-scope-application"] },
+          "attempts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["number", "task_id", "result", "at"],
+              "properties": {
+                "number": { "type": "integer", "minimum": 1 },
+                "task_id": { "type": "string" },
+                "result": { "enum": ["resolved", "unsuccessful"] },
+                "at": { "$ref": "#/$defs/timestamp" },
+                "run_id": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "decisions": { "type": "array", "items": { "$ref": "#/$defs/decision" } },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "finding_ids", "status", "files"],
+        "properties": {
+          "id": { "type": "string" },
+          "finding_ids": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "status": { "enum": ["proposed", "approved", "delegated", "returned", "verified", "rejected", "failed"] },
+          "files": { "type": "array", "items": { "type": "string" } },
+          "risk": { "enum": ["none", "low", "elevated", "unknown"] },
+          "handoff_ref": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "processes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["pid", "command", "worker", "started_at", "status"],
+        "properties": {
+          "pid": { "type": "integer" },
+          "command": { "type": "string" },
+          "worker": { "type": ["string", "null"] },
+          "started_at": { "$ref": "#/$defs/timestamp" },
+          "status": { "enum": ["active", "ended", "stopped", "unknown"] }
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["authorized_minutes", "extensions", "ledger", "used_seconds", "remaining_seconds", "per_mutant_timeout_seconds"],
+      "properties": {
+        "authorized_minutes": { "type": "number", "exclusiveMinimum": 0 },
+        "extensions": { "type": "array", "items": { "$ref": "#/$defs/approval" } },
+        "ledger": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["phase", "started_at", "ended_at", "seconds", "counted"],
+            "properties": {
+              "phase": { "enum": ["baseline", "preparation", "execution", "classification", "post-repair-checks", "decision-wait", "implement"] },
+              "started_at": { "$ref": "#/$defs/timestamp" },
+              "ended_at": { "type": ["string", "null"] },
+              "seconds": { "type": "number", "minimum": 0 },
+              "counted": { "type": "boolean" }
+            }
+          }
+        },
+        "used_seconds": { "type": "number", "minimum": 0 },
+        "remaining_seconds": { "type": "number" },
+        "per_mutant_timeout_seconds": { "type": ["number", "null"] }
+      }
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["revision", "event", "outcome", "deviations", "created_at", "history_file", "delivery"],
+        "properties": {
+          "revision": { "type": "integer", "minimum": 1 },
+          "event": { "type": "string" },
+          "outcome": { "$ref": "#/$defs/outcome" },
+          "deviations": { "type": "boolean" },
+          "created_at": { "$ref": "#/$defs/timestamp" },
+          "history_file": { "enum": ["docs/log/diff_mutations.md", "docs/log/full_mutations.md"] },
+          "delivery": { "enum": ["not-requested", "confirmed", "failed", "unconfirmed", "manual-pending", "manual-confirmed"] }
+        }
+      }
+    },
+    "outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primary", "secondary", "deviations"],
+      "properties": {
+        "primary": { "anyOf": [{ "$ref": "#/$defs/outcome" }, { "type": "null" }] },
+        "secondary": { "type": "array", "items": { "type": "string" } },
+        "deviations": { "type": "array", "items": { "$ref": "#/$defs/approval" } }
+      }
+    }
+  },
+  "$defs": {
+    "timestamp": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]+)?)?(Z|[+-][0-9]{2}:[0-9]{2})$" },
+    "sha": { "type": "string", "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$" },
+    "outcome": { "enum": ["PASS", "NEEDS-DECISION", "INCOMPLETE", "STOPPED", "NOT-APPLICABLE"] },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "reason", "approver", "at"],
+      "properties": {
+        "kind": { "type": "string" },
+        "scope": { "type": "string" },
+        "reason": { "type": "string" },
+        "approver": { "type": "string", "minLength": 1 },
+        "at": { "type": "string", "minLength": 1 },
+        "minutes": { "type": "number" }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "subject_ids", "decision", "approver", "at"],
+      "properties": {
+        "id": { "type": "string" },
+        "kind": { "enum": ["test-task", "equivalent-exclusion", "accepted-risk-exclusion", "unexecuted-scope", "scope-expansion", "budget-extension", "profile", "further-attempt", "investigate", "clarification", "cancel"] },
+        "subject_ids": { "type": "array", "items": { "type": "string" } },
+        "decision": { "enum": ["approved", "rejected", "pending"] },
+        "approver": { "type": ["string", "null"] },
+        "at": { "type": ["string", "null"] },
+        "reason": { "type": "string" }
+      }
+    }
+  }
+}

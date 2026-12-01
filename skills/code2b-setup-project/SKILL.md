@@ -74,16 +74,41 @@ The developer may cancel the session or ask for a revised proposal that complies
 
 **Respect the reporting boundary.** Delegate every log write, and every Linear or Slack write made through MCP, to `code2b-report`. This includes approved creation of remote resources. Creating or editing standards, other setup documents, and local MCP configuration are separately approved setup actions, not reporting writes. See "Reporting dependency" and "Shared contract for custom skills" below.
 
-## Step 0: Required interview skills
+## Step 0: Required skills
 
-Setup depends on `mattpocock-skills:grilling` and `mattpocock-skills:domain-modeling` (see Step 2). On every run, before any other step, check that both skills are available to you.
+Setup depends on three skills:
 
-If either is missing, setup does not start. Tell the developer exactly which skill is missing and offer two options:
+- `mattpocock-skills:grilling` and `mattpocock-skills:domain-modeling`: the documentation interview (see Step 2);
+- `i-have-adhd:i-have-adhd`: the writing style of every project document setup writes into `docs/` (see "Writing project documents"). It is a user-invoked skill (`disable-model-invocation: true`), so the Skill tool cannot load it. It counts as available when its rules are in this session: either you can read its installed `SKILL.md` (search `~/.claude/plugins/` and `~/.claude/skills/` for `skills/i-have-adhd/SKILL.md`, then the project's `.claude/skills/`), or the developer has run `/i-have-adhd:i-have-adhd` in this session.
 
-1. **You install them**, after the developer approves: install the `mattpocock-skills` plugin, which provides both, or copy the two skill folders into `~/.claude/skills/` (all projects) or the project's `.claude/skills/` (this project only). Then check the names the skills are registered under and use exactly those names.
+On every run, before any other step, check that all three skills are available to you.
+
+If any is missing, setup does not start. Tell the developer exactly which skill is missing and offer two options:
+
+1. **You install them**, after the developer approves: install the `mattpocock-skills` plugin (provides grilling and domain-modeling) and the `i-have-adhd` plugin (it then counts as available once you can read its `SKILL.md`), or copy the skill folders into `~/.claude/skills/` (all projects) or the project's `.claude/skills/` (this project only). Then check the names the skills are registered under and use exactly those names.
 2. **The developer installs them** and runs setup again.
 
-Until both skills are available, do no setup work: no state inspection, no interview of your own or questions in its place, and no document, integration or CLAUDE.md item. Never guess a skill name.
+Until all three skills are available, do no setup work: no state inspection, no interview of your own or questions in its place, and no document, integration or CLAUDE.md item. Never guess a skill name.
+
+## Writing project documents
+
+Every project document setup writes or changes in `docs/` is written **in English** and **with the `i-have-adhd` skill**. This is mandatory: there is no write into `docs/` without it. It covers:
+
+- ADRs in `docs/adr/` (and package-level `*/docs/adr/`);
+- `docs/GLOSSARY.md` (or its glossary map);
+- `docs/CODING_STANDARDS.md`, including its "Integrations" and "Mutation testing" sections.
+
+How:
+
+1. Before drafting any of these files, load the `i-have-adhd` rules in this session: read its installed `SKILL.md` in full (read-only; never modify or copy it into the project), unless the developer already ran `/i-have-adhd:i-have-adhd` here. Name the file you read in the approval preview.
+2. Draft the file content in English following its rules, applied to a document instead of a chat reply: the rule or decision first, one bounded statement per bullet, numbered steps for procedures, related items grouped under headings, concrete values instead of vague wording, no preamble, recap, filler or idioms.
+3. Its list cap shapes presentation only: group items under headings instead of dropping them. Never omit, shorten away or merge a rule, term, decision or approved detail to fit the style.
+4. The interview itself may run in the developer's language; only the written files must be English. Translate the developer's confirmed answers faithfully; when a translation could change the meaning, show both versions and ask.
+5. Show the developer the final styled English content in the approval preview (Step 3); approval covers exactly that text.
+
+If `i-have-adhd` is unavailable when a `docs/` write is due, do not write: pause that item as in Step 0.
+
+**Exception:** `docs/COMPANY_STANDARDS.md` is imported verbatim (Step 4). It is never restyled, translated or rewritten with `i-have-adhd`.
 
 ## Step 1: Inspect the current state
 
@@ -108,9 +133,9 @@ Run this step on every invocation, including first runs and re-runs. Before you 
 - the reporting destinations: the Slack channel and Canvas, and any required Linear project resources
 - the required Linear/Slack MCP integrations, verified to work
 - whether `code2b-report` is available and can handle the required destinations (see "Reporting dependency")
-- the root `.gitignore` ignores the handoff files `docs/*_implement_handoff.md` (see Step 8)
+- the root `.gitignore` ignores the handoff files `docs/*_implement_handoff.md` and the local workflow state `.code2b/` (see Step 8)
 
-Also check the CodeRabbit MCP integration (see Step 5). It is requested whenever it can be set up, but it is not a mandatory setup output: if it cannot be set up or the developer declines, setup can still complete.
+Also check the CodeRabbit MCP integration (see Step 5) and the mutation-testing profiles (see Step 9). Both are requested whenever they can be set up, but neither is a mandatory setup output: if one cannot be set up or the developer declines, setup can still complete.
 
 **Read and respect all existing documentation.** Use it as context.
 
@@ -140,6 +165,7 @@ Use the same two skills in every case. Only the context and the prompt differ.
 
 **What to tell the interview skills.** Pass them the relevant context and the rules that apply. Then verify their output; do not assume they followed them. The rules include:
 
+- **The written files are English and styled with `i-have-adhd`** (see "Writing project documents"); the skills' drafts are input to that step, not final file content.
 - **File locations override `domain-modeling`'s defaults.** The glossary goes to `docs/GLOSSARY.md` (not the repository root) and ADRs go to `docs/adr/`. If `docs/` does not exist, create it in the project root.
 - Existing valid content is preserved and used as interview context.
 - The proposed files are presented to the developer and written only after approval (see Step 3).
@@ -181,6 +207,7 @@ After the interview, prepare these documents:
 
 Complete the missing information through the interview before you propose the documents.
 
+- **Style.** Draft every file per "Writing project documents" (English, `i-have-adhd` invoked first).
 - **Approval.** Present the proposed files, and get developer approval for each one before you write it.
 - **Existing documents.** Do not regenerate existing documents indiscriminately. Preserve valid content and complete only what is missing or unusable.
 - **No filler.** Do not invent ADRs or conventions just to fill a directory.
@@ -282,6 +309,7 @@ Before implementation:
 - When project CODING_STANDARDS.md conflicts with COMPANY_STANDARDS.md, follow CODING_STANDARDS.md for this project.
 - If mandatory setup is incomplete, run code2b-setup-project and complete the required setup before implementation.
 - Delegate every log write and every Linear/Slack write through MCP to the report skill. Do not perform these writes directly or bypass report if it is unavailable.
+- Final review: the developer invokes code2b-code-review (ticket review) or code2b-code-review release (release review); it includes mutation hardening through code2b-hardener. Do not invoke code2b-hardener directly.
 ```
 
 **Rules for the section:**
@@ -292,9 +320,25 @@ Before implementation:
 
 This root instruction reinforces the explicit requirements in individual skills; it is not a technical enforcement hook. The CLAUDE.md entry point is a mandatory setup output, so verify it on every later setup run.
 
-## Step 8: Ignore rule for the implementation handoff
+## Step 8: Ignore rules for local workflow state
 
-`code2b-implement` keeps its handoff in a per-ticket file `docs/<ticket-id>_implement_handoff.md`, local workflow state that must never be committed. Ensure the root `.gitignore` contains the pattern `docs/*_implement_handoff.md`: create or update `.gitignore` as its own approval item, preserving existing content. This is a mandatory setup output; verify it on every run.
+Two kinds of local workflow state must never be committed:
+
+- `code2b-implement`'s per-ticket handoff files `docs/<ticket-id>_implement_handoff.md` → pattern `docs/*_implement_handoff.md`;
+- the `.code2b/` directory: `code2b-hardener` run state (`.code2b/hardener/runs/<run-id>/` with manifest, reports, logs) and release-review handoffs → pattern `.code2b/`.
+
+Ensure the root `.gitignore` contains both patterns. Each missing pattern is its own approval item; create or update `.gitignore` preserving existing content. Both are mandatory setup outputs; verify them on every run with `git check-ignore`. The mutation histories `docs/log/diff_mutations.md` and `docs/log/full_mutations.md` are project logs written through `code2b-report`; never ignore them.
+
+## Step 9: Mutation-testing profiles (optional)
+
+`code2b-hardener` runs mutation testing with one **profile** per language (fields in `code2b-hardener`'s `references/profiles.md`). Profiles live in project `docs/CODING_STANDARDS.md`, section "Mutation testing", and override defaults in the read-only `docs/COMPANY_STANDARDS.md`.
+
+1. Detect the application languages in the repository and any existing profiles or company defaults.
+2. For a language without a profile, propose a concrete compatible profile: tool and version, supported language version, commands, operators, isolation, timeout handling, structured results, test services with reset steps (test-only targets; never production), and any standing exclusions the developer wants to record with approver and date.
+3. Before recording, verify in this session that the tool actually runs in this project (for example its version command and a listing or dry run). Installing a tool, or changing dependencies or configuration for it, is its own approval item. Never record a tool as verified when it was not run.
+4. Writing the "Mutation testing" section is its own approval item.
+
+This step is optional: without a profile, the final review's hardener proposes one at review time and hardening cannot pass until a profile is approved or the developer explicitly accepts the unexecuted scope.
 
 ## Mandatory setup gate
 
@@ -312,7 +356,7 @@ This gate is a workflow instruction, not a claim that a technical enforcement ho
 
 - **Where skills live.** Custom skills are installed at user level in `~/.claude/skills/`. This skill is installed in `~/.claude/skills/code2b-setup-project/`.
 - **COMPANY_STANDARDS is read-only.** For now, each repository keeps a copy of the company rules in `docs/COMPANY_STANDARDS.md`. The copy stays read-only during project work and retrospectives. Copying an approved source in the first place is a setup action, not permission to change company rules arbitrarily.
-- **Project documents evolve.** Project `docs/CODING_STANDARDS.md`, GLOSSARY/GLOSSARY-MAP, and the ADRs in `docs/adr/` and package-level `*/docs/adr/` evolve during development, with developer approval.
+- **Project documents evolve.** Project `docs/CODING_STANDARDS.md`, GLOSSARY/GLOSSARY-MAP, and the ADRs in `docs/adr/` and package-level `*/docs/adr/` evolve during development, with developer approval. Every such write is in English and uses the `i-have-adhd` skill, as described in "Writing project documents".
 - **No filler.** Do not invent rules or architectural decisions to fill empty files. Present proposed project-document content, and get developer approval before creating or changing it.
 
 ## Shared contract for custom skills
@@ -374,9 +418,13 @@ If a COMPANY_STANDARDS copy lacks approved rules, do not modify it incidentally 
 - **Keep them separate.** Do not mix these complaints with project documentation reports, and do not collect complaints in the background.
 - **Missing configuration.** COMPANY_STANDARDS stays read-only during project work. Missing global configuration requires an approved company-level update.
 
+### Mutation hardening and histories
+
+The final review (`code2b-code-review` for a ticket, `code2b-code-review release` for a release) includes mutation hardening by `code2b-hardener` (`diff-and-impact` for a ticket review, `full` for a release review). The hardener is internal: only the review coordinator invokes it, and only the developer starts a final review. Approved test-only repairs are performed by `code2b-implement` and returned to the same review coordinator. The hardener keeps local run state in the ignored `.code2b/hardener/runs/`; the review coordinator delegates the append-only histories `docs/log/diff_mutations.md` and `docs/log/full_mutations.md` to `code2b-report`. Mutation history is separate from the code-changes log and from implementation handoffs.
+
 ### Implementation change history
 
-After a successful final review, `code2b-code-review` supplies all the information and invokes `code2b-report`, which appends the entry to `docs/log/code-changes.md`. This is the only automatic trigger; the minor-finding triage mode of `code2b-code-review` never triggers it. The developer can also report `code-changes` manually through `code2b-report`; then the developer is always interviewed for the low-risk/high-risk section. The implementation skill (`code2b-implement`) reports nothing. The entry fields, format and file rules are defined in `code2b-report`.
+After a successful final ticket review, `code2b-code-review` supplies all the information and invokes `code2b-report`, which appends the entry to `docs/log/code-changes.md`. This is the only automatic trigger (a hardener run alone never triggers it, and a ticketless release review gets no ticket-scoped entry); the minor-finding triage mode of `code2b-code-review` never triggers it. The developer can also report `code-changes` manually through `code2b-report`; then the developer is always interviewed for the low-risk/high-risk section. The implementation skill (`code2b-implement`) reports nothing. The entry fields, format and file rules are defined in `code2b-report`.
 
 ### Implementation handoff file
 

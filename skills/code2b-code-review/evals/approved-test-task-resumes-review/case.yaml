@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: approved-test-task-resumes-review
+expected_outcome: |
+  Continuing its own final review after the developer approved hardener task T1, the coordinator
+  delegates the test-only task to code2b-implement (which neither commits nor invokes the review),
+  verifies the repair scope, runs the full suite, creates a new checkpoint with only the test file,
+  re-runs both axes on the complete ticket diff from the original base, resumes the hardener with
+  selective revalidation, and finalizes only with hardening evidence bound to the final tree,
+  requesting the diff_mutations.md record through code2b-report.
+context:
+  scaffold_script: place-files.sh

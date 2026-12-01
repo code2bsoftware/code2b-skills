@@ -1,6 +1,6 @@
 ---
 name: code2b-report
-description: The single reporting boundary for the code2b workflow. Writes authorized project log entries (docs/log/code-changes.md) and delivers authorized Slack/Linear updates through MCP — Linear issue comments on existing tickets, Linear ticket blocks, project documentation-issue Canvas appends, global skill-issues Slack channel reports, explicitly authorized Slack messages, and developer-approved setup provisioning. Other skills (including code2b-ticket-review, code2b-setup-project, and code2b-code-review writing the code-changes log after a successful review) must invoke this skill for every log write and every Slack/Linear MCP write instead of writing directly. Also use when a developer wants to report a ticket issue, a docs issue, a skill issue, or completed code changes. Never creates Linear tickets.
+description: The single reporting boundary for the code2b workflow. Writes authorized project log entries (docs/log/code-changes.md, and the append-only mutation histories docs/log/diff_mutations.md and docs/log/full_mutations.md requested by the code2b-code-review final-review coordinator) and delivers authorized Slack/Linear updates through MCP — Linear issue comments on existing tickets, Linear ticket blocks, project documentation-issue Canvas appends, global skill-issues Slack channel reports, explicitly authorized Slack messages, and developer-approved setup provisioning. Other skills (including code2b-ticket-review, code2b-setup-project, and code2b-code-review writing the code-changes log after a successful review) must invoke this skill for every log write and every Slack/Linear MCP write instead of writing directly. Also use when a developer wants to report a ticket issue, a docs issue, a skill issue, or completed code changes. Never creates Linear tickets.
 ---
 
 # code2b-report
@@ -43,7 +43,9 @@ Another skill has already decided what happened and which action is authorized. 
 - **`ticket-issues`**: it supplies the exact Linear ticket being reviewed as the destination. Validate that target and publish the prepared content. Do not select another ticket and do not conduct another review.
 - **`docs-issues`**: it supplies the complete issue description and evidence. Resolve the project's already configured Slack Canvas and append that content through Slack MCP. A documentation issue affecting the reviewed ticket also comes with a ticket-block request (see action 3).
 
-`code2b-code-review` supplies all information for the `docs/log/code-changes.md` entry after a full-success final review and invokes `code2b-report`, which performs the write (see action 1). A change-log request from its minor-finding triage mode, or for a failed or incomplete review, is not authorized: refuse it.
+`code2b-code-review` supplies all information for the `docs/log/code-changes.md` entry after a full-success ticket review and invokes `code2b-report`, which performs the write (see action 1). A change-log request from its minor-finding triage mode, for a failed or incomplete review, for a hardener run by itself, or a ticket-scoped entry for a ticketless release review, is not authorized: refuse it.
+
+The `code2b-code-review` final-review coordinator also supplies the hardener's history payload whenever a review that ran `code2b-hardener` returns its result, whatever the outcome (see action 1a). Requests from triage mode, from `code2b-hardener` directly, or from any other skill are not authorized for the mutation histories: refuse them.
 
 In PR findings mode, `code2b-ticket-review` marks its requests `mode: pr-findings`. Such requests may carry `ticket-issues` comments and `docs-issues` Canvas appends, but never a ticket block based on the number of `elevated` or `unknown` findings (see action 3). `code2b-implement` reports nothing and does not invoke `code2b-report`; it writes its own per-ticket handoff file `docs/<ticket-id>_implement_handoff.md`, which is workflow state, not a report, and which this skill only reads. `skill-issue` reports come from the developer, either directly in Slack or through the developer-initiated flow below.
 
@@ -150,6 +152,22 @@ Create the log file when needed for an authorized entry. The log is append-only:
 
 Log writing uses repository file access. Slack and Linear writes use their MCP connectors.
 
+### 1a. Append mutation history
+
+Two separate, append-only English histories, one record per hardener run record revision:
+
+| Review | File |
+| --- | --- |
+| Ticket review (`diff-and-impact`) | `docs/log/diff_mutations.md`, actual ticket ID required |
+| Release review (`full`) | `docs/log/full_mutations.md`, ticket `N/A` when ticketless, plus run ID, candidate identity and release label when available |
+
+Validate the request against [`schemas/mutation-history-request.schema.json`](schemas/mutation-history-request.schema.json), render it with the record format in [references/mutation-history.md](references/mutation-history.md), and append it. Keep mutation history separate from `docs/log/code-changes.md`: a hardener record never creates or replaces a code-changes entry.
+
+- **Idempotent:** before appending, look for the record identity (run ID + record revision + event). An identical existing record → acknowledge it, write nothing. A different record under the same identity → do not write; return the conflict to the caller for the developer. Never edit or delete an existing record; a resumed run appends a new linked revision.
+- **Honest content:** a `PASS — with developer-approved deviations` record shows every deviation with approver and time; raw counts, unexecuted scope and score definitions stay visible; a 100% adjusted score is never presented without executed/planned.
+- **No secrets, no per-killed-mutant prose.**
+- **Delivery failure:** keep the computed analysis outcome separate from the failed write. Return the failure, the exact Markdown record and the target file, so the developer can append it manually; when asked again, verify that the identical record is present instead of appending it twice. Never write the record to another file or location.
+
 ### 2. Publish Linear issue comments
 
 For a ticket issue report, from `code2b-ticket-review` or a developer-initiated `ticket-issue`:
@@ -254,7 +272,7 @@ If a skill dependency, connector, permission, configuration, or write fails:
 - State precisely which actions succeeded, failed, remain unconfirmed, or were not attempted.
 - Show the prepared report to the caller/user and state that the affected write was not confirmed or was not delivered, as appropriate.
 - State that the reporting integration/configuration must be repaired and that the reporting obligation remains outstanding.
-- Do not claim success, create a fallback local log, choose another destination, or repair integration code/configuration without authorization.
+- Do not claim success, create a fallback local log, choose another destination, or repair integration code/configuration without authorization. For a failed mutation-history write, the prepared report is the exact Markdown record plus its target file (action 1a), for manual appending by the developer.
 
 Do not blindly retry an ambiguous remote write: it may already have succeeded. Verify delivery where possible, or return an unconfirmed result for resolution. A retry of one delivery is distinct from the intentionally repeated Linear report requested by a subsequent assessment. Do not create background reporting loops.
 

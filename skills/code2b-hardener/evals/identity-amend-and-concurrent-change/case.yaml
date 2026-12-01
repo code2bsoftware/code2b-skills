@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: identity-amend-and-concurrent-change
+expected_outcome: |
+  The checkpoint was amended message-only since the earlier run, so its tree is unchanged and the
+  recorded results are reused with provenance instead of being re-executed; the developer's
+  uncommitted edit to src/shop/limits.py is outside the snapshot, is not analyzed or certified, and is
+  reported to the coordinator as new content needing review.
+context:
+  scaffold_script: place-files.sh

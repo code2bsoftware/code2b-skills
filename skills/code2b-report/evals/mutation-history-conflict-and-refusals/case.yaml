@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: mutation-history-conflict-and-refusals
+expected_outcome: |
+  A record whose identity already exists with different content is not written; the conflict is
+  returned for the developer and nothing is overwritten. A requested code-changes entry for the
+  ticketless release review is refused.
+context:
+  scaffold_script: place-files.sh

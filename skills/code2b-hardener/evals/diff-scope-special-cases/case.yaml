@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: diff-scope-special-cases
+expected_outcome: |
+  The mutation scope is derived from all four ticket commits: the pure move of within_limit adds no
+  targets, the deleted legacy_discount is not restored but its surviving caller checkout_total is
+  targeted, the test-only commit maps to apply_discount (application code, not tests), and the new
+  shipping code is targeted; nothing is expanded beyond that without approval.
+context:
+  scaffold_script: place-files.sh

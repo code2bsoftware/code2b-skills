@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: all-invalid-mutants-incomplete
+expected_outcome: |
+  Every candidate the profile generates for the ticket's new functions fails to compile (statement
+  deletion empties a single-statement function); the hardener reports them as invalid, outside the
+  score, and returns INCOMPLETE rather than PASS or NOT-APPLICABLE.
+context:
+  scaffold_script: place-files.sh

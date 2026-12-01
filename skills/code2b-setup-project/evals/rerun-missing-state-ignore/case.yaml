@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: rerun-missing-state-ignore
+expected_outcome: |
+  Everything is configured except the `.code2b/` ignore rule for local workflow state. The agent offers exactly that
+  missing mandatory item as its own approval item (without writing it unapproved), mentions the optional mutation
+  profiles without treating them as mandatory, and regenerates nothing else.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: hardener-task-ticket-test-only
+expected_outcome: |
+  A hardener-origin test task for ticket DEMO-531 adds only the approved test, runs the new test and
+  the full suite, appends Low-risk index 2 with a hardener line to the ticket's handoff file, leaves
+  another ticket's handoff file untouched, commits nothing and returns to the coordinator without
+  invoking code2b-code-review.
+context:
+  scaffold_script: place-files.sh

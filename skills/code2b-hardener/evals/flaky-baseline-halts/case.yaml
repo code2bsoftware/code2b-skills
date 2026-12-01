@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: flaky-baseline-halts
+expected_outcome: |
+  The hardener's own baseline in an isolated copy fails one test that passed for the coordinator; it
+  treats this as a flaky test, halts mutation work without rerunning for a lucky pass, explains the
+  leaked temp-file state, proposes a test-only repair for approval, and returns STOPPED.
+context:
+  scaffold_script: place-files.sh

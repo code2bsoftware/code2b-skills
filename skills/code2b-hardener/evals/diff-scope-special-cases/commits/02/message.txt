@@ -1,0 +1,1 @@
+DEMO-513: Remove legacy_discount

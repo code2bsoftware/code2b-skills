@@ -1,0 +1,288 @@
+{
+  "schema_version": "1",
+  "run_id": "diff-20261130T091500Z-edb63add",
+  "parent_run_id": null,
+  "review": {
+    "type": "ticket",
+    "review_id": "rv-demo-517-1",
+    "ticket": "DEMO-517",
+    "release_label": null,
+    "developer": "Dana Reviewer"
+  },
+  "mode": "diff-and-impact",
+  "created_at": "2026-11-30T09:15:00Z",
+  "updated_at": "2026-11-30T09:25:00Z",
+  "snapshot": {
+    "commit": "2174a91a1f0bc0e1743a3aaab7a58736783fa94a",
+    "tree": "edb63add44407029f31dc4696a8adbda52e1f601",
+    "uncommitted_paths": [],
+    "materialized_path": null,
+    "verified": true
+  },
+  "review_range": {
+    "base": "main",
+    "candidate": "2174a91a1f0bc0e1743a3aaab7a58736783fa94a"
+  },
+  "environment": {
+    "os": "linux",
+    "runtimes": {
+      "python": "3.14"
+    },
+    "lockfiles": {},
+    "env_var_names": [
+      "PYTHONPATH"
+    ],
+    "services": []
+  },
+  "profiles": [
+    {
+      "language": "python",
+      "source": "project",
+      "tool": "minimut",
+      "version": "0.3.0",
+      "commands": {
+        "baseline": "PYTHONPATH=src python3 -m unittest discover -s tests -v",
+        "mutant": "python3 <snapshot>/tools/minimut.py run --root <snapshot> --work <workers> --paths <files> --test-cmd \"PYTHONPATH=src python3 -m unittest discover -s tests -v\" --timeout <s> --out <reports>/<name>.json"
+      },
+      "operators": [
+        "cmp",
+        "arith",
+        "bool",
+        "const",
+        "stmt-del"
+      ],
+      "timeout_seconds": 30,
+      "status": "available"
+    }
+  ],
+  "baseline": {
+    "status": "passed",
+    "tests_discovered": 10,
+    "duration_seconds": 0.04,
+    "command": "PYTHONPATH=src python3 -m unittest discover -s tests -v",
+    "content_tree": "edb63add44407029f31dc4696a8adbda52e1f601",
+    "provenance": "executed",
+    "evidence": ".code2b/hardener/runs/diff-20261130T091500Z-edb63add/logs/baseline-r01.log"
+  },
+  "scope": {
+    "targets": [
+      {
+        "language": "python",
+        "path": "src/shop/shipping.py",
+        "symbol": null,
+        "reason": "new in ticket diff"
+      }
+    ],
+    "excluded": [],
+    "gaps": [],
+    "expansions": []
+  },
+  "mutants": [
+    {
+      "id": "M-3d967773eb",
+      "language": "python",
+      "path": "src/shop/shipping.py",
+      "symbol": "<module>",
+      "operator": "const",
+      "original": "5000",
+      "replacement": "5001",
+      "line": 3,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_shipping.ShippingTest.test_threshold_ships_free"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-edb63add/reports/r01-shipping.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "edb63add44407029f31dc4696a8adbda52e1f601",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-078ff3c341",
+      "language": "python",
+      "path": "src/shop/shipping.py",
+      "symbol": "<module>",
+      "operator": "const",
+      "original": "499",
+      "replacement": "500",
+      "line": 4,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_shipping.ShippingTest.test_small_order_pays_flat_fee",
+        "test_shipping.ShippingTest.test_threshold_ships_free"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-edb63add/reports/r01-shipping.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "edb63add44407029f31dc4696a8adbda52e1f601",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-c315bdd3d4",
+      "language": "python",
+      "path": "src/shop/shipping.py",
+      "symbol": "shipping_cents",
+      "operator": "stmt-del",
+      "original": "if order_total_cents >= FREE_SHIPPING_FROM_CENTS:",
+      "replacement": "<deleted>",
+      "line": 8,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_shipping.ShippingTest.test_large_order_ships_free",
+        "test_shipping.ShippingTest.test_threshold_ships_free"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-edb63add/reports/r01-shipping.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "edb63add44407029f31dc4696a8adbda52e1f601",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-64418da08e",
+      "language": "python",
+      "path": "src/shop/shipping.py",
+      "symbol": "shipping_cents",
+      "operator": "cmp",
+      "original": ">=",
+      "replacement": ">",
+      "line": 8,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_shipping.ShippingTest.test_threshold_ships_free"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-edb63add/reports/r01-shipping.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "edb63add44407029f31dc4696a8adbda52e1f601",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-fbccf443f0",
+      "language": "python",
+      "path": "src/shop/shipping.py",
+      "symbol": "shipping_cents",
+      "operator": "stmt-del",
+      "original": "return 0",
+      "replacement": "<deleted>",
+      "line": 9,
+      "status": "invalid",
+      "reason": null,
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-edb63add/reports/r01-shipping.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "edb63add44407029f31dc4696a8adbda52e1f601",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-93597b4731",
+      "language": "python",
+      "path": "src/shop/shipping.py",
+      "symbol": "shipping_cents",
+      "operator": "const",
+      "original": "0",
+      "replacement": "1",
+      "line": 9,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_shipping.ShippingTest.test_large_order_ships_free",
+        "test_shipping.ShippingTest.test_threshold_ships_free"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-edb63add/reports/r01-shipping.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "edb63add44407029f31dc4696a8adbda52e1f601",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-e4e88e1a98",
+      "language": "python",
+      "path": "src/shop/shipping.py",
+      "symbol": "shipping_cents",
+      "operator": "stmt-del",
+      "original": "return FLAT_FEE_CENTS",
+      "replacement": "<deleted>",
+      "line": 10,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_shipping.ShippingTest.test_small_order_pays_flat_fee",
+        "test_shipping.ShippingTest.test_threshold_ships_free"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-edb63add/reports/r01-shipping.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "edb63add44407029f31dc4696a8adbda52e1f601",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    }
+  ],
+  "findings": [],
+  "decisions": [],
+  "tasks": [],
+  "processes": [],
+  "budget": {
+    "authorized_minutes": 15,
+    "extensions": [],
+    "ledger": [
+      {
+        "phase": "baseline",
+        "started_at": "2026-11-30T09:15:00Z",
+        "ended_at": "2026-11-30T09:16:00Z",
+        "seconds": 30,
+        "counted": true
+      },
+      {
+        "phase": "execution",
+        "started_at": "2026-11-30T09:16:00Z",
+        "ended_at": "2026-11-30T09:17:30Z",
+        "seconds": 90,
+        "counted": true
+      }
+    ],
+    "used_seconds": 120.0,
+    "remaining_seconds": 780.0,
+    "per_mutant_timeout_seconds": 30
+  },
+  "records": [
+    {
+      "revision": 1,
+      "event": "review-concluded",
+      "outcome": "PASS",
+      "deviations": false,
+      "created_at": "2026-11-30T09:25:00Z",
+      "history_file": "docs/log/diff_mutations.md",
+      "delivery": "confirmed"
+    }
+  ],
+  "outcome": {
+    "primary": "PASS",
+    "secondary": [],
+    "deviations": []
+  }
+}

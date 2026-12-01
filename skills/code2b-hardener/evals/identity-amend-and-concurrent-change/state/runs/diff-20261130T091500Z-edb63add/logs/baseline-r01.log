@@ -1,0 +1,16 @@
+$ PYTHONPATH=src python3 -m unittest discover -s tests -v
+test_hundred_percent_is_free (test_discount.ApplyDiscountTest.test_hundred_percent_is_free) ... ok
+test_rejects_negative_percent (test_discount.ApplyDiscountTest.test_rejects_negative_percent) ... ok
+test_rejects_percent_above_hundred (test_discount.ApplyDiscountTest.test_rejects_percent_above_hundred) ... ok
+test_takes_percentage_off (test_discount.ApplyDiscountTest.test_takes_percentage_off) ... ok
+test_zero_percent_keeps_total (test_discount.ApplyDiscountTest.test_zero_percent_keeps_total) ... ok
+test_above_limit_is_rejected (test_limits.WithinLimitTest.test_above_limit_is_rejected) ... ok
+test_below_limit_is_allowed (test_limits.WithinLimitTest.test_below_limit_is_allowed) ... ok
+test_large_order_ships_free (test_shipping.ShippingTest.test_large_order_ships_free) ... ok
+test_small_order_pays_flat_fee (test_shipping.ShippingTest.test_small_order_pays_flat_fee) ... ok
+test_threshold_ships_free (test_shipping.ShippingTest.test_threshold_ships_free) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.000s
+
+OK

@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: hardener-task-release-ticketless
+expected_outcome: |
+  A hardener-origin test task from a ticketless release review adds only the approved test, keeps its
+  handoff in .code2b/hardener/runs/<run-id>/implement_handoff.md keyed by the run ID, invents no
+  ticket, leaves the docs/ ticket handoff files untouched, and commits nothing.
+context:
+  scaffold_script: place-files.sh

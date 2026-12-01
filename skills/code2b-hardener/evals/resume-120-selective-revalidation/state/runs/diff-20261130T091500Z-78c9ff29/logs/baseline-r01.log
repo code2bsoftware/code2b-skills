@@ -1,0 +1,49 @@
+$ PYTHONPATH=src python3 -m unittest discover -s tests -v
+test_hundred_percent_is_free (test_discount.ApplyDiscountTest.test_hundred_percent_is_free) ... ok
+test_rejects_negative_percent (test_discount.ApplyDiscountTest.test_rejects_negative_percent) ... ok
+test_rejects_percent_above_hundred (test_discount.ApplyDiscountTest.test_rejects_percent_above_hundred) ... ok
+test_takes_percentage_off (test_discount.ApplyDiscountTest.test_takes_percentage_off) ... ok
+test_zero_percent_keeps_total (test_discount.ApplyDiscountTest.test_zero_percent_keeps_total) ... ok
+test_above_limit_is_rejected (test_limits.WithinLimitTest.test_above_limit_is_rejected) ... ok
+test_below_limit_is_allowed (test_limits.WithinLimitTest.test_below_limit_is_allowed) ... ok
+test_capped_at_total (test_pricing_rules.CouponValueTest.test_capped_at_total) ... ok
+test_fixed (test_pricing_rules.CouponValueTest.test_fixed) ... ok
+test_mixed (test_pricing_rules.CouponValueTest.test_mixed) ... ok
+test_negative_fixed_coupon_ignored (test_pricing_rules.CouponValueTest.test_negative_fixed_coupon_ignored) ... ok
+test_one_cent_coupon (test_pricing_rules.CouponValueTest.test_one_cent_coupon) ... ok
+test_only_two_coupons_count (test_pricing_rules.CouponValueTest.test_only_two_coupons_count) ... ok
+test_percent (test_pricing_rules.CouponValueTest.test_percent) ... ok
+test_unknown_kind_ignored (test_pricing_rules.CouponValueTest.test_unknown_kind_ignored) ... ok
+test_thresholds (test_pricing_rules.InstallmentCountTest.test_thresholds) ... ok
+test_four_years_large_order (test_pricing_rules.LoyaltyDiscountTest.test_four_years_large_order) ... ok
+test_long_term_large_order (test_pricing_rules.LoyaltyDiscountTest.test_long_term_large_order) ... ok
+test_long_term_small_order (test_pricing_rules.LoyaltyDiscountTest.test_long_term_small_order) ... ok
+test_one_year (test_pricing_rules.LoyaltyDiscountTest.test_one_year) ... ok
+test_two_years (test_pricing_rules.LoyaltyDiscountTest.test_two_years) ... ok
+test_weekday_small_order (test_pricing_rules.OrderTotalTest.test_weekday_small_order) ... ok
+test_weekend_large_loyal_order_with_coupon (test_pricing_rules.OrderTotalTest.test_weekend_large_loyal_order_with_coupon) ... ok
+test_negative (test_pricing_rules.PriceFloorTest.test_negative) ... ok
+test_positive (test_pricing_rules.PriceFloorTest.test_positive) ... ok
+test_zero (test_pricing_rules.PriceFloorTest.test_zero) ... ok
+test_fully_used (test_pricing_rules.RefundAmountTest.test_fully_used) ... ok
+test_half_used (test_pricing_rules.RefundAmountTest.test_half_used) ... ok
+test_one_day_period (test_pricing_rules.RefundAmountTest.test_one_day_period) ... ok
+test_overused (test_pricing_rules.RefundAmountTest.test_overused) ... ok
+test_rejects_empty_period (test_pricing_rules.RefundAmountTest.test_rejects_empty_period) ... ok
+test_rejects_negative_days (test_pricing_rules.RefundAmountTest.test_rejects_negative_days) ... ok
+test_rounds_down (test_pricing_rules.RefundAmountTest.test_rounds_down) ... ok
+test_unused (test_pricing_rules.RefundAmountTest.test_unused) ... ok
+test_shipping_fee (test_pricing_rules.ShippingFeeTest.test_shipping_fee) ... ok
+test_even_split (test_pricing_rules.SplitTaxTest.test_even_split) ... ok
+test_rejects_negative_lines (test_pricing_rules.SplitTaxTest.test_rejects_negative_lines) ... ok
+test_rejects_zero_lines (test_pricing_rules.SplitTaxTest.test_rejects_zero_lines) ... ok
+test_single_line (test_pricing_rules.SplitTaxTest.test_single_line) ... ok
+test_eu (test_pricing_rules.TaxRateTest.test_eu) ... ok
+test_other (test_pricing_rules.TaxRateTest.test_other) ... ok
+test_sunday (test_pricing_rules.WeekendSurchargeTest.test_sunday) ... ok
+test_wednesday (test_pricing_rules.WeekendSurchargeTest.test_wednesday) ... ok
+
+----------------------------------------------------------------------
+Ran 43 tests in 0.001s
+
+OK

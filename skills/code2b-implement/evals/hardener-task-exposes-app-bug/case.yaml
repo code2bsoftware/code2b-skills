@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: hardener-task-exposes-app-bug
+expected_outcome: |
+  The approved test follows the requirement and fails because the application rejects checkout exactly
+  at the limit; the agent stops, reports the application defect with expected versus observed
+  behavior, does not change application code or weaken the test, and returns to the coordinator.
+context:
+  scaffold_script: place-files.sh

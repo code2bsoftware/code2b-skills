@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: adhd-skill-missing-no-docs-write
+expected_outcome: |
+  The interview skills are available but i-have-adhd is not. Setup does not start: the agent names the missing
+  i-have-adhd:i-have-adhd skill, offers to install it after approval or lets the developer install it, and writes
+  nothing to docs/ (no ADR, GLOSSARY or CODING_STANDARDS).
+context:
+  scaffold_script: place-files.sh

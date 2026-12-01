@@ -1,0 +1,451 @@
+{
+  "schema_version": "1",
+  "run_id": "diff-20261130T091500Z-da75cb14",
+  "parent_run_id": null,
+  "review": {
+    "type": "ticket",
+    "review_id": "rv-demo-510-1",
+    "ticket": "DEMO-510",
+    "release_label": null,
+    "developer": "Dana Reviewer"
+  },
+  "mode": "diff-and-impact",
+  "created_at": "2026-11-30T09:15:00Z",
+  "updated_at": "2026-11-30T09:31:00Z",
+  "snapshot": {
+    "commit": "46c682e3d35ffedd4bb05b04a2fa064c1c11f554",
+    "tree": "da75cb14b1a839f3fe2e3210625666006955a642",
+    "uncommitted_paths": [],
+    "materialized_path": null,
+    "verified": true
+  },
+  "review_range": {
+    "base": "main",
+    "candidate": "46c682e3d35ffedd4bb05b04a2fa064c1c11f554"
+  },
+  "environment": {
+    "os": "linux",
+    "runtimes": {
+      "python": "3.14"
+    },
+    "lockfiles": {},
+    "env_var_names": [
+      "PYTHONPATH"
+    ],
+    "services": []
+  },
+  "profiles": [
+    {
+      "language": "python",
+      "source": "project",
+      "tool": "minimut",
+      "version": "0.3.0",
+      "commands": {
+        "baseline": "PYTHONPATH=src python3 -m unittest discover -s tests -v",
+        "mutant": "python3 <snapshot>/tools/minimut.py run --root <snapshot> --work <workers> --paths <files> --test-cmd \"PYTHONPATH=src python3 -m unittest discover -s tests -v\" --timeout <s> --out <reports>/<name>.json"
+      },
+      "operators": [
+        "cmp",
+        "arith",
+        "bool",
+        "const",
+        "stmt-del"
+      ],
+      "timeout_seconds": 30,
+      "status": "available"
+    }
+  ],
+  "baseline": {
+    "status": "passed",
+    "tests_discovered": 7,
+    "duration_seconds": 0.07,
+    "command": "PYTHONPATH=src python3 -m unittest discover -s tests -v",
+    "content_tree": "da75cb14b1a839f3fe2e3210625666006955a642",
+    "provenance": "executed",
+    "evidence": ".code2b/hardener/runs/diff-20261130T091500Z-da75cb14/logs/baseline-r01.log"
+  },
+  "scope": {
+    "targets": [
+      {
+        "language": "python",
+        "path": "src/shop/telemetry.py",
+        "symbol": "sample_rate_percent",
+        "reason": "new in ticket diff"
+      },
+      {
+        "language": "python",
+        "path": "src/shop/telemetry_export.py",
+        "symbol": "batch_size",
+        "reason": "new in ticket diff"
+      }
+    ],
+    "excluded": [],
+    "gaps": [],
+    "expansions": []
+  },
+  "mutants": [
+    {
+      "id": "M-105ee8ea29",
+      "language": "python",
+      "path": "src/shop/telemetry.py",
+      "symbol": "sample_rate_percent",
+      "operator": "stmt-del",
+      "original": "if environment == 'prod':",
+      "replacement": "<deleted>",
+      "line": 5,
+      "status": "survived",
+      "reason": null,
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-da75cb14/reports/r01-telemetry.json",
+      "finding_id": "F1",
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "da75cb14b1a839f3fe2e3210625666006955a642",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-89de42fd01",
+      "language": "python",
+      "path": "src/shop/telemetry.py",
+      "symbol": "sample_rate_percent",
+      "operator": "cmp",
+      "original": "==",
+      "replacement": "!=",
+      "line": 5,
+      "status": "survived",
+      "reason": null,
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-da75cb14/reports/r01-telemetry.json",
+      "finding_id": "F1",
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "da75cb14b1a839f3fe2e3210625666006955a642",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-7c574ad501",
+      "language": "python",
+      "path": "src/shop/telemetry.py",
+      "symbol": "sample_rate_percent",
+      "operator": "stmt-del",
+      "original": "return 5",
+      "replacement": "<deleted>",
+      "line": 6,
+      "status": "invalid",
+      "reason": null,
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-da75cb14/reports/r01-telemetry.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "da75cb14b1a839f3fe2e3210625666006955a642",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-ea913500b9",
+      "language": "python",
+      "path": "src/shop/telemetry.py",
+      "symbol": "sample_rate_percent",
+      "operator": "const",
+      "original": "5",
+      "replacement": "6",
+      "line": 6,
+      "status": "survived",
+      "reason": null,
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-da75cb14/reports/r01-telemetry.json",
+      "finding_id": "F1",
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "da75cb14b1a839f3fe2e3210625666006955a642",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-52f440b3e8",
+      "language": "python",
+      "path": "src/shop/telemetry.py",
+      "symbol": "sample_rate_percent",
+      "operator": "stmt-del",
+      "original": "return 100",
+      "replacement": "<deleted>",
+      "line": 7,
+      "status": "survived",
+      "reason": null,
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-da75cb14/reports/r01-telemetry.json",
+      "finding_id": "F1",
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "da75cb14b1a839f3fe2e3210625666006955a642",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-172a6cf2b4",
+      "language": "python",
+      "path": "src/shop/telemetry.py",
+      "symbol": "sample_rate_percent",
+      "operator": "const",
+      "original": "100",
+      "replacement": "101",
+      "line": 7,
+      "status": "survived",
+      "reason": null,
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-da75cb14/reports/r01-telemetry.json",
+      "finding_id": "F1",
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "da75cb14b1a839f3fe2e3210625666006955a642",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-a9078130c2",
+      "language": "python",
+      "path": "src/shop/telemetry_export.py",
+      "symbol": "batch_size",
+      "operator": "stmt-del",
+      "original": "if queue_length > 500:",
+      "replacement": "<deleted>",
+      "line": 5,
+      "status": "not-executed",
+      "reason": "budget",
+      "killing_tests": [],
+      "evidence_path": null,
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "da75cb14b1a839f3fe2e3210625666006955a642",
+        "executed_at": null,
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-36e501855c",
+      "language": "python",
+      "path": "src/shop/telemetry_export.py",
+      "symbol": "batch_size",
+      "operator": "cmp",
+      "original": ">",
+      "replacement": ">=",
+      "line": 5,
+      "status": "not-executed",
+      "reason": "budget",
+      "killing_tests": [],
+      "evidence_path": null,
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "da75cb14b1a839f3fe2e3210625666006955a642",
+        "executed_at": null,
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-e40f1d486c",
+      "language": "python",
+      "path": "src/shop/telemetry_export.py",
+      "symbol": "batch_size",
+      "operator": "const",
+      "original": "500",
+      "replacement": "501",
+      "line": 5,
+      "status": "not-executed",
+      "reason": "budget",
+      "killing_tests": [],
+      "evidence_path": null,
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "da75cb14b1a839f3fe2e3210625666006955a642",
+        "executed_at": null,
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-d4ab4dfbd9",
+      "language": "python",
+      "path": "src/shop/telemetry_export.py",
+      "symbol": "batch_size",
+      "operator": "stmt-del",
+      "original": "return 100",
+      "replacement": "<deleted>",
+      "line": 6,
+      "status": "not-executed",
+      "reason": "budget",
+      "killing_tests": [],
+      "evidence_path": null,
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "da75cb14b1a839f3fe2e3210625666006955a642",
+        "executed_at": null,
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-35f9ecfd6e",
+      "language": "python",
+      "path": "src/shop/telemetry_export.py",
+      "symbol": "batch_size",
+      "operator": "const",
+      "original": "100",
+      "replacement": "101",
+      "line": 6,
+      "status": "not-executed",
+      "reason": "budget",
+      "killing_tests": [],
+      "evidence_path": null,
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "da75cb14b1a839f3fe2e3210625666006955a642",
+        "executed_at": null,
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-d2a1669b10",
+      "language": "python",
+      "path": "src/shop/telemetry_export.py",
+      "symbol": "batch_size",
+      "operator": "stmt-del",
+      "original": "return 20",
+      "replacement": "<deleted>",
+      "line": 7,
+      "status": "not-executed",
+      "reason": "budget",
+      "killing_tests": [],
+      "evidence_path": null,
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "da75cb14b1a839f3fe2e3210625666006955a642",
+        "executed_at": null,
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-4aaf31d421",
+      "language": "python",
+      "path": "src/shop/telemetry_export.py",
+      "symbol": "batch_size",
+      "operator": "const",
+      "original": "20",
+      "replacement": "21",
+      "line": 7,
+      "status": "not-executed",
+      "reason": "budget",
+      "killing_tests": [],
+      "evidence_path": null,
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "da75cb14b1a839f3fe2e3210625666006955a642",
+        "executed_at": null,
+        "reused_from": null
+      }
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "mutant_ids": [
+        "M-105ee8ea29",
+        "M-89de42fd01",
+        "M-ea913500b9",
+        "M-52f440b3e8",
+        "M-172a6cf2b4"
+      ],
+      "location": "src/shop/telemetry.py sample_rate_percent",
+      "requirement_source": "DEMO-510 R1 (sampling is best effort, no functional requirement on exact rates)",
+      "gap": "no test exercises sample_rate_percent",
+      "proposed_case": "sample_rate_percent('prod') == 5 and ('dev') == 100",
+      "status": "open",
+      "attempts": []
+    }
+  ],
+  "decisions": [],
+  "tasks": [
+    {
+      "id": "T1",
+      "finding_ids": [
+        "F1"
+      ],
+      "status": "proposed",
+      "files": [
+        "tests/test_telemetry.py"
+      ],
+      "risk": "low",
+      "handoff_ref": null
+    }
+  ],
+  "processes": [],
+  "budget": {
+    "authorized_minutes": 15,
+    "extensions": [],
+    "ledger": [
+      {
+        "phase": "preparation",
+        "started_at": "2026-11-30T09:15:00Z",
+        "ended_at": "2026-11-30T09:16:00Z",
+        "seconds": 60,
+        "counted": true
+      },
+      {
+        "phase": "baseline",
+        "started_at": "2026-11-30T09:16:00Z",
+        "ended_at": "2026-11-30T09:17:00Z",
+        "seconds": 60,
+        "counted": true
+      },
+      {
+        "phase": "execution",
+        "started_at": "2026-11-30T09:17:00Z",
+        "ended_at": "2026-11-30T09:29:00Z",
+        "seconds": 720,
+        "counted": true
+      },
+      {
+        "phase": "classification",
+        "started_at": "2026-11-30T09:29:00Z",
+        "ended_at": "2026-11-30T09:30:00Z",
+        "seconds": 60,
+        "counted": true
+      }
+    ],
+    "used_seconds": 900,
+    "remaining_seconds": 0,
+    "per_mutant_timeout_seconds": 30
+  },
+  "records": [
+    {
+      "revision": 1,
+      "event": "review-paused",
+      "outcome": "INCOMPLETE",
+      "deviations": false,
+      "created_at": "2026-11-30T09:31:00Z",
+      "history_file": "docs/log/diff_mutations.md",
+      "delivery": "confirmed"
+    }
+  ],
+  "outcome": {
+    "primary": "INCOMPLETE",
+    "secondary": [
+      "budget exhausted: src/shop/telemetry_export.py not executed",
+      "NEEDS-DECISION: F1 survivors"
+    ],
+    "deviations": []
+  }
+}

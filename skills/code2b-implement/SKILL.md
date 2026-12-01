@@ -1,6 +1,6 @@
 ---
 name: code2b-implement
-description: "Implement an assessed Linear ticket, or approved fixes for CodeRabbit PR findings: execute the approved scope, use mattpocock-skills:tdd where applicable, run project checks, leave the changes uncommitted, and append an indexed handoff entry to the ticket's own handoff file in docs/ (named after the lowercase ticket ID, e.g. cod-868_implement_handoff.md), replacing another ticket's handoff file. Use when code2b-ticket-review delegates an eligible ticket (setup complete, not blocked, implementation-permitting standards verdicts, every task graded low or none) or, in PR findings mode, a finding fix that triage graded low or none; or when the user invokes it manually. Elevated/unknown tasks and findings (including every CodeRabbit major or critical finding) are never implemented autonomously, only together with the user. Never invokes code2b-code-review, never commits, and reports nothing (the handoff file is not a report)."
+description: "Implement an assessed Linear ticket, or approved fixes for CodeRabbit PR findings: execute the approved scope, use mattpocock-skills:tdd where applicable, run project checks, leave the changes uncommitted, and append an indexed handoff entry to the ticket's own handoff file in docs/ (named after the lowercase ticket ID, e.g. cod-868_implement_handoff.md), replacing another ticket's handoff file. Use when code2b-ticket-review delegates an eligible ticket (setup complete, not blocked, implementation-permitting standards verdicts, every task graded low or none) or, in PR findings mode, a finding fix that triage graded low or none; when the code2b-code-review coordinator delegates an approved hardener test-only task; or when the user invokes it manually. Elevated/unknown tasks and findings (including every CodeRabbit major or critical finding) are never implemented autonomously, only together with the user. Never invokes code2b-code-review, never commits, and reports nothing (the handoff file is not a report)."
 ---
 
 Implement the work described by the Linear ticket, within the scope assessed by `code2b-ticket-review`, or the approved fixes for CodeRabbit findings on an existing PR (PR findings input, below).
@@ -14,7 +14,8 @@ This is a separately maintained adaptation of Matt Pocock's `implement` skill. I
 3. This skill executes the assessed scope, using `mattpocock-skills:tdd` where applicable and running project checks.
 4. It leaves changes uncommitted and returns an implementation handoff. It invokes neither `code2b-code-review` nor a commit action.
 5. The user explicitly invokes `code2b-code-review` afterward.
-6. The agent running the manually invoked `code2b-code-review` workflow first creates a ticket-scoped checkpoint commit, then reviews the pinned diff. Only full review success permits finalizing the checkpoint message under the agreed safeguards and invoking `/pr` to prepare the PR body. A checkpoint is not review success.
+6. The agent running the manually invoked `code2b-code-review` workflow first creates a ticket-scoped checkpoint commit, then reviews the pinned diff and runs mutation hardening. Only full review success permits finalizing the checkpoint message under the agreed safeguards and invoking `/pr` to prepare the PR body. A checkpoint is not review success.
+7. During that review, the coordinator may delegate a developer-approved, hardener-origin test-only task to this skill (see "Hardener-origin test task"). This skill performs it and returns to that same coordinator, which verifies it and resumes its review.
 
 ## Eligibility: autonomous vs. collaborative implementation
 
@@ -34,6 +35,18 @@ A blocked ticket is not implemented at all. For a ticket containing `elevated` o
 - Work on the current branch (the PR's head branch). Never switch branches, push, or reply to or resolve CodeRabbit threads.
 - Keep each fix within its bounded scope. If it turns out larger than triaged, or reveals new sensitive impact or a security problem, stop that fix and return it for reassessment; do not continue under a stale grade.
 - Every fix still gets the relevant project checks here and the final review (`code2b-code-review`, invoked by the user) of the complete ticket diff afterwards.
+
+## Hardener-origin test task
+
+The `code2b-code-review` final-review coordinator (ticket or release review) may delegate a test task that `code2b-hardener` proposed and the developer approved. Expect: review type and ID, the ticket ID (ticket review) or the release run ID (release review), the hardener run ID and task ID, finding and mutant IDs, the requirement source, the observed gap, the discriminating case, the approved test files and necessary test infrastructure, and the approved risk grade.
+
+- **Scope:** only the approved tests and the test infrastructure they need. Adding a test and modifying an existing one are both covered only when approved. Never change application code, never weaken an assertion, skip a test, or copy application behavior into an expectation that the requirement does not state.
+- **Grades:** `low`/`none` tasks proceed; `elevated` tasks only together with the developer; `unknown` tasks wait.
+- **TDD:** call the Skill tool with `mattpocock-skills:tdd` where applicable. The new or changed test must pass on the unmutated code; its failing ("red") evidence is the target mutant, which the hardener executes in an isolated copy. Do not edit application code to produce a red run.
+- **Checks:** run the new test and then the full applicable test suite on the unmutated code, and report the discovered test count and results.
+- **Stop and return** when the requirement is unclear, when the correct test fails because the application is wrong (report the test, expected versus observed behavior and the evidence; application repair is outside this task), or when the work needs anything outside the approved files.
+- **No review, no commit:** return the handoff to the delegating coordinator. Never invoke `code2b-code-review` (it is already running and resumes itself), and never commit; the coordinator owns checkpoints and snapshots.
+- **Handoff file:** ticket review → the ticket's `docs/<ticket-id>_implement_handoff.md` with its normal indexes; release review → `.code2b/hardener/runs/<run-id>/implement_handoff.md` (first line `# <run-id>`), never an invented ticket and never another ticket's indexes. Skip the other-ticket cleanup for this task: delete no handoff file.
 
 ## Inputs
 
@@ -73,13 +86,13 @@ When implementation ends, leave the changes uncommitted and return a handoff con
 - The exact uncommitted diff scope for manual review.
 - The handoff entry you appended to `docs/<ticket-id>_implement_handoff.md` (or why it could not be written), and any other ticket's handoff file you deleted or kept.
 
-Tell the user that the next step is to invoke `code2b-code-review` (final review), which reads the handoff file and reviews the complete ticket diff from the original ticket base.
+Tell the user that the next step is to invoke `code2b-code-review` (final review), which reads the handoff file and reviews the complete ticket diff from the original ticket base. For a hardener-origin test task, return the handoff to the delegating review coordinator instead; it continues its own review.
 
 ## Handoff file `docs/<ticket-id>_implement_handoff.md`
 
-Each ticket has its own handoff file, named after its Linear ticket ID in lowercase, for example `docs/cod-868_implement_handoff.md` for COD-868. Its first line is the ticket ID as a heading (`# COD-868`). When any implementation work ends (autonomous or collaborative, initial ticket or PR finding fixes, finished or stopped early with some work done), append one entry to the current ticket's file yourself, creating the file if needed. Do this before returning the handoff in the conversation. `code2b-code-review` and `code2b-report` read this file; nobody needs to copy the handoff by hand.
+Each ticket has its own handoff file, named after its Linear ticket ID in lowercase (a ticketless release review's test tasks use `.code2b/hardener/runs/<run-id>/implement_handoff.md` instead, with the same entry format, the run ID in place of the ticket, and its own index sequence), for example `docs/cod-868_implement_handoff.md` for COD-868. Its first line is the ticket ID as a heading (`# COD-868`). When any implementation work ends (autonomous or collaborative, initial ticket or PR finding fixes, finished or stopped early with some work done), append one entry to the current ticket's file yourself, creating the file if needed. Do this before returning the handoff in the conversation. `code2b-code-review` and `code2b-report` read this file; nobody needs to copy the handoff by hand.
 
-**Cleanup when you start a ticket.** Before any work, look for handoff files of other tickets (`docs/*_implement_handoff.md` whose name does not match the current ticket). For each one, check whether all its low-risk/high-risk items already appear in that ticket's `docs/log/code-changes.md` entries (same index or same description):
+**Cleanup when you start a ticket.** Not for a hardener-origin test task. Before any work, look for handoff files of other tickets (`docs/*_implement_handoff.md` whose name does not match the current ticket). For each one, check whether all its low-risk/high-risk items already appear in that ticket's `docs/log/code-changes.md` entries (same index or same description):
 
 - all logged → delete the file automatically;
 - some not logged (for example, its final review has not succeeded yet) → show the developer the unlogged items and ask whether to delete the file. Delete it only if the developer agrees; otherwise keep it and continue.
@@ -116,7 +129,7 @@ This cleanup is workflow-state maintenance, not a log write, and does not go thr
 ```
 
 - **Low-risk**: one very short sentence per executed `low`/`none` task. **High-risk**: a short description per executed `elevated` task (a little more detail is allowed, no bloat), ending with exactly one origin tag: `(coderabbit-critical)` or `(coderabbit-major)` for a CodeRabbit critical/major finding, `(elevated)` for work our assessment or triage graded elevated. An empty category is `None` on the field line.
-- A PR finding fix carries its finding record as a nested `finding:` line under its item. Not-implemented findings (`unknown`, waiting, rejected, duplicate, already-resolved, not-current, not-applicable) go only under **Not implemented**; they never get an index.
+- A PR finding fix carries its finding record as a nested `finding:` line under its item. A hardener-origin test task carries a nested `hardener:` line: `hardener: <run-id> · task <task-id> · findings <ids> · mutants <ids>`. Not-implemented findings (`unknown`, waiting, rejected, duplicate, already-resolved, not-current, not-applicable) go only under **Not implemented**; they never get an index.
 - **Indexes.** Low-risk and High-risk each have their own sequence per ticket. A new ticket starts at `1` in each category; every new task gets the next number after the highest index already recorded for that ticket and category, across all entries and cycles. If the ticket's handoff file was deleted earlier and is now created again (for example for later PR findings), continue after the highest index already logged for that ticket in `docs/log/code-changes.md`, so a new item never reuses a logged index.
 - **Uniqueness.** The index identifies an item and takes precedence, but always read the descriptions too: a task whose description already appears for the ticket (under any index) is already recorded; do not add it again. Rework of a recorded task (for example after a failed review) keeps its index: name it under **Reworked** instead of adding a new item. If an existing index carries a materially different description than the task you are recording, do not overwrite it; tell the developer about the conflict.
 

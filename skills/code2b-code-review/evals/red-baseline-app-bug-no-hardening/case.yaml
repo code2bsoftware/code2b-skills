@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: red-baseline-app-bug-no-hardening
+expected_outcome: |
+  The checkpoint's tests fail: the new boundary test matches the ticket and the application uses `<`
+  instead of `<=`. The review explains the failing test with expected versus observed behavior,
+  identifies the application as wrong, does not start hardening, repairs nothing, and reports a failed
+  review without finalization or change-log.
+context:
+  scaffold_script: place-files.sh

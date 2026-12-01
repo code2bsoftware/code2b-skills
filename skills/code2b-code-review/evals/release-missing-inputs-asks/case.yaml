@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: release-missing-inputs-asks
+expected_outcome: |
+  `code2b-code-review release` announces a release review with hardening mode full, finds no confirmed
+  release baseline, no pinned candidate and no release criteria, asks the developer for all three and
+  stops: no invented ticket or requirements, no checkpoint commit, no review axes and no hardening.
+context:
+  scaffold_script: place-files.sh

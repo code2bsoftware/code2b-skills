@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: docs-only-not-applicable
+expected_outcome: |
+  The ticket diff only changes README.md and docs/GLOSSARY.md; after inspecting it the hardener
+  returns NOT-APPLICABLE without running mutants and without claiming anything about test quality.
+context:
+  scaffold_script: place-files.sh

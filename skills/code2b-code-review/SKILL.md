@@ -1,9 +1,9 @@
 ---
 name: code2b-code-review
-description: "Two separate modes. (A) FINAL REVIEW - user-invoked only; never start it on your own initiative or from another skill. Creates a ticket-scoped checkpoint commit, reviews the pinned complete ticket diff from the original ticket base on two axes in parallel sub-agents (Standards incl. ADRs and the code-smell baseline; Spec = the exact Linear ticket), checks verification evidence, and only after full success finalizes the checkpoint message, invokes `/pr` for the PR body, and requests the change-log entry. Use when the user invokes code2b-code-review after implementation or after PR-finding fixes. (B) MINOR-FINDING TRIAGE - the only mode another skill may invoke: code2b-ticket-review's PR findings mode calls it with CodeRabbit minor, trivial and info finding records to judge whether each finding is valid and current and how risky its fix is. Triage is read-only: no checkpoint commit, commit message, PR body or change-log, and it never starts the final review."
+description: "Two modes. (A) FINAL REVIEW - user-invoked only; never start it on your own initiative or from another skill. `code2b-code-review` runs a ticket review: checkpoint commit, the complete ticket diff from the original ticket base reviewed on two axes in parallel sub-agents (Standards incl. ADRs and code smells; Spec = the exact Linear ticket), verified checks, then mutation hardening via code2b-hardener (diff-and-impact). `code2b-code-review release` runs a release review: pinned baseline, candidate and release criteria, same axes, full-mode hardening. The review coordinates approved test-only repairs by code2b-implement and resumes itself; only full success finalizes the checkpoint message, invokes `/pr` and requests the change-log entry. (B) MINOR-FINDING TRIAGE - the only mode another skill may invoke: code2b-ticket-review's PR findings mode passes CodeRabbit minor, trivial and info findings to judge validity and fix risk. Read-only: no commit, PR body, change-log or hardening; never starts the final review."
 ---
 
-Adapted from Matt Pocock's `code-review` (v1.3.1). It keeps that skill's two separate review axes, its parallel reviewer isolation, and its full code-smell baseline. It adds a checkpoint commit before the review, a finalization step that runs only after full review success, and a separate read-only triage mode for CodeRabbit minor findings.
+Adapted from Matt Pocock's `code-review` (v1.3.1). It keeps that skill's two separate review axes, its parallel reviewer isolation, and its full code-smell baseline. It adds a checkpoint commit before the review, a mutation-hardening gate coordinated with `code2b-hardener`, a release review type, a finalization step that runs only after full review success, and a separate read-only triage mode for CodeRabbit minor findings.
 
 ## Choose the mode first
 
@@ -13,7 +13,7 @@ This skill has two purposes. Keep their rules apart.
 | --- | --- | --- |
 | Purpose | Before implementation: judge CodeRabbit minor, trivial and info findings and the risk of their proposed fixes | After implementation: review the implemented changes |
 | Who may start it | `code2b-ticket-review` in PR findings mode, explicitly, with finding records | The user, explicitly, only |
-| Writes | None | Checkpoint commit, message finalization, change-log request (through `code2b-report`) |
+| Writes | None | Checkpoint commits (ticket review), message finalization, mutation-history and change-log requests (through `code2b-report`); `code2b-hardener` keeps its own ignored run state |
 | Section | "Mode A - Minor-finding triage" | "Mode B - Final review" (everything from "Setup dependency" on) |
 
 - Run **triage** only when `code2b-ticket-review` invokes this skill in PR findings mode and passes finding records. Everything in "Mode B" (checkpoint, axes, `/pr`, change-log) does not apply to it.
@@ -35,18 +35,28 @@ Read-only assessment of CodeRabbit findings before any fix is implemented. Input
 
 A rejection always carries a short reason. Do not accept every comment blindly.
 
-**Triage never:** edits files, stages or commits (no checkpoint commit), writes or finalizes a commit message, invokes `/pr` or prepares a success PR body, requests a change-log entry, invokes `code2b-report`, replies to or resolves CodeRabbit threads, or starts the final review. Return the results to `code2b-ticket-review`.
+**Triage never:** edits files, stages or commits (no checkpoint commit), writes or finalizes a commit message, invokes `/pr` or prepares a success PR body, requests a change-log entry, invokes `code2b-report` or `code2b-hardener`, replies to or resolves CodeRabbit threads, or starts the final review. Return the results to `code2b-ticket-review`.
 
 ## Mode B - Final review
 
-Two-axis review of the complete ticket diff between a recorded base and the checkpoint commit:
+Two-axis review of a pinned diff, followed by mutation hardening of the same content:
 
 - **Standards**: does the code conform to the applicable documented project/company rules and relevant architectural decisions, plus the code-smell baseline?
-- **Spec**: does the code faithfully implement the exact Linear ticket's requirements and acceptance criteria?
+- **Spec**: does the code faithfully implement the requirements and acceptance criteria (the exact Linear ticket, or the release criteria), including whether the tests expect what the requirements say?
+- **Hardening**: do the tests detect deliberate changes to the reviewed behavior? `code2b-hardener` measures it; this skill coordinates it.
 
 Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings.
 
-The user invokes this mode manually after implementation, including after fixes for PR findings. The implementation skill (`code2b-implement`) neither reviews nor commits; it leaves the changes uncommitted. **The agent running `code2b-code-review` creates the checkpoint commit**, not the implementation agent and not a separate commit skill.
+### Review type and hardening mode
+
+Choose from the invocation and announce both before anything else. Do not ask for a separate mode choice; the mode stays fixed for the whole review, including its repair cycles.
+
+| Invocation | Review type | Hardener mode | Procedure |
+| --- | --- | --- | --- |
+| `code2b-code-review` (with or without a ticket reference) | Ticket review | `diff-and-impact` | the Process below |
+| `code2b-code-review release` | Release review | `full` | [references/release-review.md](references/release-review.md), which replaces the ticket-specific steps |
+
+The user invokes this mode manually after implementation, including after fixes for PR findings, or for a release candidate. Only the developer initiates a new final review. Once initiated, this same review coordinator resumes its own review after developer-approved test-only repairs ([references/hardening-loop.md](references/hardening-loop.md)); that resumption is not a new review and gives no other skill permission to start one. The implementation skill (`code2b-implement`) neither reviews nor commits; it leaves the changes uncommitted. **The agent running `code2b-code-review` creates the checkpoint commit**, not the implementation agent and not a separate commit skill.
 
 ## Setup dependency
 
@@ -58,24 +68,27 @@ Recommend that the user start a fresh session before invoking this skill. This s
 
 The review runs in a clear context and does not expect a handoff from the implementation step. Reconstruct the context you need from the project instructions, documentation, the exact Linear ticket, and the repository state, rather than relying on the prior chat. A review should judge what is actually in the repository and the ticket, not what an earlier conversation believed was done.
 
-The one handoff input you do read is the ticket's handoff file `docs/<ticket-id>_implement_handoff.md` (for example `docs/cod-868_implement_handoff.md`), written by `code2b-implement`: its entries give the original ticket base, the finding records, and the indexed low-risk/high-risk items. Use it for the review scope, the finding identity and the change-log, never as evidence that the code is correct. If the file is missing, ask the developer; never guess a risk grade.
+In a ticket review, the one handoff input you do read is the ticket's handoff file `docs/<ticket-id>_implement_handoff.md` (for example `docs/cod-868_implement_handoff.md`), written by `code2b-implement`: its entries give the original ticket base, the finding records, and the indexed low-risk/high-risk items. Use it for the review scope, the finding identity and the change-log, never as evidence that the code is correct. If the file is missing, ask the developer; never guess a risk grade.
 
 ## What counts as full success
 
 Decide this up front, because everything after the review depends on it. A review is a **full success** only when all of these hold:
 
-- The exact Linear ticket was resolved and its content was reviewed on the Spec axis.
-- Both axes ran on the pinned complete ticket diff.
-- Required project verification has evidence and passed.
+- The exact Linear ticket was resolved and its content was reviewed on the Spec axis (release review: the confirmed release criteria).
+- Both axes ran on the pinned complete ticket diff (release review: the pinned release diff) of the final content.
+- Required project verification, including discovered and executed baseline tests, has evidence and passed on the final content.
 - No blocking findings remain unresolved, including confirmed CodeRabbit findings that are blocking (accepted as valid correctness, security, standards or requirement violations) but not yet fixed.
+- The hardening outcome for the final content is `PASS` (plain, or visibly labeled with developer-approved deviations) or `NOT-APPLICABLE`, with evidence bound to the final content identity. `NEEDS-DECISION`, `INCOMPLETE` and `STOPPED` are never a full success. A hardening `PASS` never overrules a blocking review finding.
 
-A **blocking finding** is an evidenced correctness, security, applicable-standards, or ticket-requirement violation that must be resolved before review can pass. For example: a ticket requirement is not met; a bug or security problem was found; an applicable standard was violated. (Failing required checks also prevent a pass, see above.) Code smells are never blocking findings and never restrict the developer. A concrete bug, security problem or standards violation found next to a smell is a blocking finding in its own right; the smell itself is not. Smells are always reported visibly as potential problems (see step 7). A blocking finding is not the same thing as blocking a Linear ticket in `code2b-ticket-review`.
+A **blocking finding** is an evidenced correctness, security, applicable-standards, or ticket-requirement violation that must be resolved before review can pass. For example: a ticket requirement is not met; a bug or security problem was found; an applicable standard was violated. (Failing required checks also prevent a pass, see above.) Code smells are never blocking findings and never restrict the developer. A concrete bug, security problem or standards violation found next to a smell is a blocking finding in its own right; the smell itself is not. Smells are always reported visibly as potential problems (see step 8). A blocking finding is not the same thing as blocking a Linear ticket in `code2b-ticket-review`.
 
-Anything else is a **failed or incomplete** review. Missing ticket evidence, a skipped axis, missing verification evidence, failed required checks, or unresolved blocking findings can never be presented as a complete pass.
+Anything else is a **failed or incomplete** review. Missing ticket evidence, a skipped axis, missing verification evidence, failed required checks, unresolved blocking findings, or hardening that did not reach `PASS` / `NOT-APPLICABLE` can never be presented as a complete pass.
 
 A failed or incomplete review leaves the checkpoint as an **unreviewed snapshot**. Do not finalize its message as successful, do not claim the ticket is completed, and do not create a success PR description. Fixes need another review of the resulting complete diff; a previous pass does not carry over to changed code or a changed review scope.
 
 ## Process
+
+This is the ticket-review procedure. A release review follows [references/release-review.md](references/release-review.md) for steps 1 to 3 and the finalization, and these steps for the rest.
 
 ### 1. Resolve scope and create the checkpoint
 
@@ -83,11 +96,11 @@ A failed or incomplete review leaves the checkpoint as an **unreviewed snapshot*
 2. **Read the project's rules.** Read the root project instructions and the applicable standards, glossary, and ADRs. Project CODING_STANDARDS takes precedence over COMPANY_STANDARDS, according to the agreed project workflow.
 3. **Inspect the repository state.** Look at the current branch, staged and unstaged changes, and relevant untracked files. Establish precisely which changes belong to the ticket. If ownership or scope is ambiguous, ask the user.
 4. **Record the baseline and the original ticket base.** Record the current HEAD as the pre-checkpoint baseline, and record the current branch. Run the whole workflow on the current branch, whatever its name (including `main`). Never create, switch to, or check out another branch. If earlier commits are also part of the ticket (an earlier checkpoint, a PR with earlier commits, a repeated fix cycle), establish the **original ticket base**: the commit the ticket's work started from (normally the merge-base with the PR's target branch, or the base recorded in the ticket's handoff file). Confirm it with the developer when it is not evident. Do not silently exclude earlier ticket commits: a new checkpoint must never narrow the review to the latest commit.
-5. **Commit only verified ticket changes.** Stage and commit only the changes you verified as belonging to the ticket. Preserve unrelated work, untracked files, and the user's existing staging: nothing unrelated should be committed or destroyed. Never use an indiscriminate stage-all operation (such as `git add -A`, `git add .`, or `git commit -a`) that would sweep unrelated changes into the checkpoint. Never stage a `*_implement_handoff.md` file. Do not include secrets.
+5. **Commit only verified ticket changes.** Stage and commit only the changes you verified as belonging to the ticket. Preserve unrelated work, untracked files, and the user's existing staging: nothing unrelated should be committed or destroyed. Never use an indiscriminate stage-all operation (such as `git add -A`, `git add .`, or `git commit -a`) that would sweep unrelated changes into the checkpoint. Never stage a `*_implement_handoff.md` file, anything under `.code2b/` (hardener run state), or the report-owned histories `docs/log/diff_mutations.md` and `docs/log/full_mutations.md`. Do not include secrets.
 6. **Use the checkpoint message** `<ticket-id>: <ticket-title>`.
 7. **Record the resulting commit SHA.** This commit is an unreviewed snapshot. It is not evidence of review success, ticket completion, or merge readiness, so never present it as such.
 
-**If the checkpoint commit fails** (for example a git error, a read-only repository, or a rejected hook), stop immediately. Report the exact error and ask the developer to create the checkpoint commit themselves: only the verified ticket changes, on the current branch. Tell the developer to write an explicit, clear commit message, because this workflow will not amend it later: first line `<ticket-id>: <ticket-title>`, then a concise summary of what the commit changes. Until a checkpoint commit exists, the workflow stays stopped: do not review the uncommitted working tree, do not pin the range to anything else, and do not run any later step. When the developer says the checkpoint exists, verify it before continuing: it is HEAD on the recorded branch, its parent is the recorded baseline (or the established review base), it contains exactly the verified ticket changes, and its message follows the format. Record its SHA. A developer-created checkpoint was not created by this workflow, so step 8 keeps its message unchanged (see the amend conditions).
+**If the checkpoint commit fails** (for example a git error, a read-only repository, or a rejected hook), stop immediately. Report the exact error and ask the developer to create the checkpoint commit themselves: only the verified ticket changes, on the current branch. Tell the developer to write an explicit, clear commit message, because this workflow will not amend it later: first line `<ticket-id>: <ticket-title>`, then a concise summary of what the commit changes. Until a checkpoint commit exists, the workflow stays stopped: do not review the uncommitted working tree, do not pin the range to anything else, and do not run any later step. When the developer says the checkpoint exists, verify it before continuing: it is HEAD on the recorded branch, its parent is the recorded baseline (or the established review base), it contains exactly the verified ticket changes, and its message follows the format. Record its SHA. A developer-created checkpoint was not created by this workflow, so step 9 keeps its message unchanged (see the amend conditions).
 
 If there are no ticket changes to checkpoint, do not create an empty commit. Instead, clarify with the user which existing commit or range should be reviewed.
 
@@ -95,7 +108,7 @@ If there are no ticket changes to checkpoint, do not create an empty commit. Ins
 
 ### 2. Pin the review range
 
-Review the pinned complete ticket diff, including the checkpoint, against the original ticket base. Pin it to explicit commits (the original ticket base and the checkpoint SHA, or the existing commit/range clarified above), not to moving refs. In a repeated cycle, also note which commits are new since the previous review, for information only: both axes still review the complete ticket diff, because a previous pass does not carry over to changed code.
+Review the pinned complete ticket diff, including the checkpoint, against the original ticket base. The same range is the starting point of the hardener's `diff-and-impact` scope. Pin it to explicit commits (the original ticket base and the checkpoint SHA, or the existing commit/range clarified above), not to moving refs. In a repeated cycle, also note which commits are new since the previous review, for information only: both axes still review the complete ticket diff, because a previous pass does not carry over to changed code.
 
 Capture the diff command once: `git diff <base>...<checkpoint-sha>`. Also note the list of commits via `git log <base>..<checkpoint-sha> --oneline`.
 
@@ -103,7 +116,7 @@ Before delegating, confirm that both ends resolve (`git rev-parse`), the diff is
 
 ### 3. Identify the spec source
 
-The spec is the exact Linear ticket resolved in step 1: its requirements and acceptance criteria, either fetched from Linear or as the clear ticket text the user provided. Pass it to the Spec sub-agent.
+The spec is the exact Linear ticket resolved in step 1: its requirements and acceptance criteria, either fetched from Linear or as the clear ticket text the user provided. Pass it to the Spec sub-agent and, as criteria, to the hardener.
 
 ### 4. Identify the standards sources
 
@@ -129,7 +142,21 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 - **Middle Man**: a class or function that mostly just delegates onward. → cut it, call the real target direct.
 - **Refused Bequest**: a subclass or implementer that ignores or overrides most of what it inherits. → drop the inheritance, use composition.
 
-### 5. Spawn both sub-agents in parallel
+### 5. Establish checks and baseline tests
+
+Establish verification evidence for the candidate before the axes and before any hardening.
+
+The required checks are the lint, build and typecheck checks (and any other checks) defined in `docs/CODING_STANDARDS.md` or `docs/COMPANY_STANDARDS.md`, **plus the project's full ordinary test suite in every case**: a standard that names only lint or typecheck never removes the tests. If neither document defines checks, the required checks are the project's typecheck and tests. Run them as needed to establish evidence.
+
+- Tests must actually be discovered and executed: read the reported test count. Exit code 0 with no relevant tests is not a pass.
+- Missing evidence, unavailable checks, or a failed required check cannot be represented as a complete pass; report them precisely.
+- A failing or flaky test is explained, not repaired: the failing test, expected versus observed behavior, evidence, likely cause and proposed action. An environment-related failure is not proof that the test is wrong. Never weaken an assertion, skip a test, copy wrong application behavior into an expectation, or change application code to get green checks.
+
+Bind every check result to the content it checked: the checkpoint SHA and its tree (with a clean working tree for the ticket files). A result obtained on another commit or on different working-tree content is not evidence for this snapshot; rerun the check.
+
+Do not automatically repair code in this workflow, whatever the review or the checks find. Report the needed corrections for a separate implementation step, followed by another review. The only repairs this review coordinates are developer-approved test-only tasks from hardening (step 7).
+
+### 6. Spawn both sub-agents in parallel
 
 Issue both sub-agent calls together, in the foreground, and aggregate the reports they return. The sub-agents are isolated: they know only what you pass them, so pass the explicit scope, the source documents, and the ticket content.
 
@@ -143,20 +170,17 @@ Issue both sub-agent calls together, in the foreground, and aggregate the report
 
 - The diff command and commit list.
 - The ticket identifier and title, and the fetched ticket content, including its requirements and acceptance criteria.
-- The brief: "Report: (a) requirements or acceptance criteria the ticket asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the ticket line for each finding. Under 400 words."
+- The check and baseline-test results from step 5, labeled as results only: passing tests do not establish that their expectations are correct, and the implementation handoff is not correctness evidence.
+- The brief: "Report: (a) requirements or acceptance criteria the ticket asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong; (d) tests relevant to the diff whose expectations contradict the ticket, encode the implementation instead of the requirement, or leave a requirement unasserted. Quote the ticket line for each finding. Under 400 words."
 - In a PR findings cycle, also the finding records from the ticket's handoff file marked as implemented (and those decided not to implement), with the brief: "For each finding marked implemented, state whether the diff actually addresses it; flag changes that implement a finding recorded as rejected or waiting."
 
 Never spawn the Spec sub-agent with a guessed spec. Without ticket content, the workflow has already stopped in step 1.
 
-### 6. Check verification evidence
+### 7. Hardening
 
-The required checks are the lint and typecheck checks (and any other checks) defined in `docs/CODING_STANDARDS.md` or `docs/COMPANY_STANDARDS.md`. If neither document defines any, the required checks are the project's typecheck and tests. Check their results, and rerun checks as needed to establish evidence. Missing evidence or a failed required check cannot be represented as a complete pass.
+Run the hardening gate and loop in [references/hardening-loop.md](references/hardening-loop.md). In short: hardening starts only when the required checks and baseline tests pass and no known correctness, security, standards or requirement finding from step 6 is unresolved; then invoke `code2b-hardener` (Skill tool) with the full hardening request; batch its decisions to the developer; delegate approved test-only tasks to `code2b-implement`; verify each repair, establish a new checkpoint, re-run both axes on the complete resulting ticket diff, and resume the hardener. If the gate is not met, hardening is `not started` and the review is failed or incomplete with the reasons.
 
-Bind every check result to the content it checked: the checkpoint SHA (with a clean working tree for the ticket files). A result obtained on another commit or on different working-tree content is not evidence for this snapshot; rerun the check.
-
-Do not automatically repair code in this workflow, whatever the review or the checks find. Report the needed corrections for a separate implementation step, followed by another review.
-
-### 7. Aggregate
+### 8. Aggregate
 
 Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
 
@@ -164,18 +188,19 @@ End with a one-line summary: total findings per axis, and the worst issue _withi
 
 Then state, separately:
 
-- The ticket identifier and title, the original ticket base, the checkpoint SHA, and the reviewed range (and, in a repeated cycle, which commits are new since the previous review).
-- The verification evidence: which required checks ran and their results, and anything missing.
+- The review type and hardening mode, the ticket identifier and title, the original ticket base, the checkpoint SHA and tree, and the reviewed range (and, in a repeated cycle, which commits are new since the previous review).
+- The verification evidence: which required checks ran, the discovered and executed test count, their results, and anything missing.
+- **Hardening**, as its own section: the hardener run ID and record revision, the content identity it certifies, the review diff versus the mutation scope, per-language tool and counts, the score presentation, the primary outcome with secondary causes and every developer-approved deviation, open decisions, and the budget used and remaining. `not started` with the reason when the gate was not met.
 - **Code smells**, always as its own visible list: each smell found (name, file/hunk, one line on why it is suspicious), or `None`. When smells exist, state clearly that they are potential problems: they do not block the review or restrict the developer, but it is not safe to ignore them entirely.
 - The outcome: full success, or failed/incomplete with the reasons (see _What counts as full success_). For a failed or incomplete review, list the corrections needed and say that the checkpoint remains an unreviewed snapshot and that a new review of the resulting complete diff is required after fixes.
 
-### 8. Finalize only after full review success
+### 9. Finalize only after full review success
 
-Skip this step entirely unless the review is a full success.
+Skip this step entirely unless the review is a full success. It applies to ticket reviews; a release review finalizes as described in [references/release-review.md](references/release-review.md).
 
 **Ask for CodeRabbit's result.** After a full-success review the developer pushes and CodeRabbit reviews the PR; nothing notifies this workflow automatically. If the CodeRabbit MCP integration is set up (CODING_STANDARDS "Integrations") and available, tell the developer that `code2b-ticket-review` PR findings mode fetches the findings through it once CodeRabbit has reviewed. If it is not, explicitly ask the developer to paste CodeRabbit's "Prompt for AI agents" (or its findings) after CodeRabbit has reviewed the pushed changes, for `code2b-ticket-review` PR findings mode. Do this after every final review whose changes go to CodeRabbit.
 
-**Verify the snapshot first.** Before finalizing, verify that HEAD, the branch, the index, and the working-tree ticket content still match the reviewed snapshot. New or changed code requires re-review. Never include unreviewed changes in a commit amendment.
+**Verify the snapshot first.** Before finalizing, verify that HEAD, the branch, the index, and the working-tree ticket content still match the reviewed snapshot, and that the tree the hardener certified is the checkpoint's tree. New or changed code requires re-review. Never include unreviewed changes in a commit amendment. A message-only amendment keeps the tree, so the hardening evidence still applies to it.
 
 **Amend the message.** Because pushing the checkpoint is forbidden in this workflow, no push check is needed. Amend the checkpoint commit message only if both of these hold:
 
@@ -194,7 +219,7 @@ Do not create an empty additional commit solely to improve the message.
 
 ## Not authorized by this workflow
 
-PR publication, pushing, merging, ticket closure, and automatic fixes are not authorized by this workflow. Nor are creating Linear tickets, rewriting shared history, creating or switching branches, or replying to or resolving CodeRabbit threads.
+PR publication, pushing, tagging, merging, releasing or deploying, ticket closure, and automatic fixes are not authorized by this workflow. Nor are creating Linear tickets, rewriting shared history, creating or switching branches, or replying to or resolving CodeRabbit threads. A successful release review is a review result, not permission to publish, push, tag, merge or deploy.
 
 A local review pass is not a claim that an external reviewer such as CodeRabbit has passed the changes.
 
@@ -202,14 +227,16 @@ A local review pass is not a claim that an external reviewer such as CodeRabbit 
 
 Delegate every log write and every Linear/Slack MCP write to `code2b-report`. Do not perform such writes directly.
 
-**Change log after full success.** After a full-success final review, supply `code2b-report` with all the information for the `docs/log/code-changes.md` entry (who did the work, what changed, the ticket, the completion date/time, problems encountered, the code smells from this final review: a brief description of what was suspicious, or `None` when there were none or all were resolved, and the **low-risk** and **high-risk** items) and invoke it to write the entry. `code2b-report` owns the entry format and file rules.
+**Mutation history.** Whenever this review returns a result to the developer after `code2b-hardener` ran (success, failure, incomplete, stopped or cancelled), invoke `code2b-report` with the hardener's history payload to append one record to `docs/log/diff_mutations.md` (ticket review) or `docs/log/full_mutations.md` (release review). A decision answered within the same live session is not a separate record. Mutation history is separate from the code-changes log and never replaces it. If delivery fails, the review outcome stays what it is, but the review handoff is incomplete: show the unresolved delivery and the exact Markdown `code2b-report` prepared for manual appending, and never claim delivery. Retry only the report, never the mutations.
 
-For the risk fields, name the ticket and the low-risk/high-risk **indexes** from the ticket's the ticket's handoff file entries whose work is contained in the reviewed diff. `code2b-report` reads the descriptions from that file itself and skips items already logged.
+**Change log after full success.** After a full-success ticket review, supply `code2b-report` with all the information for the `docs/log/code-changes.md` entry (who did the work, what changed, the ticket, the completion date/time, problems encountered, the code smells from this final review: a brief description of what was suspicious, or `None` when there were none or all were resolved, and the **low-risk** and **high-risk** items) and invoke it to write the entry. `code2b-report` owns the entry format and file rules.
+
+For the risk fields, name the ticket and the low-risk/high-risk **indexes** from the ticket's handoff file entries whose work is contained in the reviewed diff. `code2b-report` reads the descriptions from that file itself and skips items already logged.
 
 - Only executed tasks have indexes; rejected, duplicate, already-resolved, not-implemented, waiting or `unknown` findings are never included.
 - If the file or an item's classification is missing, ask the developer; never invent it.
 
-Do not write the log yourself, and do not request a log entry for a failed or incomplete review, nor from triage mode. This is the only automatic trigger for the change log; the developer can also report `code-changes` manually through `code2b-report`.
+Do not write the log yourself, and do not request a log entry for a failed or incomplete review, nor from triage mode, nor for a hardener run by itself, nor a ticket-scoped entry for a ticketless release review. This is the only automatic trigger for the change log; the developer can also report `code-changes` manually through `code2b-report`.
 
 Do not create completion history or publish automatic comments solely because a checkpoint exists. Apply the reporting/completion rules defined in the project's `docs/` folder and the root CLAUDE.md. Git commits are repository operations, not log-file reporting writes.
 
