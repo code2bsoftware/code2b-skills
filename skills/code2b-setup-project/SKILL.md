@@ -135,7 +135,7 @@ Run this step on every invocation, including first runs and re-runs. Before you 
 - whether `code2b-report` is available and can handle the required destinations (see "Reporting dependency")
 - the root `.gitignore` ignores the handoff files `docs/*_implement_handoff.md` and the local workflow state `.code2b/` (see Step 8)
 
-Also check the CodeRabbit MCP integration (see Step 5) and the mutation-testing profiles (see Step 9). Both are requested whenever they can be set up, but neither is a mandatory setup output: if one cannot be set up or the developer declines, setup can still complete.
+Also check the CodeRabbit MCP integration (see Step 5), the mutation-testing profiles (see Step 9) and the VS Code review-page opener (see Step 10). Each is requested whenever it can be set up, but none is a mandatory setup output: if one cannot be set up or the developer declines, setup can still complete.
 
 **Read and respect all existing documentation.** Use it as context.
 
@@ -266,7 +266,7 @@ Recording is itself a setup item and needs developer approval.
 
 **CodeRabbit MCP.** Check whether a CodeRabbit MCP integration can be set up for this project (the developer's environment, the repository host and the CodeRabbit plan must support it). If it can, ask the developer to set it up, as its own approval item, following the secret-handling rules. After verifying in the session which read tools it actually exposes and that they work, record it in the "Integrations" section (its name and the repository it covers, addresses only), with approval. Do not write tool names you have not verified, and do not configure write access to PRs for this workflow.
 
-Tell the developer plainly what it gives: MCP is pull-only, so the workflow fetches CodeRabbit findings on demand when PR findings mode runs; it is not a webhook and nothing notifies the session when CodeRabbit finishes. If it cannot be set up or the developer declines, record nothing and say what follows: after every final review whose changes go to CodeRabbit, `code2b-code-review` explicitly asks the developer for CodeRabbit's "Prompt for AI agents" (or its findings).
+Tell the developer plainly what it gives: MCP is pull-only, so the workflow fetches CodeRabbit findings on demand when PR findings mode runs, and CodeRabbit's review state when `code2b-code-review` checks clearance for the final human review; it is not a webhook and nothing notifies the session when CodeRabbit finishes. If it cannot be set up or the developer declines, record nothing and say what follows: after every final review whose changes go to CodeRabbit, the developer pastes CodeRabbit's "Prompt for AI agents" (or its findings), or states explicitly that CodeRabbit completed its review with zero findings.
 
 **Partial completion.** If permissions, authentication or tooling prevent completion, report the following instead of claiming setup is finished:
 
@@ -310,6 +310,7 @@ Before implementation:
 - If mandatory setup is incomplete, run code2b-setup-project and complete the required setup before implementation.
 - Delegate every log write and every Linear/Slack write through MCP to the report skill. Do not perform these writes directly or bypass report if it is unavailable.
 - Final review: the developer invokes code2b-code-review (ticket review) or code2b-code-review release (release review); it includes mutation hardening through code2b-hardener. Do not invoke code2b-hardener directly.
+- Final human review: after CodeRabbit reports zero findings on the pushed head, code2b-code-review shows the review page (code2b-visualize). Approve logs comment summaries to docs/logs/comments.md and ends with "Ready to merge"; the developer merges.
 ```
 
 **Rules for the section:**
@@ -325,9 +326,9 @@ This root instruction reinforces the explicit requirements in individual skills;
 Two kinds of local workflow state must never be committed:
 
 - `code2b-implement`'s per-ticket handoff files `docs/<ticket-id>_implement_handoff.md` → pattern `docs/*_implement_handoff.md`;
-- the `.code2b/` directory: `code2b-hardener` run state (`.code2b/hardener/runs/<run-id>/` with manifest, reports, logs) and release-review handoffs → pattern `.code2b/`.
+- the `.code2b/` directory: `code2b-hardener` run state (`.code2b/hardener/runs/<run-id>/` with manifest, reports, logs), release-review handoffs, and `code2b-visualize` review sessions (page state, Approve events with original comments) → pattern `.code2b/`.
 
-Ensure the root `.gitignore` contains both patterns. Each missing pattern is its own approval item; create or update `.gitignore` preserving existing content. Both are mandatory setup outputs; verify them on every run with `git check-ignore`. The mutation histories `docs/log/diff_mutations.md` and `docs/log/full_mutations.md` are project logs written through `code2b-report`; never ignore them.
+Ensure the root `.gitignore` contains both patterns. Each missing pattern is its own approval item; create or update `.gitignore` preserving existing content. Both are mandatory setup outputs; verify them on every run with `git check-ignore`. The mutation histories `docs/log/diff_mutations.md` and `docs/log/full_mutations.md` and the review-comment log `docs/logs/comments.md` are project logs written through `code2b-report`; never ignore them.
 
 ## Step 9: Mutation-testing profiles (optional)
 
@@ -339,6 +340,12 @@ Ensure the root `.gitignore` contains both patterns. Each missing pattern is its
 4. Writing the "Mutation testing" section is its own approval item.
 
 This step is optional: without a profile, the final review's hardener proposes one at review time and hardening cannot pass until a profile is approved or the developer explicitly accepts the unexecuted scope.
+
+## Step 10: VS Code review-page opener (optional)
+
+The final human review shows its page in VS Code's Simple Browser through a small opener extension bundled with `code2b-visualize` (it accepts only `127.0.0.1` / `localhost` URLs). Check that the `code` CLI is on PATH and whether `code --list-extensions` lists `code2b.code2b-visualize-opener`. If it is missing, installing it (`python3 -I <code2b-visualize skill dir>/scripts/c2bviz.py install-opener`) is its own approval item; verify it afterwards with `code --list-extensions`.
+
+Without it, setup can still complete: the review page then opens through the VS Code command "Simple Browser: Show" with the URL the workflow prints.
 
 ## Mandatory setup gate
 
@@ -435,6 +442,10 @@ Cleanup happens in `code2b-implement`: when it starts work on a ticket and finds
 ### PR findings mode
 
 CodeRabbit findings on an existing PR are processed in a separate mode coordinated by `code2b-ticket-review`: minor, trivial and info findings are triaged by `code2b-code-review` (read-only), critical and major findings are automatically `elevated` and handled with the developer, missing or unrecognized severities wait for a developer decision, approved fixes are executed by `code2b-implement`, and the user-invoked final review of `code2b-code-review` reviews the complete ticket diff from the original ticket base. In this mode the number of `elevated`/`unknown` findings never blocks or splits the ticket; unclear parts wait locally. Findings are read on demand through the CodeRabbit MCP integration when it is set up (no webhook), otherwise the developer pastes CodeRabbit's "Prompt for AI agents" or the findings, which `code2b-code-review` asks for after each final review. Push, PR publication and merge stay outside the workflow.
+
+### Final human review
+
+After CodeRabbit completes a review of the pushed ticket head with zero findings (fetched through its MCP integration, or explicitly confirmed by the developer), `code2b-code-review` invokes `code2b-visualize`. It shows the complete ticket diff and before/after dependency diagrams in VS Code; Approve unlocks once every elevated block (one per High-risk item, located by its `reference`) has been opened. Optional comments on new or modified lines are summarized with `i-have-adhd`, appended by `code2b-report` to the shared `docs/logs/comments.md` (summaries and metadata only), and committed and pushed alone by the coordinator. The result is "Ready to merge"; the developer merges. The log feeds a project lead's later, explicitly started retrospective; comments never change code, standards, ADRs, the glossary or skills automatically.
 
 **Identity.** When an AI report or entry needs a person's identity and it is not explicitly known, ask for it. If the user declines, record the exact marker `nepoznat (pitan)` ("unknown, asked"). Do not infer identity from a local account or Git configuration, and do not claim that the user was asked when they were not.
 

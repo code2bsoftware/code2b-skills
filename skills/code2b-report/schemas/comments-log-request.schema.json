@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "code2b-report: append review comment summaries (action 1b)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["action", "caller", "target", "submission_id", "ticket", "entries"],
+  "properties": {
+    "action": {"const": "append-review-comments"},
+    "caller": {"const": "code2b-code-review"},
+    "target": {"const": "docs/logs/comments.md"},
+    "submission_id": {"type": "string", "minLength": 1},
+    "ticket": {"type": "string", "minLength": 1},
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "author", "ticket", "date", "code", "summary"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^\\S+#c[0-9]+$"},
+          "author": {"type": "string", "minLength": 1},
+          "ticket": {"type": "string", "minLength": 1},
+          "date": {"type": "string", "pattern": "^[0-9]{2}-[0-9]{2}-[0-9]{4} [0-9]{2}:[0-9]{2}$"},
+          "code": {"type": "string", "minLength": 1},
+          "summary": {"type": "string", "minLength": 1, "maxLength": 400}
+        }
+      }
+    }
+  }
+}

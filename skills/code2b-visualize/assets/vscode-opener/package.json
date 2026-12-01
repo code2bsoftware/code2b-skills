@@ -1,0 +1,12 @@
+{
+  "name": "code2b-visualize-opener",
+  "publisher": "code2b",
+  "displayName": "code2b visualize opener",
+  "description": "Opens a local code2b-visualize review page (127.0.0.1 or localhost only) in VS Code's Simple Browser webview.",
+  "version": "0.1.0",
+  "license": "MIT",
+  "engines": { "vscode": "^1.80.0" },
+  "main": "./extension.js",
+  "activationEvents": ["onUri"],
+  "categories": ["Other"]
+}

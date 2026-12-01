@@ -1,0 +1,84 @@
+:root {
+  --bg: #fbfbfa; --fg: #1d1f21; --dim: #5f6368; --line: #d9d9d6; --panel: #ffffff;
+  --add: #e6f4ea; --add-fg: #126b2f; --del: #fce8e6; --del-fg: #a50e0e;
+  --chg: #fff4d6; --chg-fg: #7a4f00; --focus: #1a56c4;
+  --mono: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  --sans: "Segoe UI", "Noto Sans", "Helvetica Neue", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1e1f22; --fg: #e3e3e3; --dim: #a0a4a8; --line: #3a3c40; --panel: #26282b;
+    --add: #183a24; --add-fg: #7fd49a; --del: #45201e; --del-fg: #f29b94; --chg: #3d3216; --chg-fg: #f0c86a; --focus: #8ab4f8; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.5 var(--sans); }
+h1 { font-size: 16px; margin: 0; }
+h2 { font-size: 15px; margin: 28px 0 8px; }
+h3 { font-size: 14px; margin: 0; }
+.dim { color: var(--dim); margin: 0; }
+button { font: inherit; padding: 4px 12px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); border-radius: 4px; cursor: pointer; }
+button:focus-visible, summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+#approve:not(:disabled) { background: var(--fg); color: var(--bg); border-color: var(--fg); font-weight: 600; }
+.bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center;
+  padding: 10px 20px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.bar-main { flex: 1 1 320px; min-width: 0; }
+.bar-side { display: flex; gap: 12px; align-items: center; }
+.status { flex-basis: 100%; margin: 0; }
+.status:empty { display: none; }
+.status.ok { font-weight: 700; color: var(--add-fg); font-size: 15px; }
+.status.err { color: var(--del-fg); }
+.banner { margin: 0; padding: 8px 20px; background: var(--chg); color: var(--chg-fg); border-bottom: 1px solid var(--line); }
+main { padding: 4px 20px 80px; max-width: 1600px; }
+.tag { display: inline-block; font: 600 11px/1.6 var(--mono); padding: 0 6px; border-radius: 3px; border: 1px solid currentColor; margin-right: 6px; white-space: nowrap; }
+.t-added { color: var(--add-fg); background: var(--add); }
+.t-removed { color: var(--del-fg); background: var(--del); }
+.t-changed { color: var(--chg-fg); background: var(--chg); }
+.t-plain { color: var(--dim); }
+.diagrams { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 900px) { .diagrams { grid-template-columns: 1fr; } }
+figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 8px; min-width: 0; }
+figcaption { font-weight: 600; margin-bottom: 4px; }
+figure svg { width: 100%; height: auto; display: block; }
+svg text { font: 12px var(--sans); fill: var(--fg); }
+svg .n rect { fill: var(--panel); stroke: var(--dim); stroke-width: 1; }
+svg .n.added rect { fill: var(--add); stroke: var(--add-fg); stroke-width: 2; }
+svg .n.removed rect { fill: var(--del); stroke: var(--del-fg); stroke-width: 2; stroke-dasharray: 5 3; }
+svg .n.changed rect { fill: var(--chg); stroke: var(--chg-fg); stroke-width: 2; }
+svg .n.ghost rect { fill: none; stroke: var(--line); stroke-dasharray: 2 4; }
+svg .n .st { font: 600 10px var(--mono); fill: var(--dim); }
+svg .n { cursor: pointer; }
+svg .e path { fill: none; stroke: var(--dim); stroke-width: 1.2; }
+svg .e.added path { stroke: var(--add-fg); stroke-width: 2; }
+svg .e.removed path { stroke: var(--del-fg); stroke-width: 2; stroke-dasharray: 6 3; }
+svg .e.uncertain path { stroke-dasharray: 2 3; }
+svg .e text { font-size: 11px; fill: var(--dim); paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }
+svg .e.added text { fill: var(--add-fg); } svg .e.removed text { fill: var(--del-fg); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; font-size: 12px; color: var(--dim); }
+ul.facts { margin: 4px 0 0; padding-left: 20px; }
+ul.facts .ev { font: 12px var(--mono); color: var(--dim); }
+details.block, details.file { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; margin: 8px 0; }
+details.block { border-left: 4px solid var(--chg-fg); }
+details > summary { padding: 8px 12px; cursor: pointer; list-style-position: outside; margin-left: 14px; }
+details.block > summary .desc { font-weight: 600; }
+details.block .inner, details.file .inner { padding: 0 12px 12px; }
+.problem { color: var(--del-fg); margin: 6px 0; }
+.path { font: 13px var(--mono); overflow-wrap: anywhere; }
+.diff { font: 12.5px/1.45 var(--mono); overflow-x: auto; border: 1px solid var(--line); border-radius: 3px; margin-top: 6px; }
+.hh { color: var(--dim); background: var(--bg); padding: 2px 8px; white-space: pre; }
+.row { display: grid; grid-template-columns: 3.5em 3.5em 1.6em 1.2em max-content; min-width: 100%; }
+.row > span { white-space: pre; padding: 0 4px; }
+.row .no { color: var(--dim); text-align: right; user-select: none; }
+.row.add { background: var(--add); } .row.add .sg { color: var(--add-fg); }
+.row.del { background: var(--del); } .row.del .sg { color: var(--del-fg); }
+.row.sel { outline: 2px solid var(--focus); outline-offset: -2px; }
+.row .cbtn { padding: 0 4px; font: 600 12px var(--mono); line-height: 1.2; border: 1px solid var(--add-fg); background: var(--panel); color: var(--add-fg); opacity: 0; }
+.row:hover .cbtn, .row .cbtn:focus-visible { opacity: 1; }
+@media (hover: none) { .row .cbtn { opacity: 1; } }
+.comment { margin: 4px 8px 8px 7em; padding: 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); font: 13px/1.45 var(--sans); white-space: normal; max-width: 60em; }
+.comment .ref { font: 12px var(--mono); color: var(--dim); }
+.comment textarea { width: 100%; min-height: 5em; font: 13px/1.45 var(--sans); background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 3px; padding: 6px; }
+.comment .text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 4px 0; }
+.comment .acts { display: flex; gap: 8px; justify-content: flex-end; }
+.note { color: var(--dim); font-size: 13px; }
+@media (max-width: 600px) { main { padding: 4px 8px 60px; } .bar { padding: 8px; } .comment { margin-left: 8px; } .row { grid-template-columns: 2.8em 2.8em 1.6em 1.2em max-content; } }
+.submitted .cbtn { display: none; }

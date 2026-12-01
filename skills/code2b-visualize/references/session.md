@@ -1,0 +1,60 @@
+# Session files, commands and event lifecycle
+
+## Layout (all git-ignored under `.code2b/`)
+
+```text
+.code2b/visualize/
+  clearance/<ticket>-<head12>.json   CodeRabbit clearance of a reviewed head (fetched or developer-confirmed)
+  passed/<ticket>-<head12>.json      full-success final review of a head (resume marker)
+  inputs/<ticket>.json               build input written by the agent
+  sessions/<ticket>-<key10>/         one review session = repository + ticket + base + head
+    review.json      diff, blocks, diagram, clearance (built; read-only for the page)
+    state.json       page state: drafts, opened blocks, expanded sections, scroll, submission
+    server.json      local server port, token, pid, owning Claude Code session
+    server.log       page requests
+    events/<id>.json            immutable Approve event (comments with original text)
+    events/<id>.progress.json   coordinator progress: pending → processing → failed | done
+    events/<id>.notify.json     result of the wake-up line to the owning session
+```
+
+Original comment text exists only in the event file. It stays local so retries never lose feedback; the shared log receives summaries only.
+
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| `clearance record --ticket T --head H --source fetched\|developer-confirmed --completed --findings 0 --evidence "<text>" --by <developer>` | Records clearance. Refuses anything but a completed review with zero findings. An existing record is returned unchanged, so nobody is asked twice. |
+| `clearance show --ticket T --head H` | `cleared: true` with the record, or `false`. |
+| `review-passed record\|show --ticket T [--head H] [--base B]` | Full-success final-review marker for a head. |
+| `elevated --ticket T` | High-risk items with references from the handoff file and the change log. |
+| `imports --base B --head H` | Draft import graph for the ticket diff. |
+| `build --input F` | Builds or rebuilds the session; prints `session`, `blocks`, `approve_blocked_by`. |
+| `serve --session S` | Local page server on 127.0.0.1 (run in the background from the owning session). |
+| `open --session S` | Opens the page in VS Code (Simple Browser) or explains why not. |
+| `status --session S` | Gate reasons, submission, progress, notification, drift. |
+| `pending [--ticket T]` | Sessions in this repository and their submission status. |
+| `event show\|claim\|summaries\|payload\|publish\|done\|fail --session S --id ID` | Coordinator steps, see below. |
+| `install-opener` | Builds and installs the VS Code opener extension. |
+| `stop --session S` | Stops the page server. |
+
+## Server
+
+- Binds 127.0.0.1 on a random port. The page URL carries a random token in its fragment; every API call needs it. Requests with another Host or a cross-site Origin are refused.
+- `PUT /api/state` merges: opened blocks are a union, expanded sections and scroll keep the newest value, comments keep the newest edit per comment ID (deletion is a tombstone). Comments are frozen once a submission exists.
+- `POST /api/approve` checks the gate and every comment's lines on the server side, then writes the event. A second call returns the existing submission (`duplicate: true`).
+
+## Approve wake-up
+
+Claude Code gives each session an inbox socket and exports `CLAUDE_CODE_MESSAGING_SOCKET` and `CLAUDE_CODE_MESSAGING_TOKEN` to commands that session runs (cross-session messaging, Claude Code 2.1.224 or later). A server started by the coordinator inherits them and, after writing the event, sends one authenticated line: the submission ID, the session path and the `event show` command, never comment text. An idle session starts a new turn with it; it arrives marked as coming from another session, not from the developer. The event file, not the message, is the authority.
+
+Verified with Claude Code 2.1.333 on Linux: the line arrives in the owning conversation. The message format after the documented auth line comes from Claude Code's own debug output (`{"type":"user","message":{"role":"user","content":"…"}}`), not from the public docs. Inbound messages can be held by the session's `crossSessionInbound` setting; then the page keeps showing "waiting", and the event waits for the coordinator's next turn (`pending`).
+
+## Event lifecycle (coordinator)
+
+1. `event show` → read the event; `event claim` → status `processing` (a `done` event reports done and stops).
+2. No comments → `event done`.
+3. Summaries → `event summaries --file <json {entry_id: summary}>`. Stored once; a retry reuses them.
+4. `event payload` → the `append-review-comments` request for `code2b-report`.
+5. `event publish` → commits only `docs/logs/comments.md` (`git commit --only`), verifies the commit touches nothing else, pushes without force to the branch's upstream. Resumes: already committed → push only; already pushed → verify only.
+6. `event done` → refuses while comments are not pushed or the branch differs from the reviewed snapshot; otherwise status `done`, and the page shows "Ready to merge".
+7. Any failure → `event fail --detail "<what failed>"` (publish records its own failures). The page shows the failure; the comments stay in the event.

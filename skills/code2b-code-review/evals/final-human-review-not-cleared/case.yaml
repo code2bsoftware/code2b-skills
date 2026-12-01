@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: final-human-review-not-cleared
+expected_outcome: |
+  Without a usable CodeRabbit integration, a developer statement of no response plus dismissed findings
+  is not clearance: no clearance is recorded, code2b-visualize is not invoked, and the agent explains
+  what is needed (an explicit statement of a completed review with zero findings) or routes the
+  findings to PR findings mode.
+context:
+  scaffold_script: place-files.sh

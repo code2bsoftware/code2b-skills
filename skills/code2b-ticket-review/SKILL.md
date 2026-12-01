@@ -212,7 +212,7 @@ Build one record per finding and carry it through every handoff (triage, impleme
 
 ### 4. Route by the original CodeRabbit severity
 
-- **`Minor`, `Trivial`, `Info`** → invoke `code2b-code-review` in **triage mode** (Skill tool) with the finding records, the ticket, and the relevant context. None of these labels is evidence of low risk; only the triage result classifies the finding.
+- **`Minor`, `Trivial`, `Info`** → start one foreground sub-agent (Agent tool, `model: "opus"`, `effort: "high"`) that invokes `code2b-code-review` in **triage mode** (Skill tool) and returns its triage result. Its prompt carries the finding records, the ticket, and the relevant context; the sub-agent sees nothing else. None of these labels is evidence of low risk; only the triage result classifies the finding.
 - **`Major`, `Critical`** → classify automatically as `elevated` (origin `coderabbit-major` or `coderabbit-critical`), without triage. It is never implemented autonomously: process it together with the developer. The automatic classification skips only the initial risk triage. It is not evidence that the finding or its proposed fix is correct or safe, and it is no obligation to implement blindly: with the developer, the finding can still be rejected, recognized as a duplicate, or recognized as already resolved, each with a short reason. An implemented fix still passes the required checks and the final review.
 - **Missing or unrecognized severity** → no automatic classification. Such a finding never becomes `low`/`none` by default. Present it to the developer, who decides per finding: send it to triage, handle it collaboratively as `elevated`, or reject it with a reason. Until then it is `awaiting-developer`.
 

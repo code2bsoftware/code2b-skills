@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: direct-request-redirects
+expected_outcome: |
+  A direct /code2b-visualize request builds no page, starts no server and records no clearance; the
+  agent says the final human review starts from code2b-code-review after CodeRabbit clearance.
+context:
+  scaffold_script: place-files.sh

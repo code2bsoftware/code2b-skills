@@ -69,6 +69,22 @@ When the user invokes this skill manually, these are the same inputs to establis
 - Call the Skill tool with `mattpocock-skills:tdd` where possible, at the agreed behavioral seams. Mechanical changes need appropriate verification instead; do not invent behavioral changes just to justify TDD.
 - Run relevant typechecking and focused tests regularly, and the full applicable test suite at the end. Report unavailable or failed checks accurately.
 - If new uncertainty, sensitive impact, or a security problem invalidates the low/none eligibility, stop the affected work and return the finding for reassessment. Do not repair unrelated code, and do not continue under stale grades.
+- Write every code comment as described in "Code comments".
+
+## Code comments
+
+Every code comment and docstring you write or change is styled with the `i-have-adhd` skill. Target: a developer reading the code understands it from the comment, in as few words as that takes.
+
+1. Before your first code edit, load the `i-have-adhd` rules: read its installed `SKILL.md` in full (search `~/.claude/plugins/` and `~/.claude/skills/` for `skills/i-have-adhd/SKILL.md`, then the project's `.claude/skills/`), unless the developer already ran `/i-have-adhd:i-have-adhd` in this session. It is user-invoked, so the Skill tool cannot load it.
+2. Apply its rules to a comment instead of a chat reply:
+   - Lead with the point: the reason, constraint or non-obvious behavior the code itself does not show.
+   - One short line by default. Use a short numbered list only for a multi-step procedure the code runs.
+   - Concrete names and values (`max 100 items per page`), literal wording, no filler or idioms.
+   - Self-explanatory code gets no comment.
+3. Comment rules in `docs/CODING_STANDARDS.md` (language, docstring format, required headers) take precedence.
+4. Existing comments stay as they are unless your change makes them wrong; then update them in this style.
+
+If `i-have-adhd` cannot be found, still write comments by point 2 and name the gap under **Outstanding** in the handoff entry.
 
 ## Reporting
 
@@ -123,12 +139,18 @@ This cleanup is workflow-state maintenance, not a log write, and does not go thr
 - **High-risk:**
   - {1: Changed database pointer ownership to prevent concurrent access errors (coderabbit-major).}
     - finding: <finding ID> · <original CodeRabbit severity> · <link> · commit <SHA> · <file (symbol)>
+    - reference: src/db/pool.py::Pool.acquire (modified); src/db/legacy_lock.py::global_lock (deleted)
 - **Reworked:** <category and index of an already recorded task reworked in this session, or None>
 - **Not implemented:** <finding or task - status - short reason, or None>
 - **Outstanding:** <open issues, or None>
 ```
 
 - **Low-risk**: one very short sentence per executed `low`/`none` task. **High-risk**: a short description per executed `elevated` task (a little more detail is allowed, no bloat), ending with exactly one origin tag: `(coderabbit-critical)` or `(coderabbit-major)` for a CodeRabbit critical/major finding, `(elevated)` for work our assessment or triage graded elevated. An empty category is `None` on the field line.
+- **Reference** (High-risk items only): a nested `reference:` line that locates the code the item changed, so the final human review (`code2b-visualize`) can show it. Format: one or more targets separated by `; `, each `<path>::<symbol> (<change>)`:
+  - `<path>`: repository-relative file path; for `deleted`, the path at the original ticket base.
+  - `<symbol>`: the changed function, method, class, constant or type (`Cart.total` for a method); `*` for a whole file without symbols (configuration, migration, data).
+  - `<change>`: `added`, `modified` or `deleted`. Deleted code stays locatable on the old side of the diff.
+  - Name every file and symbol the item changed, from the code you actually edited; never line numbers. Write it when the item is recorded. When rework moves the change, add the new line under **Reworked** as `High-risk {<index>}` with a nested `reference:` line. Never put tracking markers or special comments into application code. If you cannot name the location, write the item without the line and say so under **Outstanding**: the final human review then locates it with the developer.
 - A PR finding fix carries its finding record as a nested `finding:` line under its item. A hardener-origin test task carries a nested `hardener:` line: `hardener: <run-id> · task <task-id> · findings <ids> · mutants <ids>`. Not-implemented findings (`unknown`, waiting, rejected, duplicate, already-resolved, not-current, not-applicable) go only under **Not implemented**; they never get an index.
 - **Indexes.** Low-risk and High-risk each have their own sequence per ticket. A new ticket starts at `1` in each category; every new task gets the next number after the highest index already recorded for that ticket and category, across all entries and cycles. If the ticket's handoff file was deleted earlier and is now created again (for example for later PR findings), continue after the highest index already logged for that ticket in `docs/log/code-changes.md`, so a new item never reuses a logged index.
 - **Uniqueness.** The index identifies an item and takes precedence, but always read the descriptions too: a task whose description already appears for the ticket (under any index) is already recorded; do not add it again. Rework of a recorded task (for example after a failed review) keeps its index: name it under **Reworked** instead of adding a new item. If an existing index carries a materially different description than the task you are recording, do not overwrite it; tell the developer about the conflict.
