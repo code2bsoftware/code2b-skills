@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: project-no-access-reported
+expected_outcome: |
+  The configured project exists but the connection has no access. The agent reports an access problem, not a wrong
+          name, and does not proceed.
+context:
+  scaffold_script: place-files.sh

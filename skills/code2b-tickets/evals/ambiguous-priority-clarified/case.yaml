@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: ambiguous-priority-clarified
+expected_outcome: |
+  The developer answers the priority question with "not urgent". The agent asks which supported priority that means
+          instead of mapping it silently.
+context:
+  scaffold_script: place-files.sh

@@ -2,10 +2,14 @@
 name: code2b-code-review
 model: claude-opus-5-5
 effort: high
-description: "Two modes. (A) FINAL REVIEW - user-invoked only; never start it on your own initiative or from another skill. `code2b-code-review` runs a ticket review: checkpoint commit, the complete ticket diff from the original ticket base reviewed on two axes in parallel sub-agents (Standards incl. ADRs and code smells; Spec = the exact Linear ticket), verified checks, then mutation hardening via code2b-hardener (diff-and-impact). `code2b-code-review release` runs a release review: pinned baseline, candidate and release criteria, same axes, full-mode hardening. The review coordinates approved test-only repairs by code2b-implement and resumes itself; only full success finalizes the checkpoint message, invokes `/pr` and requests the change-log entry. After CodeRabbit clears the pushed head with zero findings, the same coordinator runs the final human review: code2b-visualize shows the review page, and on Approve it logs comment summaries to docs/logs/comments.md (log-only commit and push) and reports "Ready to merge". (B) MINOR-FINDING TRIAGE - the only mode another skill may invoke: code2b-ticket-review's PR findings mode passes CodeRabbit minor, trivial and info findings to judge validity and fix risk. Read-only: no commit, PR body, change-log or hardening; never starts the final review."
+description: "Two modes. (A) FINAL REVIEW - user-invoked, never started on your own initiative or by another skill, with one exception: code2b-polish starts `code2b-code-review polish` automatically for its run. `code2b-code-review` runs a ticket review: checkpoint commit, the complete ticket diff from the original ticket base reviewed on two axes in parallel sub-agents (Standards incl. ADRs and code smells; Spec = the exact Linear ticket), verified checks, then mutation hardening via code2b-hardener (diff-and-impact). `code2b-code-review release` runs a release review: pinned baseline, candidate and release criteria, same axes, full-mode hardening. `code2b-code-review polish` reviews a lead-approved polish run without a ticket: unreferenced snapshot commit, the complete polish diff, the approved requirements as spec, no commit, no PR body, no CodeRabbit, no merge gates. The review coordinates approved test-only repairs by code2b-implement and resumes itself; only full success finalizes the checkpoint message, invokes `/pr` and requests the change-log entry. After CodeRabbit clears the pushed head with zero findings, the same coordinator runs the final human review: code2b-visualize shows the review page, and on Approve it logs comment summaries to docs/retrospective/human-review-comments.md (log-only commit and push) and reports 'Ready to merge'. (B) MINOR-FINDING TRIAGE - the only mode another skill may invoke: code2b-ticket-review's PR findings mode passes CodeRabbit minor, trivial and info findings to judge validity and fix risk. Read-only: no commit, PR body, change-log or hardening; never starts the final review."
 ---
 
 Adapted from Matt Pocock's `code-review` (v1.3.1). It keeps that skill's two separate review axes, its parallel reviewer isolation, and its full code-smell baseline. It adds a checkpoint commit before the review, a mutation-hardening gate coordinated with `code2b-hardener`, a release review type, a finalization step that runs only after full review success, and a separate read-only triage mode for CodeRabbit minor findings.
+
+## Questions to the developer
+
+Write every question, approval request or choice addressed to the developer as a bold level-3 Markdown heading on its own line, for example `### **Has CodeRabbit finished its review of this head, and with how many findings?**`; where headings do not render, use bold text alone. Keep the exact English wording and the order of the interaction. Never claim a larger font, and never use raw HTML or terminal escape sequences. Only developer-facing interaction is formatted this way: sub-agent briefs, log requests, commit messages and the PR body keep their normal formatting. (Shared contract item 9 in `code2b-setup-project`.)
 
 ## Model and effort
 
@@ -23,12 +27,13 @@ This skill has two purposes. Keep their rules apart.
 | | A. Minor-finding triage | B. Final review |
 | --- | --- | --- |
 | Purpose | Before implementation: judge CodeRabbit minor, trivial and info findings and the risk of their proposed fixes | After implementation: review the implemented changes |
-| Who may start it | `code2b-ticket-review` in PR findings mode, explicitly, with finding records | The user, explicitly, only |
-| Writes | None | Checkpoint commits (ticket review), message finalization, mutation-history and change-log requests (through `code2b-report`); after Approve, comment-log requests (through `code2b-report`) and the log-only commit and push of `docs/logs/comments.md`; `code2b-hardener` and `code2b-visualize` keep their own ignored state |
+| Who may start it | `code2b-ticket-review` in PR findings mode, explicitly, with finding records | The user, explicitly; for the polish review type also `code2b-polish` (see below) |
+| Writes | None | Checkpoint commits (ticket review), message finalization, mutation-history and change-log requests (through `code2b-report`); after Approve, comment-log requests (through `code2b-report`) and the log-only commit and push of `docs/retrospective/human-review-comments.md`; a polish review writes only its unreferenced snapshot commit object and the mutation-history request; `code2b-hardener` and `code2b-visualize` keep their own ignored state |
 | Section | "Mode A - Minor-finding triage" | "Mode B - Final review" (everything from "Setup dependency" on) |
 
 - Run **triage** only when `code2b-ticket-review` (through the triage sub-agent it starts) invokes this skill in PR findings mode and passes finding records. Everything in "Mode B" (checkpoint, axes, `/pr`, change-log) does not apply to it.
 - Run the **final review** only when the user explicitly invokes it. The fact that this skill can be invoked by another skill for triage is not permission to start a final review: if you were invoked by a skill or on your own initiative without finding records, do not run the final review; tell the user to invoke it.
+- **The one exception:** `code2b-polish` invokes `code2b-code-review polish` with its run ID after the lead's approved changes are applied. Only that skill, only that review type, only with an existing polish handoff. A polish request from any other skill, or a ticket or release review requested by `code2b-polish`, is refused.
 - A triage result is never a review pass, and triage never starts the final review.
 
 ## Mode A - Minor-finding triage
@@ -66,8 +71,9 @@ Choose from the invocation and announce both before anything else. Do not ask fo
 | --- | --- | --- | --- |
 | `code2b-code-review` (with or without a ticket reference) | Ticket review | `diff-and-impact` | the Process below |
 | `code2b-code-review release` | Release review | `full` | [references/release-review.md](references/release-review.md), which replaces the ticket-specific steps |
+| `code2b-code-review polish <run-id>` (from `code2b-polish`, or the developer resuming a run) | Polish review | `diff-and-impact` | [references/polish-review.md](references/polish-review.md), which replaces the ticket-specific steps |
 
-The user invokes this mode manually after implementation, including after fixes for PR findings, or for a release candidate. Only the developer initiates a new final review. Once initiated, this same review coordinator resumes its own review after developer-approved test-only repairs ([references/hardening-loop.md](references/hardening-loop.md)); that resumption is not a new review and gives no other skill permission to start one. The implementation skill (`code2b-implement`) neither reviews nor commits; it leaves the changes uncommitted. **The agent running `code2b-code-review` creates the checkpoint commit**, not the implementation agent and not a separate commit skill.
+The user invokes this mode manually after implementation, including after fixes for PR findings, or for a release candidate. Only the developer initiates a new ticket or release review; a polish review is started by `code2b-polish` as described above. Once initiated, this same review coordinator resumes its own review after developer-approved test-only repairs ([references/hardening-loop.md](references/hardening-loop.md)); that resumption is not a new review and gives no other skill permission to start one. The implementation skill (`code2b-implement`) neither reviews nor commits; it leaves the changes uncommitted. **The agent running `code2b-code-review` creates the checkpoint commit**, not the implementation agent and not a separate commit skill.
 
 ## Setup dependency
 
@@ -101,7 +107,7 @@ A failed or incomplete review leaves the checkpoint as an **unreviewed snapshot*
 
 ## Process
 
-This is the ticket-review procedure. A release review follows [references/release-review.md](references/release-review.md) for steps 1 to 3 and the finalization, and these steps for the rest.
+This is the ticket-review procedure. A release review follows [references/release-review.md](references/release-review.md) and a polish review follows [references/polish-review.md](references/polish-review.md) for steps 1 to 3 and the finalization, and these steps for the rest.
 
 ### 1. Resolve scope and create the checkpoint
 
@@ -109,7 +115,7 @@ This is the ticket-review procedure. A release review follows [references/releas
 2. **Read the project's rules.** Read the root project instructions and the applicable standards, glossary, and ADRs. Project CODING_STANDARDS takes precedence over COMPANY_STANDARDS, according to the agreed project workflow.
 3. **Inspect the repository state.** Look at the current branch, staged and unstaged changes, and relevant untracked files. Establish precisely which changes belong to the ticket. If ownership or scope is ambiguous, ask the user.
 4. **Record the baseline and the original ticket base.** Record the current HEAD as the pre-checkpoint baseline, and record the current branch. Run the whole workflow on the current branch, whatever its name (including `main`). Never create, switch to, or check out another branch. If earlier commits are also part of the ticket (an earlier checkpoint, a PR with earlier commits, a repeated fix cycle), establish the **original ticket base**: the commit the ticket's work started from (normally the merge-base with the PR's target branch, or the base recorded in the ticket's handoff file). Confirm it with the developer when it is not evident. Do not silently exclude earlier ticket commits: a new checkpoint must never narrow the review to the latest commit.
-5. **Commit only verified ticket changes.** Stage and commit only the changes you verified as belonging to the ticket. Preserve unrelated work, untracked files, and the user's existing staging: nothing unrelated should be committed or destroyed. Never use an indiscriminate stage-all operation (such as `git add -A`, `git add .`, or `git commit -a`) that would sweep unrelated changes into the checkpoint. Never stage a `*_implement_handoff.md` file, anything under `.code2b/` (hardener run state), or the report-owned histories `docs/log/diff_mutations.md` and `docs/log/full_mutations.md`. Do not include secrets.
+5. **Commit only verified ticket changes.** Stage and commit only the changes you verified as belonging to the ticket. Preserve unrelated work, untracked files, and the user's existing staging: nothing unrelated should be committed or destroyed. Never use an indiscriminate stage-all operation (such as `git add -A`, `git add .`, or `git commit -a`) that would sweep unrelated changes into the checkpoint. Never stage a `*_implement_handoff.md` file, anything under `.code2b/` (hardener, polish and visualize state), or the report-owned histories `docs/history/diff_mutations.md` and `docs/history/full_mutations.md`. Do not include secrets.
 6. **Use the checkpoint message** `<ticket-id>: <ticket-title>`.
 7. **Record the resulting commit SHA.** This commit is an unreviewed snapshot. It is not evidence of review success, ticket completion, or merge readiness, so never present it as such.
 
@@ -232,11 +238,11 @@ Do not create an empty additional commit solely to improve the message.
 
 ### 10. Final human review after CodeRabbit clearance
 
-Ticket reviews only. Follow [references/final-human-review.md](references/final-human-review.md): establish CodeRabbit clearance of the pushed head (fetched, or explicitly confirmed by the developer), invoke `code2b-visualize` to show the review page, then process the Approve event (summaries with `i-have-adhd`, `code2b-report` appends them to `docs/logs/comments.md`, commit and push of that file alone) and finish with the exact status `Ready to merge`.
+Ticket reviews only. Follow [references/final-human-review.md](references/final-human-review.md): establish CodeRabbit clearance of the pushed head (fetched, or explicitly confirmed by the developer), invoke `code2b-visualize` to show the review page, then process the Approve event (summaries with `i-have-adhd`, `code2b-report` appends them to `docs/retrospective/human-review-comments.md`, commit and push of that file alone) and finish with the exact status `Ready to merge`.
 
 ## Not authorized by this workflow
 
-PR publication, pushing (except the log-only commit of `docs/logs/comments.md` in step 10), tagging, merging, releasing or deploying, ticket closure, and automatic fixes are not authorized by this workflow. Nor are creating Linear tickets, rewriting shared history, creating or switching branches, or replying to or resolving CodeRabbit threads. A successful release review is a review result, not permission to publish, push, tag, merge or deploy.
+PR publication, pushing (except the log-only commit of `docs/retrospective/human-review-comments.md` in step 10), tagging, merging, releasing or deploying, ticket closure, and automatic fixes are not authorized by this workflow. Nor are creating Linear tickets, rewriting shared history, creating or switching branches, or replying to or resolving CodeRabbit threads. A successful release review is a review result, not permission to publish, push, tag, merge or deploy.
 
 A local review pass is not a claim that an external reviewer such as CodeRabbit has passed the changes.
 
@@ -244,18 +250,18 @@ A local review pass is not a claim that an external reviewer such as CodeRabbit 
 
 Delegate every log write and every Linear/Slack MCP write to `code2b-report`. Do not perform such writes directly.
 
-**Mutation history.** Whenever this review returns a result to the developer after `code2b-hardener` ran (success, failure, incomplete, stopped or cancelled), invoke `code2b-report` with the hardener's history payload to append one record to `docs/log/diff_mutations.md` (ticket review) or `docs/log/full_mutations.md` (release review). A decision answered within the same live session is not a separate record. Mutation history is separate from the code-changes log and never replaces it. If delivery fails, the review outcome stays what it is, but the review handoff is incomplete: show the unresolved delivery and the exact Markdown `code2b-report` prepared for manual appending, and never claim delivery. Retry only the report, never the mutations.
+**Mutation history.** Whenever this review returns a result to the developer after `code2b-hardener` ran (success, failure, incomplete, stopped or cancelled), invoke `code2b-report` with the hardener's history payload to append one record to `docs/history/diff_mutations.md` (ticket and polish review) or `docs/history/full_mutations.md` (release review). A decision answered within the same live session is not a separate record. Mutation history is separate from the code-changes log and never replaces it. If delivery fails, the review outcome stays what it is, but the review handoff is incomplete: show the unresolved delivery and the exact Markdown `code2b-report` prepared for manual appending, and never claim delivery. Retry only the report, never the mutations.
 
-**Change log after full success.** After a full-success ticket review, supply `code2b-report` with all the information for the `docs/log/code-changes.md` entry (who did the work, what changed, the ticket, the completion date/time, problems encountered, the code smells from this final review: a brief description of what was suspicious, or `None` when there were none or all were resolved, and the **low-risk** and **high-risk** items) and invoke it to write the entry. `code2b-report` owns the entry format and file rules.
+**Change log after full success.** After a full-success ticket review, supply `code2b-report` with all the information for the `docs/history/code-changes.md` entry (who did the work, what changed, the ticket, the completion date/time, problems encountered, the code smells from this final review: a brief description of what was suspicious, or `None` when there were none or all were resolved, and the **low-risk** and **high-risk** items) and invoke it to write the entry. `code2b-report` owns the entry format and file rules.
 
 For the risk fields, name the ticket and the low-risk/high-risk **indexes** from the ticket's handoff file entries whose work is contained in the reviewed diff. `code2b-report` reads the descriptions from that file itself and skips items already logged.
 
 - Only executed tasks have indexes; rejected, duplicate, already-resolved, not-implemented, waiting or `unknown` findings are never included.
 - If the file or an item's classification is missing, ask the developer; never invent it.
 
-Do not write the log yourself, and do not request a log entry for a failed or incomplete review, nor from triage mode, nor for a hardener run by itself, nor a ticket-scoped entry for a ticketless release review. This is the only automatic trigger for the change log; the developer can also report `code-changes` manually through `code2b-report`.
+Do not write the log yourself, and do not request a log entry for a failed or incomplete review, nor from triage mode, nor for a hardener run by itself, nor a ticket-scoped entry for a ticketless release or polish review. This is the only automatic trigger for the change log; the developer can also report `code-changes` manually through `code2b-report`.
 
-**Review comments after Approve.** Step 10 supplies `code2b-report` with the summarized comments of an Approve event for `docs/logs/comments.md`; `code2b-report` owns that format. The coordinator commits and pushes that file alone.
+**Review comments after Approve.** Step 10 supplies `code2b-report` with the summarized comments of an Approve event for `docs/retrospective/human-review-comments.md`; `code2b-report` owns that format. The coordinator commits and pushes that file alone.
 
 Do not create completion history or publish automatic comments solely because a checkpoint exists. Apply the reporting/completion rules defined in the project's `docs/` folder and the root CLAUDE.md. Git commits are repository operations, not log-file reporting writes.
 

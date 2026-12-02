@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: dependency-explained-and-confirmed
+expected_outcome: |
+  Drafting reveals a dependency of an Implement ticket on a Research ticket. The agent explains it and asks the
+          developer to confirm it before treating it as agreed, and does not guess the research result in the dependent
+          ticket.
+context:
+  scaffold_script: place-files.sh

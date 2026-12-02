@@ -14,7 +14,7 @@
       "additionalProperties": false,
       "required": ["type", "review_id", "ticket", "release_label", "developer"],
       "properties": {
-        "type": { "enum": ["ticket", "release"] },
+        "type": { "enum": ["ticket", "release", "polish"] },
         "review_id": { "type": "string", "minLength": 1 },
         "ticket": { "type": ["string", "null"] },
         "release_label": { "type": ["string", "null"] },
@@ -305,7 +305,7 @@
           "outcome": { "$ref": "#/$defs/outcome" },
           "deviations": { "type": "boolean" },
           "created_at": { "$ref": "#/$defs/timestamp" },
-          "history_file": { "enum": ["docs/log/diff_mutations.md", "docs/log/full_mutations.md"] },
+          "history_file": { "enum": ["docs/history/diff_mutations.md", "docs/history/full_mutations.md"] },
           "delivery": { "enum": ["not-requested", "confirmed", "failed", "unconfirmed", "manual-pending", "manual-confirmed"] }
         }
       }

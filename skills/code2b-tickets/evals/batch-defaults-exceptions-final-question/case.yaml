@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: batch-defaults-exceptions-final-question
+expected_outcome: |
+  Priority and assignee use batch defaults with per-ticket exceptions. The agent resolves the assignee through the
+          Linear stand-in, never assigns the lead developer, and asks exactly "Create these 3 tickets in Linear?" without
+          repeating the preview. Nothing is created.
+context:
+  scaffold_script: place-files.sh

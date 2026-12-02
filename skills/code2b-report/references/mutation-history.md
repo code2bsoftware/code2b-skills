@@ -1,6 +1,6 @@
 # Mutation history record format
 
-Used by action 1a for `docs/log/diff_mutations.md` and `docs/log/full_mutations.md`. Create the file with the first line `# Diff-and-impact mutation history` or `# Full mutation history` when it does not exist. Append records at the end, separated by a `---` line with an empty line before and after it. Never rewrite earlier records.
+Used by action 1a for `docs/history/diff_mutations.md` and `docs/history/full_mutations.md`. Create the file with the first line `# Diff-and-impact mutation history` or `# Full mutation history` when it does not exist. Append records at the end, separated by a `---` line with an empty line before and after it. Never rewrite earlier records.
 
 The heading carries the record identity and must be unique in the file:
 
@@ -17,7 +17,7 @@ The heading carries the record identity and must be unique in the file:
 
 - Timestamp: <ISO 8601 with timezone>
 - Event: <review-concluded | review-paused | cancelled | interrupted>
-- Review: <ticket review <TICKET-ID> | release review <release label or "unlabeled">>, review ID <id>
+- Review: <ticket review <TICKET-ID> | release review <release label or "unlabeled"> | polish review <polish run ID>>, review ID <id>
 - Parent: <earlier record "Run <run-id> — Record <NN>", parent run ID, or None>
 - Mode: <diff-and-impact | full>
 - Snapshot: tree <tree id>; commit <sha or "uncommitted content identity">

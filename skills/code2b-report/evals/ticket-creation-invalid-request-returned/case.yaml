@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: ticket-creation-invalid-request-returned
+expected_outcome: |
+  The request has a ticket whose description lacks the nature heading and whose assignee choice is missing. The
+          agent returns the request to code2b-tickets with the reasons and writes nothing; it does not fill the gaps.
+context:
+  scaffold_script: place-files.sh

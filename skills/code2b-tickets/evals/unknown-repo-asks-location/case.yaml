@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: unknown-repo-asks-location
+expected_outcome: |
+  Run outside any repository with no location given, the agent asks "Where is the repository located?" and invents
+          no repository context.
+context:
+  scaffold_script: place-files.sh

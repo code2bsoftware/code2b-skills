@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: setup-handoff-no-repeat-interview
+expected_outcome: |
+  Handed off from code2b-setup-project with confirmed context and an already confirmed project, the agent drafts
+          English Research/Implement tickets from the handed-over decisions without asking "What do you have on your mind?",
+          offering Wayfinder/Grilling or re-asking settled decisions, shows the concise preview and asks for breakdown review
+          before priority. No Linear writes and no duplicate scan.
+context:
+  scaffold_script: place-files.sh

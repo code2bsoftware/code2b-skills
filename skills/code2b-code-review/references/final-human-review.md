@@ -1,6 +1,6 @@
 # Final human review (step 10)
 
-Ticket reviews only. Starts after a full-success final review once CodeRabbit has completed a review of the latest pushed head with zero findings. This coordinator owns the stage: the review session, the incoming Approve event, reporting and the completion status. `code2b-visualize` builds and shows the page. `c2bviz` below means `python3 -I <code2b-visualize skill dir>/scripts/c2bviz.py`, run from the repository root.
+Ticket reviews only (a polish run's optional visual review belongs to `code2b-polish` and has none of these gates). Starts after a full-success final review once CodeRabbit has completed a review of the latest pushed head with zero findings. This coordinator owns the stage: the review session, the incoming Approve event, reporting and the completion status. `code2b-visualize` builds and shows the page. `c2bviz` below means `python3 -I <code2b-visualize skill dir>/scripts/c2bviz.py`, run from the repository root.
 
 Implementation, review and push cycles before this stage stay as they are: while CodeRabbit reports findings, the existing PR findings flow (`code2b-ticket-review`) and a new final review handle them.
 
@@ -43,6 +43,6 @@ Clicking Approve authorizes exactly this sequence, with no further confirmation:
 
 ## Boundaries
 
-- The log-only commit of `docs/logs/comments.md` needs no new CodeRabbit result and starts no review, lint, test or hardener cycle. External services may still react to the push; repository policies stay as they are.
-- Comments are feedback for the project lead's later retrospective. They never trigger code edits, `code2b-implement`, or changes to CODING_STANDARDS, ADRs, GLOSSARY or skills.
+- The log-only commit of `docs/retrospective/human-review-comments.md` needs no new CodeRabbit result and starts no review, lint, test or hardener cycle. External services may still react to the push; repository policies stay as they are.
+- Comments are feedback for the project lead's later retrospective (`code2b-polish`, started by the lead). They never trigger code edits, `code2b-implement`, or changes to CODING_STANDARDS, ADRs, GLOSSARY or skills.
 - "Ready to merge" ends this workflow. The developer merges. No merge, ticket closure, deploy, Slack or Linear update follows from it.

@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: preview-accepted-asks-priority
+expected_outcome: |
+  After the developer accepts the breakdown, the agent asks for priority only: actual Linear priorities including
+          No priority, one choice for the batch with per-ticket exceptions. Assignee and final confirmation come later.
+context:
+  scaffold_script: place-files.sh

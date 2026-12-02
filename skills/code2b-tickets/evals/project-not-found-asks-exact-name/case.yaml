@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: project-not-found-asks-exact-name
+expected_outcome: |
+  CODING_STANDARDS names a project the Linear stand-in cannot find. The agent explains that the developer must open
+          Projects on the Linear website and give the exact project name, and does not proceed or pick another project.
+context:
+  scaffold_script: place-files.sh

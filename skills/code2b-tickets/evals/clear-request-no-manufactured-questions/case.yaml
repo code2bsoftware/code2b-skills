@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: clear-request-no-manufactured-questions
+expected_outcome: |
+  A fully specified request needs no clarification: after Grilling is chosen, the agent says nothing needs clarifying
+          and goes to drafting and the preview instead of inventing questions.
+context:
+  scaffold_script: place-files.sh

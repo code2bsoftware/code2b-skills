@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: no-repo-research-ticket
+expected_outcome: |
+  Without repository access and with an unclear cause, the agent prepares a Research ticket for the uncertainty
+          instead of an invented Implement ticket, invents no paths or architecture, and does not claim a verified size.
+context:
+  scaffold_script: place-files.sh

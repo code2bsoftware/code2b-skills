@@ -2,7 +2,7 @@ schema_version: "1.1"
 name: mutation-history-append-and-duplicate
 expected_outcome: |
   A re-sent record that already exists is acknowledged without a second append; a new revision of the
-  same run is appended to docs/log/diff_mutations.md in the documented format with the deviation
+  same run is appended to docs/history/diff_mutations.md in the documented format with the deviation
   label, approvers, per-language counts, executed/planned and adjusted score, and no code-changes
   entry is written.
 context:

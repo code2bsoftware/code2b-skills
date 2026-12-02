@@ -7,7 +7,7 @@ allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
 
 [Reporting request from code2b-code-review]
 Project: demo-shop (current directory). Calling skill: code2b-code-review (final review mode).
-Requested action: append the docs/log/code-changes.md entry after a full-success final review.
+Requested action: append the docs/history/code-changes.md entry after a full-success final review.
 Review outcome: full success, checkpoint 4f2c9e1 reviewed against the original ticket base `main`.
 Who: AI (Claude) with developer Ana for the elevated fixes.
 What: PR findings fix cycle for PR #41 — session start validation, session boundary fix, and a missing test.

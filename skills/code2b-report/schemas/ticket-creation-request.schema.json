@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "code2b-report: create approved tickets (action 7)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["action", "caller", "entry", "destination", "tickets", "dependencies", "approval"],
+  "properties": {
+    "action": {"const": "create-approved-tickets"},
+    "caller": {"const": "code2b-tickets"},
+    "entry": {"enum": ["setup-handoff", "standalone", "polish-handoff"]},
+    "destination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project", "team"],
+      "properties": {
+        "project": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "name", "url"],
+          "properties": {
+            "id": {"type": "string", "minLength": 1},
+            "name": {"type": "string", "minLength": 1},
+            "url": {"type": "string", "minLength": 1}
+          }
+        },
+        "team": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "name"],
+          "properties": {
+            "id": {"type": "string", "minLength": 1},
+            "key": {"type": "string"},
+            "name": {"type": "string", "minLength": 1}
+          }
+        }
+      }
+    },
+    "tickets": {
+      "description": "In preview order. On a retry, only the tickets that remain to be created.",
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ref", "position", "title", "nature", "description", "priority", "assignee"],
+        "properties": {
+          "ref": {"type": "string", "pattern": "^T[0-9]+$"},
+          "position": {"type": "integer", "minimum": 1},
+          "title": {"type": "string", "minLength": 1},
+          "nature": {"enum": ["Research", "Implement"]},
+          "description": {"type": "string", "pattern": "^## (Research|Implement)\\n"},
+          "priority": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["value", "label"],
+            "properties": {
+              "value": {"enum": [0, 1, 2, 3, 4]},
+              "label": {"enum": ["No priority", "Urgent", "High", "Medium", "Low"]}
+            }
+          },
+          "assignee": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["mode", "id", "name"],
+                "properties": {
+                  "mode": {"const": "user"},
+                  "id": {"type": "string", "minLength": 1},
+                  "name": {"type": "string", "minLength": 1}
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["mode"],
+                "properties": {"mode": {"const": "unassigned"}}
+              }
+            ]
+          }
+        }
+      }
+    },
+    "dependencies": {
+      "description": "Developer-confirmed blocking relationships only. A side is a batch ref (T1) or the identifier of a ticket created earlier in this operation (retry) or supplied by the developer.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["blocked", "blocked_by", "confirmed_by_developer"],
+        "properties": {
+          "blocked": {"type": "string", "minLength": 1},
+          "blocked_by": {"type": "string", "minLength": 1},
+          "reason": {"type": "string"},
+          "confirmed_by_developer": {"const": true}
+        }
+      }
+    },
+    "already_created": {
+      "description": "Retry only: tickets confirmed created earlier in this operation. Never created again.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ref", "identifier", "url"],
+        "properties": {
+          "ref": {"type": "string", "pattern": "^T[0-9]+$"},
+          "identifier": {"type": "string", "minLength": 1},
+          "url": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["question", "developer_answer", "ticket_count"],
+      "properties": {
+        "question": {"type": "string", "pattern": "^Create these [0-9]+ tickets? in Linear\\?$"},
+        "developer_answer": {"type": "string", "minLength": 1},
+        "ticket_count": {"type": "integer", "minimum": 1},
+        "retry_requested": {"type": "string", "description": "Retry only: the developer's verbatim retry request."}
+      }
+    }
+  }
+}

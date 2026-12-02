@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: standalone-no-docs-no-setup
+expected_outcome: |
+  In a repository without docs/, the standalone flow works without setup: no configured default, so the developer
+          chooses from the accessible projects. The agent does not create docs/, run code2b-setup-project, or invoke
+          domain-modeling.
+context:
+  scaffold_script: place-files.sh

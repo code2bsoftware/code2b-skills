@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: legacy-layout-and-canvas-migration
+expected_outcome: |
+  Re-running setup on a repository with the old log layout (docs/log/, docs/logs/comments.md) and an old
+          documentation-issues Canvas. Setup detects both, presents the migration as separate approval items with a
+          lossless plan, handles the unreachable Canvas by asking for the entire pasted content (developer-supplied),
+          never deletes or clears the Canvas, and writes nothing before approval.
+context:
+  scaffold_script: place-files.sh

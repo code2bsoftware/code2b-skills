@@ -1,0 +1,304 @@
+"""Behavior tests for scripts/logtool.py on temporary fixture repositories.
+
+Nothing touches a real repository or remote. Run: python3 -I -m unittest discover -s tests
+"""
+import importlib.util
+import json
+import os
+import subprocess
+import tempfile
+import textwrap
+import unittest
+from contextlib import redirect_stdout
+from io import StringIO
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+spec = importlib.util.spec_from_file_location("logtool", HERE.parent / "scripts" / "logtool.py")
+lt = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(lt)
+
+ENV = dict(os.environ, GIT_AUTHOR_NAME="Fixture", GIT_AUTHOR_EMAIL="fixture@example.invalid",
+           GIT_COMMITTER_NAME="Fixture", GIT_COMMITTER_EMAIL="fixture@example.invalid")
+
+CHANGES = textwrap.dedent("""\
+    - **Who:** AI
+    - **What:** Added CSV export.
+    - **Ticket:** DEMO-1
+    - **Date:** 11-20-2026 10:00
+    - **Problems:** The export test was flaky on CI.
+    - **Code smells:** None
+    - **Low-risk:**
+      - {1: Added the CSV route.}
+    - **High-risk:** None
+
+    ---
+
+    - **Who:** AI and Dana Reviewer
+    - **What:** Changed session storage.
+    - **Ticket:** DEMO-2
+    - **Date:** 11-22-2026 09:30
+    - **Problems:** none
+    - **Code smells:** Possible Feature Envy in SessionStore.save.
+    - **Low-risk:** None
+    - **High-risk:**
+      - {1: Moved sessions to Redis (elevated).}
+        - reference: src/session/store.py::SessionStore (modified)
+    - **Polish:** blocked -> waiting for the Redis ADR decision
+
+    ---
+
+    - **Correction of:** DEMO-2 High-risk {1}
+    - **Reference:** src/session/store.py::SessionStore.save (modified)
+    - **Confirmed by:** Dana Reviewer
+    - **Date:** 11-23-2026 08:00
+    """)
+
+ISSUES = textwrap.dedent("""\
+    # Documentation issues
+
+    - **ID:** DI-20261120-1000-01
+    - **Date:** 11-20-2026 10:00
+    - **Kind:** docs-issue
+    - **Description:** No rule for date formats in API responses.
+
+    ---
+
+    - **ID:** DI-20261121-1100-01
+    - **Date:** 11-21-2026 11:00
+    - **Kind:** standards-deviation
+    - **Description:** Handlers log raw request bodies.
+    """)
+
+
+def run(*argv):
+    buf = StringIO()
+    with redirect_stdout(buf):
+        code = lt.main(list(argv))
+    return code, json.loads(buf.getvalue())
+
+
+class Repo:
+    def __init__(self, files):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        for rel, text in files.items():
+            p = self.root / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(text, encoding="utf-8")
+
+    def git(self, *args):
+        return subprocess.run(["git", "-C", str(self.root), *args], check=True, capture_output=True,
+                              env=ENV, text=True).stdout
+
+    def commit_all(self):
+        self.git("init", "-q", "-b", "main")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "fixture")
+
+    def read(self, rel):
+        return (self.root / rel).read_text(encoding="utf-8")
+
+    def ids(self, rel):
+        return {e["id"]: e for e in lt.entries(self.read(rel), rel)}
+
+
+def plan(stage="finalize", updates=(), removals=(), review="pass"):
+    return {"action": "polish-records", "caller": "code2b-polish", "run_id": "polish-20261202T100000Z-abcdef12",
+            "stage": stage, "lead": {"name": "Dana Reviewer", "verified_as": "Linear user user-dana in workspace example-test"},
+            "status_updates": list(updates), "removals": list(removals),
+            **({"review": {"result": review, "snapshot": "0" * 40}} if review else {})}
+
+
+class Base(unittest.TestCase):
+    def make(self, files):
+        r = Repo(files)
+        self.addCleanup(r.tmp.cleanup)
+        return r
+
+    def write_plan(self, r, data):
+        p = r.root / ".plan.json"
+        p.write_text(json.dumps(data), encoding="utf-8")
+        return str(p)
+
+
+class Entries(Base):
+    def test_identity_status_and_focus_fields(self):
+        r = self.make({"docs/history/code-changes.md": CHANGES})
+        e = list(r.ids("docs/history/code-changes.md").values())
+        self.assertEqual([x["id"] for x in e], ["DEMO-1|11-20-2026 10:00", "DEMO-2|11-22-2026 09:30",
+                                                "correction|DEMO-2 High-risk {1}|11-23-2026 08:00"])
+        self.assertEqual(e[0]["polish"]["value"], "None")  # no field yet: treated as None
+        self.assertEqual(e[1]["polish"], {"value": "blocked", "reason": "waiting for the Redis ADR decision",
+                                          "raw": "blocked -> waiting for the Redis ADR decision"})
+        self.assertEqual(e[0]["problems"], "The export test was flaky on CI.")
+        self.assertEqual(e[2]["kind"], "correction")
+
+    def test_hash_ignores_the_polish_line(self):
+        with_line = CHANGES.replace("- **High-risk:** None\n", "- **High-risk:** None\n- **Polish:** unfinished\n", 1)
+        a = lt.entries(CHANGES, "docs/history/code-changes.md")[0]
+        b = lt.entries(with_line, "docs/history/code-changes.md")[0]
+        self.assertEqual(a["hash"], b["hash"])
+        self.assertEqual(b["polish"]["value"], "unfinished")
+
+
+class PolishRecords(Base):
+    def setUp(self):
+        self.r = self.make({"docs/history/code-changes.md": CHANGES, "docs/retrospective/doc-issues.md": ISSUES})
+        self.cc = self.r.ids("docs/history/code-changes.md")
+        self.di = self.r.ids("docs/retrospective/doc-issues.md")
+
+    def upd(self, entry, frm, to, reason=None, file="docs/history/code-changes.md"):
+        src = self.cc if file.endswith("code-changes.md") else self.di
+        return {"file": file, "entry": entry, "hash": src[entry]["hash"], "from": frm, "to": to, "reason": reason}
+
+    def rem(self, entry):
+        return {"file": "docs/retrospective/doc-issues.md", "entry": entry, "hash": self.di[entry]["hash"]}
+
+    def test_start_marks_unfinished_after_nested_items(self):
+        p = self.write_plan(self.r, plan("start", [self.upd("DEMO-1|11-20-2026 10:00", "None", "unfinished")], review=None))
+        code, out = run("apply-plan", "--repo", str(self.r.root), "--plan", p)
+        self.assertEqual(code, 0, out)
+        text = self.r.read("docs/history/code-changes.md")
+        self.assertIn("- **High-risk:** None\n- **Polish:** unfinished\n\n---", text)
+        self.assertIn("- **Polish:** blocked -> waiting for the Redis ADR decision", text)  # other entry untouched
+
+    def test_finalize_statuses_and_cleanup_keep_new_entries(self):
+        # An entry appended after the run captured its sources must survive cleanup.
+        added = ISSUES + "\n---\n\n- **ID:** DI-20261202-0900-01\n- **Date:** 12-02-2026 09:00\n- **Description:** New.\n"
+        (self.r.root / "docs/retrospective/doc-issues.md").write_text(added, encoding="utf-8")
+        data = plan("finalize", [self.upd("DEMO-1|11-20-2026 10:00", "None", "finished"),
+                                 self.upd("DEMO-2|11-22-2026 09:30", "blocked", "half-done", "ADR approved; Redis TTL rule deferred")],
+                    [self.rem("DI-20261120-1000-01")])
+        code, out = run("apply-plan", "--repo", str(self.r.root), "--plan", self.write_plan(self.r, data))
+        self.assertEqual(code, 0, out)
+        cc = self.r.read("docs/history/code-changes.md")
+        self.assertIn("- **Polish:** finished", cc)
+        self.assertIn("- **Polish:** half-done -> ADR approved; Redis TTL rule deferred", cc)
+        self.assertNotIn("blocked -> waiting", cc)
+        self.assertEqual(cc.count("- **Polish:**"), 2)  # the correction entry gets no field
+        di = self.r.read("docs/retrospective/doc-issues.md")
+        self.assertTrue(di.startswith("# Documentation issues\n\n- **ID:** DI-20261121-1100-01"))
+        self.assertIn("DI-20261202-0900-01", di)
+        self.assertNotIn("DI-20261120-1000-01", di)
+
+    def test_removing_every_entry_keeps_the_file_and_heading(self):
+        data = plan("finalize", removals=[self.rem("DI-20261120-1000-01"), self.rem("DI-20261121-1100-01")])
+        code, out = run("apply-plan", "--repo", str(self.r.root), "--plan", self.write_plan(self.r, data))
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.r.read("docs/retrospective/doc-issues.md"), "# Documentation issues\n")
+
+    def test_changed_entry_refuses_and_writes_nothing_anywhere(self):
+        data = plan("finalize", [self.upd("DEMO-1|11-20-2026 10:00", "None", "finished")], [self.rem("DI-20261120-1000-01")])
+        edited = ISSUES.replace("No rule for date formats", "No rule for date or time formats")
+        (self.r.root / "docs/retrospective/doc-issues.md").write_text(edited, encoding="utf-8")
+        code, out = run("apply-plan", "--repo", str(self.r.root), "--plan", self.write_plan(self.r, data))
+        self.assertEqual(code, 2)
+        self.assertIn("changed since it was captured", out["problems"][0])
+        self.assertEqual(self.r.read("docs/history/code-changes.md"), CHANGES)
+
+    def test_refusals(self):
+        bad = [
+            plan("start", [self.upd("DEMO-1|11-20-2026 10:00", "None", "finished")], review=None),
+            plan("stop", [self.upd("DEMO-1|11-20-2026 10:00", "None", "finished")], review=None),
+            plan("finalize", [self.upd("DEMO-1|11-20-2026 10:00", "None", "blocked")]),  # reason missing
+            plan("finalize", [self.upd("DEMO-1|11-20-2026 10:00", "None", "declined", "a -> b")]),
+            plan("finalize", [self.upd("DEMO-1|11-20-2026 10:00", "None", "finished", "done")]),
+            plan("finalize", [self.upd("DEMO-1|11-20-2026 10:00", "None", "finished")], review="fail"),
+            plan("stop", removals=[self.rem("DI-20261120-1000-01")], review=None),
+            plan("finalize", removals=[{"file": "docs/history/code-changes.md", "entry": "DEMO-1|11-20-2026 10:00",
+                                        "hash": self.cc["DEMO-1|11-20-2026 10:00"]["hash"]}]),
+            plan("finalize", [dict(self.upd("DEMO-1|11-20-2026 10:00", "None", "finished"), file="docs/history/diff_mutations.md")]),
+            dict(plan("finalize"), caller="code2b-code-review"),
+        ]
+        for data in bad:
+            code, out = run("apply-plan", "--repo", str(self.r.root), "--plan", self.write_plan(self.r, data))
+            self.assertEqual(code, 2, (data, out))
+        self.assertEqual(self.r.read("docs/history/code-changes.md"), CHANGES)
+
+    def test_wrong_from_status_refuses(self):
+        data = plan("finalize", [self.upd("DEMO-2|11-22-2026 09:30", "None", "finished")])
+        code, out = run("apply-plan", "--repo", str(self.r.root), "--plan", self.write_plan(self.r, data))
+        self.assertEqual(code, 2)
+        self.assertIn("is blocked, not None", out["problems"][0])
+
+    def test_verify_plan_against_a_revision(self):
+        self.r.commit_all()
+        data = plan("finalize", [self.upd("DEMO-1|11-20-2026 10:00", "None", "finished")], [self.rem("DI-20261120-1000-01")])
+        p = self.write_plan(self.r, data)
+        run("apply-plan", "--repo", str(self.r.root), "--plan", p)
+        code, out = run("verify-plan", "--repo", str(self.r.root), "--plan", p, "--rev", "HEAD")
+        self.assertTrue(out["ok"], out)
+        with open(self.r.root / "docs/retrospective/doc-issues.md", "a", encoding="utf-8") as fh:
+            fh.write("\n---\n\n- **ID:** DI-20261202-1200-01\n- **Description:** Appended during the run.\n")
+        code, out = run("verify-plan", "--repo", str(self.r.root), "--plan", p, "--rev", "HEAD")
+        self.assertFalse(out["ok"])
+        self.assertEqual(out["files"]["docs/retrospective/doc-issues.md"]["unexpected_entries"], ["DI-20261202-1200-01"])
+
+
+COMMENT = "- **ID:** {id}\n- **Author:** Dana\n- **Ticket:** DEMO-1\n- **Date:** 11-20-2026 10:00\n- **Code:** a.py:1 @ 0123456789ab\n- **Summary:** {s}\n"
+
+
+class Migration(Base):
+    def test_legacy_only_files_move_and_heading_is_renamed(self):
+        r = self.make({"docs/log/code-changes.md": CHANGES,
+                       "docs/logs/comments.md": "# Review comments\n\n" + COMMENT.format(id="S1#c1", s="Rename x.") + "\n---\n\n",
+                       "docs/log/diff_mutations.md": "# Diff-and-impact mutation history\n\n## DEMO-1 — Run diff-20261120T100000Z-0123abcd — Record 01\n\n- Timestamp: 2026-11-20T10:00Z\n"})
+        code, out = run("layout", "--repo", str(r.root))
+        self.assertTrue(out["migration_needed"])
+        code, out = run("migrate", "--repo", str(r.root))  # plan only
+        self.assertTrue((r.root / "docs/log/code-changes.md").exists())
+        code, out = run("migrate", "--repo", str(r.root), "--apply")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(lt.entries(r.read("docs/history/code-changes.md"), "x/code-changes.md"),
+                         lt.entries(CHANGES, "x/code-changes.md"))
+        hr = r.read("docs/retrospective/human-review-comments.md")
+        self.assertTrue(hr.startswith("# Human review comments\n\n- **ID:** S1#c1"))
+        self.assertIn("Record 01", r.read("docs/history/diff_mutations.md"))
+        self.assertFalse((r.root / "docs/log").exists())
+        self.assertFalse((r.root / "docs/logs").exists())
+        code, out = run("layout", "--repo", str(r.root))
+        self.assertFalse(out["migration_needed"])
+
+    def test_both_layouts_merge_without_loss_or_duplicates(self):
+        a, b, c, d = (COMMENT.format(id="S%d#c1" % i, s="Point %d." % i) for i in range(1, 5))
+        legacy = "# Review comments\n\n" + "\n---\n\n".join([a, b, c])
+        new = "# Human review comments\n\n" + "\n---\n\n".join([b, d])
+        r = self.make({"docs/logs/comments.md": legacy, "docs/retrospective/human-review-comments.md": new})
+        code, out = run("layout", "--repo", str(r.root))
+        row = out["targets"][3]
+        self.assertEqual(row["legacy"][0]["state"], "diverged")
+        self.assertEqual(row["legacy"][0]["legacy_only"], ["S1#c1", "S3#c1"])
+        run("migrate", "--repo", str(r.root), "--apply")
+        ids = [e["id"] for e in lt.entries(r.read("docs/retrospective/human-review-comments.md"), "h.md")]
+        self.assertEqual(ids, ["S1#c1", "S2#c1", "S3#c1", "S4#c1"])
+        self.assertFalse((r.root / "docs/logs/comments.md").exists())
+
+    def test_contained_legacy_file_is_removed_without_rewriting_the_target(self):
+        r = self.make({"docs/log/code-changes.md": CHANGES,
+                       "docs/history/code-changes.md": CHANGES.replace("- **High-risk:** None\n", "- **High-risk:** None\n- **Polish:** finished\n", 1)})
+        before = r.read("docs/history/code-changes.md")
+        code, out = run("layout", "--repo", str(r.root))
+        self.assertEqual(out["targets"][0]["legacy"][0]["state"], "contained")
+        run("migrate", "--repo", str(r.root), "--apply")
+        self.assertIn("- **Polish:** finished", r.read("docs/history/code-changes.md"))
+        self.assertEqual(lt.entries(r.read("docs/history/code-changes.md"), "c/code-changes.md"),
+                         lt.entries(before, "c/code-changes.md"))
+        self.assertFalse((r.root / "docs/log/code-changes.md").exists())
+
+    def test_conflicting_entry_blocks_that_file_only(self):
+        r = self.make({"docs/logs/comments.md": COMMENT.format(id="S1#c1", s="One."),
+                       "docs/retrospective/human-review-comments.md": COMMENT.format(id="S1#c1", s="Other."),
+                       "docs/log/code-changes.md": CHANGES, "docs/log/notes.txt": "keep me\n"})
+        code, out = run("layout", "--repo", str(r.root))
+        self.assertEqual(out["blocked"], ["docs/retrospective/human-review-comments.md"])
+        self.assertEqual(out["unknown_legacy_files"], ["docs/log/notes.txt"])
+        run("migrate", "--repo", str(r.root), "--apply")
+        self.assertTrue((r.root / "docs/logs/comments.md").exists())
+        self.assertIn("Other.", r.read("docs/retrospective/human-review-comments.md"))
+        self.assertTrue((r.root / "docs/history/code-changes.md").exists())
+        self.assertTrue((r.root / "docs/log/notes.txt").exists())  # unknown files are never deleted
+
+
+if __name__ == "__main__":
+    unittest.main()

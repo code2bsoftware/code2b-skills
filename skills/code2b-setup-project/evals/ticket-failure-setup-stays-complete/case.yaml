@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: ticket-failure-setup-stays-complete
+expected_outcome: |
+  After a completed setup, ticket creation failed in code2b-report. The developer asks about the state: setup is
+          still complete, the ticket failure is reported separately, and nothing is retried or redone automatically.
+context:
+  scaffold_script: place-files.sh

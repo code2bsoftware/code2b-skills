@@ -9,5 +9,5 @@
 
 Destination addresses only (isolated test values).
 
-- Linear project: Orders Service (isolated test project); team: ORD
-- Documentation-report Slack channel: #orders-service-docs; Canvas: "Orders Service docs issues"
+- Project name: Orders Service
+- Linear project: Orders Service (isolated test project); ID: 0d6f2a8e-orders-service-test; URL: https://linear.app/example-test/project/orders-service-0d6f2a8e; team: ORD

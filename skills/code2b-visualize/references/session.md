@@ -5,9 +5,9 @@
 ```text
 .code2b/visualize/
   clearance/<ticket>-<head12>.json   CodeRabbit clearance of a reviewed head (fetched or developer-confirmed)
-  passed/<ticket>-<head12>.json      full-success final review of a head (resume marker)
-  inputs/<ticket>.json               build input written by the agent
-  sessions/<ticket>-<key10>/         one review session = repository + ticket + base + head
+  passed/<ticket or run>-<head12>.json   full-success final or polish review of a head (resume marker; polish: required before build)
+  inputs/<ticket or run>.json        build input written by the agent
+  sessions/<ticket or run>-<key10>/  one review session = repository + ticket (or polish run) + base + head
     review.json      diff, blocks, diagram, clearance (built; read-only for the page)
     state.json       page state: drafts, opened blocks, expanded sections, scroll, submission
     server.json      local server port, token, pid, owning Claude Code session
@@ -25,15 +25,15 @@ Original comment text exists only in the event file. It stays local so retries n
 | --- | --- |
 | `clearance record --ticket T --head H --source fetched\|developer-confirmed --completed --findings 0 --evidence "<text>" --by <developer>` | Records clearance. Refuses anything but a completed review with zero findings. An existing record is returned unchanged, so nobody is asked twice. |
 | `clearance show --ticket T --head H` | `cleared: true` with the record, or `false`. |
-| `review-passed record\|show --ticket T [--head H] [--base B]` | Full-success final-review marker for a head. |
+| `review-passed record\|show --ticket T \| --polish RUN [--head H] [--base B]` | Full-success marker for a head: final ticket review, or polish review (required before a polish build). |
 | `elevated --ticket T` | High-risk items with references from the handoff file and the change log. |
 | `imports --base B --head H` | Draft import graph for the ticket diff. |
 | `build --input F` | Builds or rebuilds the session; prints `session`, `blocks`, `approve_blocked_by`. |
 | `serve --session S` | Local page server on 127.0.0.1 (run in the background from the owning session). |
 | `open --session S` | Opens the page in VS Code (Simple Browser) or explains why not. |
 | `status --session S` | Gate reasons, submission, progress, notification, drift. |
-| `pending [--ticket T]` | Sessions in this repository and their submission status. |
-| `event show\|claim\|summaries\|payload\|publish\|done\|fail --session S --id ID` | Coordinator steps, see below. |
+| `pending [--ticket T \| --polish RUN]` | Sessions in this repository and their submission status. |
+| `event show\|claim\|summaries\|payload\|publish\|done\|fail\|supersede --session S --id ID` | Coordinator steps, see below. |
 | `install-opener` | Builds and installs the VS Code opener extension. |
 | `stop --session S` | Stops the page server. |
 
@@ -55,6 +55,15 @@ Verified with Claude Code 2.1.333 on Linux: the line arrives in the owning conve
 2. No comments → `event done`.
 3. Summaries → `event summaries --file <json {entry_id: summary}>`. Stored once; a retry reuses them.
 4. `event payload` → the `append-review-comments` request for `code2b-report`.
-5. `event publish` → commits only `docs/logs/comments.md` (`git commit --only`), verifies the commit touches nothing else, pushes without force to the branch's upstream. Resumes: already committed → push only; already pushed → verify only.
+5. `event publish` → commits only `docs/retrospective/human-review-comments.md` (`git commit --only`), verifies the commit touches nothing else, pushes without force to the branch's upstream. Resumes: already committed → push only; already pushed → verify only.
 6. `event done` → refuses while comments are not pushed or the branch differs from the reviewed snapshot; otherwise status `done`, and the page shows "Ready to merge".
 7. Any failure → `event fail --detail "<what failed>"` (publish records its own failures). The page shows the failure; the comments stay in the event.
+
+## Polish mode lifecycle (`code2b-polish`)
+
+The page's button is "Finish visual review" and writes the same immutable event (type `code2b-visualize/polish-visual-review`, with `mode` and `run`). There is no gate: comments are optional and nothing must be opened.
+
+1. `event show`, `event claim`.
+2. No change requested → `event done`: refuses when HEAD moved from the polish base or a reviewed path no longer matches the snapshot; otherwise status `done`, and the page says that Claude Code continues with the polish commit, which the lead pushes.
+3. A change requested and approved in `code2b-polish` → after the change and the new polish review, `event supersede --detail "<why>"`: status `superseded`; this snapshot is never finalized.
+4. `event summaries`, `event payload` and `event publish` are refused: polish comments are never logged or pushed.

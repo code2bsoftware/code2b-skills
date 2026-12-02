@@ -30,4 +30,3 @@ Profiles for code2b-hardener, approved by Dana Reviewer on 2026-11-18. They over
 Destination addresses only (isolated test values).
 
 - Linear project: Demo Shop (isolated test project); team: DEMO
-- Documentation-report Slack channel: #demo-shop-docs; Canvas: "Demo Shop docs issues"

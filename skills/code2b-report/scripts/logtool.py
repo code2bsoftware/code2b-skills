@@ -1,0 +1,506 @@
+#!/usr/bin/env python3
+"""code2b-report log tool: entry identities, log-layout migration, Polish records.
+
+Standard library only. Run with `python3 -I`. Prints JSON; exit code 2 is a refusal
+whose "error" is reported as stated. Never deletes or rewrites an entry that a plan
+does not name, and never touches files outside the project log layout.
+"""
+import argparse
+import hashlib
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+# Target file -> legacy locations, oldest layout first.
+LAYOUT = {
+    "docs/history/code-changes.md": ["docs/log/code-changes.md", "docs/logs/code-changes.md"],
+    "docs/history/diff_mutations.md": ["docs/log/diff_mutations.md", "docs/logs/diff_mutations.md"],
+    "docs/history/full_mutations.md": ["docs/log/full_mutations.md", "docs/logs/full_mutations.md"],
+    "docs/retrospective/human-review-comments.md": ["docs/logs/comments.md", "docs/log/comments.md"],
+    "docs/retrospective/doc-issues.md": [],
+}
+LEGACY_DIRS = ["docs/log", "docs/logs"]
+HEADINGS = {
+    "docs/retrospective/human-review-comments.md": ("# Review comments", "# Human review comments"),
+}
+RETRO = ("docs/retrospective/doc-issues.md", "docs/retrospective/human-review-comments.md")
+STATUS_FILES = ("docs/history/code-changes.md",) + RETRO
+STATUSES = ("None", "unfinished", "finished", "declined", "blocked", "half-done")
+WITH_REASON = ("declined", "blocked", "half-done")
+
+SEP_RE = re.compile(r"^\s*---\s*$")
+FIELD_RE = re.compile(r"^- \*\*([^*]+):\*\*\s*(.*)$")
+POLISH_RE = re.compile(r"^- \*\*Polish:\*\*\s*(.*?)\s*$")
+START_RE = re.compile(r"^(- \*\*[^*]+:\*\*|## )")
+
+
+class Fail(Exception):
+    def __init__(self, message, **extra):
+        super().__init__(message)
+        self.extra = extra
+
+
+def emit(data):
+    json.dump(data, sys.stdout, indent=1, ensure_ascii=False)
+    sys.stdout.write("\n")
+
+
+# ---------------------------------------------------------------- parsing
+
+def kind_of(path):
+    name = Path(path).name
+    if name == "code-changes.md":
+        return "code-changes"
+    if name in ("diff_mutations.md", "full_mutations.md"):
+        return "mutations"
+    return "id-entries"  # human-review comments, doc issues
+
+
+def parse(text):
+    """Split a log into preamble and entries, keeping exact line spans.
+
+    Returns (lines, segments) where segments[k] = {"start", "end", "sep_after",
+    "entry": (s, e) or None}. Lines s..e-1 are the entry's own lines.
+    """
+    lines = text.split("\n")
+    if lines and lines[-1] == "":
+        lines = lines[:-1]
+    segs, start = [], 0
+    for i, ln in enumerate(lines + ["---"]):
+        if i == len(lines) or SEP_RE.match(ln):
+            segs.append({"start": start, "end": i, "sep_after": i if i < len(lines) else None})
+            start = i + 1
+    for seg in segs:
+        s = next((i for i in range(seg["start"], seg["end"]) if START_RE.match(lines[i])), None)
+        if s is None:
+            seg["entry"] = None
+            continue
+        e = seg["end"]
+        while e > s and not lines[e - 1].strip():
+            e -= 1
+        seg["entry"] = (s, e)
+    return lines, segs
+
+
+def fields(entry_lines):
+    out = {}
+    for ln in entry_lines:
+        m = FIELD_RE.match(ln)
+        if m:
+            out.setdefault(m.group(1).strip().lower(), m.group(2).strip())
+    return out
+
+
+def content_hash(entry_lines):
+    kept = [ln.rstrip() for ln in entry_lines if ln.strip() and not POLISH_RE.match(ln)]
+    return hashlib.sha256("\n".join(kept).encode("utf-8")).hexdigest()
+
+
+def polish_of(entry_lines):
+    for ln in entry_lines:
+        m = POLISH_RE.match(ln)
+        if m:
+            raw = m.group(1)
+            value, _, reason = raw.partition("->")
+            return {"value": value.strip(), "reason": reason.strip() or None, "raw": raw}
+    return {"value": "None", "reason": None, "raw": None}
+
+
+def entries(text, path):
+    kind = kind_of(path)
+    lines, segs = parse(text)
+    out, seen = [], {}
+    for k, seg in enumerate(segs):
+        if not seg["entry"]:
+            continue
+        s, e = seg["entry"]
+        own = lines[s:e]
+        f = fields(own)
+        if kind == "code-changes":
+            if "correction of" in f:
+                base = "correction|%s|%s" % (f["correction of"], f.get("date", ""))
+            else:
+                base = "%s|%s" % (f.get("ticket", "").split(":")[0].strip().upper(), f.get("date", ""))
+        elif kind == "mutations":
+            base = own[0].strip() if own[0].startswith("## ") else ""
+        else:
+            base = f.get("id", "")
+        if not base.strip("|"):
+            base = "hash:" + content_hash(own)[:16]
+        seen[base] = seen.get(base, 0) + 1
+        ident = base if seen[base] == 1 else "%s#%d" % (base, seen[base])
+        item = {"id": ident, "hash": content_hash(own), "segment": k, "lines": [s + 1, e],
+                "first_line": own[0][:160]}
+        if kind == "code-changes":
+            item["kind"] = "correction" if "correction of" in f else "change"
+            item["problems"] = f.get("problems")
+            item["code_smells"] = f.get("code smells")
+        if kind != "mutations":
+            item["polish"] = polish_of(own)
+        out.append(item)
+    return out
+
+
+# ---------------------------------------------------------------- repository access
+
+def read(root, rel):
+    p = Path(root) / rel
+    return p.read_text(encoding="utf-8") if p.exists() else None
+
+
+def git_show(root, rev, rel):
+    proc = subprocess.run(["git", "-C", str(root), "show", "%s:%s" % (rev, rel)], capture_output=True)
+    if proc.returncode != 0:
+        err = proc.stderr.decode("utf-8", "replace")
+        if "does not exist" in err or "exists on disk, but not in" in err:
+            return None
+        raise Fail("git show %s:%s failed" % (rev, rel), git_output=err.strip())
+    return proc.stdout.decode("utf-8")
+
+
+# ---------------------------------------------------------------- layout and migration
+
+def compare(new_items, old_items):
+    """Classify a legacy file against the target by entry identity and content."""
+    new = {i["id"]: i["hash"] for i in new_items}
+    conflicts = [i["id"] for i in old_items if i["id"] in new and new[i["id"]] != i["hash"]]
+    only_old = [i["id"] for i in old_items if i["id"] not in new]
+    if conflicts:
+        state = "conflict"
+    elif not only_old:
+        state = "contained"  # every legacy entry is already in the target
+    else:
+        state = "diverged"
+    return {"state": state, "conflicts": conflicts, "legacy_only": only_old}
+
+
+def merge(seqs):
+    """Lossless merge of entry sequences (oldest layout first), each entry once.
+
+    Shared entries keep their relative order; entries found in only one file are
+    placed in the gap where they occur, older layouts first.
+    """
+    merged = []
+    for seq in seqs:
+        merged = merge_two(merged, seq)
+    return merged
+
+
+def merge_two(a, b):
+    ida, idb = [x["id"] for x in a], [x["id"] for x in b]
+    n, m = len(ida), len(idb)
+    lcs = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(n - 1, -1, -1):
+        for j in range(m - 1, -1, -1):
+            lcs[i][j] = lcs[i + 1][j + 1] + 1 if ida[i] == idb[j] else max(lcs[i + 1][j], lcs[i][j + 1])
+    out, i, j = [], 0, 0
+    while i < n or j < m:
+        if i < n and j < m and ida[i] == idb[j]:
+            out.append(b[j] if b[j].get("polished") else a[i])
+            i, j = i + 1, j + 1
+        elif i < n and (j == m or lcs[i + 1][j] >= lcs[i][j + 1]):
+            out.append(a[i])
+            i += 1
+        else:
+            out.append(b[j])
+            j += 1
+    return out
+
+
+def with_text(text, path):
+    lines, _ = parse(text)
+    items = entries(text, path)
+    for it in items:
+        it["text"] = "\n".join(lines[it["lines"][0] - 1:it["lines"][1]])
+        it["polished"] = bool(it.get("polish", {}).get("raw"))
+    pre_end = next((it["lines"][0] - 1 for it in items), len(lines))
+    preamble = "\n".join(lines[:pre_end]).rstrip()
+    return preamble, items
+
+
+def plan_layout(root):
+    report = []
+    for target, legacy in LAYOUT.items():
+        tt = read(root, target)
+        row = {"target": target, "target_exists": tt is not None, "legacy": []}
+        t_items = entries(tt, target) if tt is not None else []
+        for old in legacy:
+            ot = read(root, old)
+            if ot is None:
+                continue
+            o_items = entries(ot, old)
+            cmp = compare(t_items, o_items) if tt is not None else {
+                "state": "legacy-only", "conflicts": [], "legacy_only": [i["id"] for i in o_items]}
+            row["legacy"].append(dict(path=old, entries=len(o_items), **cmp))
+        row["action"] = ("none" if not row["legacy"] else
+                         "blocked-conflict" if any(l["state"] == "conflict" for l in row["legacy"]) else "migrate")
+        report.append(row)
+    known = {p for v in LAYOUT.values() for p in v}
+    unknown = []
+    for d in LEGACY_DIRS:
+        p = Path(root) / d
+        if p.is_dir():
+            unknown += [str(f.relative_to(root)) for f in sorted(p.rglob("*")) if f.is_file()
+                        and str(f.relative_to(root)) not in known]
+    return {"targets": report, "unknown_legacy_files": unknown,
+            "migration_needed": any(r["action"] != "none" for r in report),
+            "blocked": [r["target"] for r in report if r["action"] == "blocked-conflict"]}
+
+
+def render(preamble, items):
+    body = "\n\n---\n\n".join(it["text"] for it in items)
+    if preamble and body:
+        return preamble + "\n\n" + body + "\n"
+    return (preamble or body) + "\n"
+
+
+def migrate(root, apply):
+    plan = plan_layout(root)
+    results = []
+    for row in plan["targets"]:
+        if row["action"] != "migrate":
+            results.append({"target": row["target"], "result": "skipped" if row["action"] == "none" else
+                            "refused: same entry with different content in two files", "detail": row["legacy"]})
+            continue
+        target = row["target"]
+        sources = [l["path"] for l in row["legacy"]]
+        seqs, preamble = [], None
+        for src in sources + ([target] if row["target_exists"] else []):
+            pre, items = with_text(read(root, src), src)
+            seqs.append(items)
+            preamble = pre if pre else preamble
+        if target in HEADINGS and preamble:
+            old, new = HEADINGS[target]
+            preamble = "\n".join(new if ln.strip() == old else ln for ln in preamble.split("\n"))
+        merged = merge(seqs)
+        text = render(preamble or "", merged)
+        expect = {(it["id"], it["hash"]) for seq in seqs for it in seq}
+        got = {(it["id"], it["hash"]) for it in entries(text, target)}
+        if not expect <= got:
+            results.append({"target": target, "result": "refused: merged file would lose entries"})
+            continue
+        res = {"target": target, "sources": sources, "entries": len(merged), "text": None if apply else text}
+        if apply:
+            p = Path(root) / target
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(text, encoding="utf-8")
+            check = {(it["id"], it["hash"]) for it in entries(p.read_text(encoding="utf-8"), target)}
+            if not expect <= check:
+                raise Fail("written file does not contain every entry; legacy files kept", target=target)
+            for src in sources:
+                (Path(root) / src).unlink()
+            res["result"] = "migrated"
+        else:
+            res["result"] = "planned"
+        results.append(res)
+    if apply:
+        for d in LEGACY_DIRS:
+            p = Path(root) / d
+            if p.is_dir() and not any(p.iterdir()):
+                p.rmdir()
+    return {"applied": apply, "results": results, "unknown_legacy_files": plan["unknown_legacy_files"]}
+
+
+# ---------------------------------------------------------------- Polish records
+
+def status_line(to, reason):
+    if to in WITH_REASON:
+        if not reason or not reason.strip() or "\n" in reason or "->" in reason:
+            raise Fail("status %r needs a one-line reason without '->'" % to)
+        return "- **Polish:** %s -> %s" % (to, reason.strip())
+    if reason:
+        raise Fail("status %r takes no reason" % to)
+    return "- **Polish:** %s" % to
+
+
+def validate_plan(plan):
+    if plan.get("action") != "polish-records" or plan.get("caller") != "code2b-polish":
+        raise Fail("not a polish-records request from code2b-polish")
+    stage = plan.get("stage")
+    if stage not in ("start", "stop", "finalize"):
+        raise Fail("stage must be start, stop or finalize")
+    for u in plan.get("status_updates", []):
+        if u.get("file") not in STATUS_FILES:
+            raise Fail("Polish status is not allowed in %s" % u.get("file"))
+        if u.get("to") not in STATUSES[1:] or u.get("from") not in STATUSES:
+            raise Fail("unknown Polish status", update=u)
+        if stage == "start" and u["to"] != "unfinished":
+            raise Fail("a start request only marks entries unfinished")
+        if stage == "stop" and u["to"] == "finished":
+            raise Fail("a stopped run never marks an entry finished")
+        status_line(u["to"], u.get("reason"))
+    for r in plan.get("removals", []):
+        if r.get("file") not in RETRO:
+            raise Fail("removal is allowed only in %s" % ", ".join(RETRO), removal=r)
+    if plan.get("removals") and stage != "finalize":
+        raise Fail("entries are removed only when a run is finalized")
+    if stage == "finalize":
+        rv = plan.get("review") or {}
+        if rv.get("result") not in ("pass", "not-required"):
+            raise Fail("finalize needs a passed polish review (or 'not-required' for housekeeping only)")
+
+
+def trim(block):
+    block = list(block)
+    while block and not block[0].strip():
+        block.pop(0)
+    while block and not block[-1].strip():
+        block.pop()
+    return block
+
+
+def rebuild(lines, segs, drop):
+    """Keep the preamble and every segment not in `drop`; separators are rewritten as blank, ---, blank."""
+    pre, blocks = [], []
+    for k, seg in enumerate(segs):
+        body = lines[seg["start"]:seg["end"]]
+        if k == 0:
+            s = seg["entry"][0] if seg["entry"] else seg["end"]
+            pre, body = lines[seg["start"]:s], lines[s:seg["end"]]
+        if k in drop:
+            continue
+        body = trim(body)
+        if body:
+            blocks.append(body)
+    out = trim(pre)
+    for i, b in enumerate(blocks):
+        if i or out:
+            out += [""] if i == 0 else ["", "---", ""]
+        out += b
+    return out
+
+
+def apply_to_text(text, rel, updates, removals):
+    """Apply the plan's operations for one file. Every named entry must match its hash."""
+    text = text or ""
+    lines, segs = parse(text)
+    items = {it["id"]: it for it in entries(text, rel)}
+    problems = []
+    for op in updates + removals:
+        it = items.get(op["entry"])
+        if not it:
+            problems.append("%s: entry %s not found" % (rel, op["entry"]))
+        elif it["hash"] != op["hash"]:
+            problems.append("%s: entry %s changed since it was captured" % (rel, op["entry"]))
+    for u in updates:
+        it = items.get(u["entry"])
+        if it and it["polish"]["value"] != u["from"]:
+            problems.append("%s: entry %s is %s, not %s" % (rel, u["entry"], it["polish"]["value"], u["from"]))
+    if problems:
+        raise Fail("plan does not match the current file; nothing written to it", problems=problems)
+    edits = {}
+    for u in updates:
+        s, e = items[u["entry"]]["lines"]
+        s -= 1
+        new = status_line(u["to"], u.get("reason"))
+        idx = next((i for i in range(s, e) if POLISH_RE.match(lines[i])), None)
+        edits[u["entry"]] = ("set", idx, e, new)
+    for i, (op, idx, e, new) in sorted(edits.items(), key=lambda kv: -kv[1][2]):
+        if idx is not None:
+            lines[idx] = new
+        else:
+            lines.insert(e, new)
+    if removals:
+        text2 = "\n".join(lines) + "\n"
+        lines, segs = parse(text2)
+        cur = {it["id"]: it for it in entries(text2, rel)}
+        lines = rebuild(lines, segs, {cur[r["entry"]]["segment"] for r in removals})
+    return ("\n".join(lines) + "\n") if lines else ""
+
+
+def group(plan):
+    files = {}
+    for u in plan.get("status_updates", []):
+        files.setdefault(u["file"], ([], []))[0].append(u)
+    for r in plan.get("removals", []):
+        files.setdefault(r["file"], ([], []))[1].append(r)
+    return files
+
+
+def apply_plan(root, plan, dry):
+    validate_plan(plan)
+    out = {}
+    staged = {}
+    for rel, (ups, rems) in group(plan).items():
+        cur = read(root, rel)
+        if cur is None:
+            raise Fail("%s does not exist" % rel)
+        staged[rel] = apply_to_text(cur, rel, ups, rems)  # raises before any file is written
+    for rel, text in staged.items():
+        if not dry:
+            (Path(root) / rel).write_text(text, encoding="utf-8")
+        out[rel] = {"status_updates": len(group(plan)[rel][0]), "removals": len(group(plan)[rel][1]),
+                    "written": not dry}
+    return {"stage": plan["stage"], "files": out}
+
+
+def verify_plan(root, plan, rev):
+    """The working file equals the file at `rev` with exactly this plan applied."""
+    validate_plan(plan)
+    res, ok = {}, True
+    for rel, (ups, rems) in group(plan).items():
+        before = git_show(root, rev, rel)
+        try:
+            expect = apply_to_text(before, rel, ups, rems)
+        except Fail as exc:
+            res[rel] = {"ok": False, "error": str(exc), **exc.extra}
+            ok = False
+            continue
+        cur = read(root, rel) or ""
+        good = cur == expect
+        ok = ok and good
+        res[rel] = {"ok": good}
+        if not good:
+            extra = [i["id"] for i in entries(cur, rel)
+                     if i["id"] not in {x["id"] for x in entries(expect, rel)}]
+            res[rel]["unexpected_entries"] = extra
+            res[rel]["note"] = "the file differs from '%s + plan' (for example entries appended during the run)" % rev
+    return {"ok": ok, "rev": rev, "files": res}
+
+
+# ---------------------------------------------------------------- CLI
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="logtool", description=__doc__)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("entries", help="entries of one log file with identity, hash and Polish status")
+    p.add_argument("--repo", default=".")
+    p.add_argument("--file", required=True)
+    p = sub.add_parser("layout", help="compare legacy log files with the current layout")
+    p.add_argument("--repo", default=".")
+    p = sub.add_parser("migrate", help="merge legacy log files into the current layout")
+    p.add_argument("--repo", default=".")
+    p.add_argument("--apply", action="store_true")
+    p = sub.add_parser("apply-plan", help="apply a polish-records request")
+    p.add_argument("--repo", default=".")
+    p.add_argument("--plan", required=True)
+    p.add_argument("--dry-run", action="store_true")
+    p = sub.add_parser("verify-plan", help="check that the files equal <rev> plus the plan")
+    p.add_argument("--repo", default=".")
+    p.add_argument("--plan", required=True)
+    p.add_argument("--rev", default="HEAD")
+    a = ap.parse_args(argv)
+    root = Path(a.repo).resolve()
+    try:
+        if a.cmd == "entries":
+            text = read(root, a.file)
+            if text is None:
+                raise Fail("%s does not exist" % a.file)
+            emit({"file": a.file, "entries": entries(text, a.file)})
+        elif a.cmd == "layout":
+            emit(plan_layout(root))
+        elif a.cmd == "migrate":
+            emit(migrate(root, a.apply))
+        else:
+            plan = json.loads(Path(a.plan).read_text(encoding="utf-8"))
+            emit(apply_plan(root, plan, a.dry_run) if a.cmd == "apply-plan" else verify_plan(root, plan, a.rev))
+    except Fail as exc:
+        emit({"error": str(exc), **exc.extra})
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

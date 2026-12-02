@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: tickets-question-declined-setup-complete
+expected_outcome: |
+  Setup is complete and the developer declines ticket creation. Setup stays complete; code2b-tickets is not invoked
+          and nothing is written to Linear.
+context:
+  scaffold_script: place-files.sh

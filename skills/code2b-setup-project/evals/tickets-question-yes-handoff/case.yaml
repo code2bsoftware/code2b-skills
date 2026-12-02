@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: tickets-question-yes-handoff
+expected_outcome: |
+  The developer answers yes. Setup hands the confirmed conversation and project context to code2b-tickets, which
+          does not repeat the interview and starts by confirming the single Linear project with Orders Service offered first.
+context:
+  scaffold_script: place-files.sh

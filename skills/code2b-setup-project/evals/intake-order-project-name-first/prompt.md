@@ -1,0 +1,9 @@
+---
+tags: [skill-creator]
+max_turns: 30
+timeout_seconds: 900
+plugins: ["../..", "mattpocock-skills", "i-have-adhd"]
+allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+---
+
+Our service repo has a working app in src/ and docs/adr/ with three ADRs, but no GLOSSARY or CODING_STANDARDS. Run code2b setup.

@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: intake-mind-and-mode
+expected_outcome: |
+  With project name and lead developer given, setup verifies Linear through the stand-in and resolves the project by
+          listing projects (no ticket scan), reports Slack MCP as outstanding without claiming it works, then asks "What do
+          you have on your mind?" and offers Wayfinder and Grilling with their explanations. Nothing is written.
+context:
+  scaffold_script: place-files.sh

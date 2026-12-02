@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: review-passed-visual-question
+expected_outcome: |
+  The polish review returned full success. The agent asks the exact visual-review question, as a bold heading,
+          without CodeRabbit, without committing, and without "Ready to merge".
+context:
+  scaffold_script: place-files.sh

@@ -14,7 +14,7 @@ Otherwise hardening is `not started`. Report why; the review is failed or incomp
 
 ## 2. Invoke
 
-Invoke `code2b-hardener` with the Skill tool and the full hardening request (its "Entry check" table): review type, review ID, ticket ID or release label, developer identity, mode (`diff-and-impact` for a ticket review, `full` for a release review), the candidate commit and tree, the review range, the criteria, the authorized scope, the resolved tool profiles, the budget (authorized minutes and minutes used), the existing run ID or parent run ID from `.code2b/hardener/runs/`, and the developer decisions so far.
+Invoke `code2b-hardener` with the Skill tool and the full hardening request (its "Entry check" table): review type (`ticket`, `release` or `polish`), review ID, ticket ID, release label or polish run ID (ticket `N/A` for release and polish), developer identity, mode (`diff-and-impact` for a ticket review, `full` for a release review), the candidate commit and tree, the review range, the criteria, the authorized scope, the resolved tool profiles, the budget (authorized minutes and minutes used), the existing run ID or parent run ID from `.code2b/hardener/runs/`, and the developer decisions so far.
 
 Budget authorization starts at the mode default (`diff-and-impact`: 15 active minutes; `full`: 60). For a ticket the developer marks as important, you may propose up to 30 minutes; anything beyond needs explicit approval. Repairs never reset the budget.
 
@@ -24,7 +24,7 @@ The hardener completes all independent safe work and returns one batch. Present 
 
 ## 4. Delegate an approved test task
 
-For each approved test-only task, invoke `code2b-implement` with a **hardener-origin task**: review type and ID, ticket ID (ticket review) or release run ID (release review), the hardener run ID, task ID, finding and mutant IDs, the requirement source, the observed gap, the discriminating case, the approved test files and necessary test infrastructure, and the risk grade the developer approved (Stage 2 grades of `code2b-ticket-review`; `elevated` work is done together with the developer, `unknown` waits). `code2b-implement` returns to you when it ends; it never invokes this review and never commits. Its time is recorded but not counted against the hardening budget.
+For each approved test-only task, invoke `code2b-implement` with a **hardener-origin task**: review type and ID, ticket ID (ticket review), release run ID (release review) or polish run ID (polish review), the hardener run ID, task ID, finding and mutant IDs, the requirement source, the observed gap, the discriminating case, the approved test files and necessary test infrastructure, and the risk grade the developer approved (Stage 2 grades of `code2b-ticket-review`; `elevated` work is done together with the developer, `unknown` waits). `code2b-implement` returns to you when it ends; it never invokes this review and never commits. Its time is recorded but not counted against the hardening budget.
 
 If it reports that the correct test exposes wrong application behavior, stop the affected hardening work and tell the developer: application repair is outside this loop and needs a separate implementation step and a new review.
 
@@ -35,6 +35,7 @@ If it reports that the correct test exposes wrong application behavior, stop the
 3. **New snapshot:**
    - ticket review: create a new checkpoint commit under Process step 1 (verified ticket changes only, never `.code2b/`, handoff files or mutation histories), message `<ticket-id>: <ticket-title>`, and record its SHA and tree;
    - release review: record a new candidate identity as described in [release-review.md](release-review.md#approved-test-changes).
+   - polish review: pin a new unreferenced snapshot commit as described in [polish-review.md](polish-review.md#3-pin-the-snapshot-without-committing).
 4. **Review the changed tests against the requirements:** re-run both axes (Process step 6) on the complete resulting diff, from the original ticket base (or the release baseline) to the new snapshot, noting which commits or files are new. The final Standards and Spec decisions must cover the complete diff, not only the added test.
 5. **Resume the hardener** with the `Repair` field (changed test files, new snapshot identity, full-suite result). It revalidates selectively.
 

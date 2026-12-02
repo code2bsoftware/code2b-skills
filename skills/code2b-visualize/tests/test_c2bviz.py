@@ -357,8 +357,8 @@ class ElevatedBlocks(Base):
         sdir, srv, review, out = self.ready()
         t = "2026-12-01T10:00:00Z"
         self.put(srv, opened={"H1": t, "H2": t})
-        (self.fx.repo / "docs/log").mkdir(parents=True, exist_ok=True)
-        (self.fx.repo / "docs/log/code-changes.md").write_text(textwrap.dedent("""\
+        (self.fx.repo / "docs/history").mkdir(parents=True, exist_ok=True)
+        (self.fx.repo / "docs/history/code-changes.md").write_text(textwrap.dedent("""\
             - **Correction of:** DEMO-401 High-risk {3}
             - **Reference:** src/shop/discount.py::apply_discount (modified)
             - **Confirmed by:** Dana Reviewer
@@ -462,7 +462,7 @@ class Processing(Base):
         self.assertEqual(rc, 0, payload)
         path = self.fx.repo / payload["target"]
         path.parent.mkdir(parents=True, exist_ok=True)
-        text = path.read_text() if path.exists() else "# Review comments\n\n"
+        text = path.read_text() if path.exists() else "# Human review comments\n\n"
         for e in payload["entries"]:
             if "- **ID:** %s\n" % e["id"] in text:
                 continue
@@ -582,8 +582,8 @@ class Processing(Base):
         sums = sdir.parent / "s.json"
         sums.write_text(json.dumps({"%s#c1" % sid: "One."}))
         run("event", "summaries", "--session", sdir, "--id", sid, "--file", sums)
-        (self.fx.repo / "docs/logs").mkdir(parents=True)
-        (self.fx.repo / cv.LOG_PATH).write_text("# Review comments\n\n- **ID:** OTHER#c1\n\n---\n\n")
+        (self.fx.repo / cv.LOG_PATH).parent.mkdir(parents=True)
+        (self.fx.repo / cv.LOG_PATH).write_text("# Human review comments\n\n- **ID:** OTHER#c1\n\n---\n\n")
         sh(self.fx.repo, "git", "add", cv.LOG_PATH)
         sh(self.fx.repo, "git", "commit", "-qm", "log", "--", cv.LOG_PATH)
         (self.fx.repo / cv.LOG_PATH).write_text("# Edited header\n\n- **ID:** OTHER#c1\n\n---\n\n")
@@ -725,3 +725,192 @@ class Security(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LegacyLayout(Base):
+    def test_legacy_code_changes_log_blocks_the_page(self):
+        (self.fx.repo / "docs/log").mkdir(parents=True)
+        (self.fx.repo / "docs/log/code-changes.md").write_text("- **Ticket:** DEMO-401\n")
+        self.fx.clear()
+        rc, out = self.fx.build()
+        self.assertEqual(rc, 2)
+        self.assertIn("legacy log layout", out["error"])
+        self.assertEqual(out["legacy"], ["docs/log/code-changes.md"])
+
+    def test_legacy_comments_log_blocks_logging(self):
+        (self.fx.repo / "docs/demo-401_implement_handoff.md").unlink()  # no elevated blocks to open
+        sdir, srv, review, out = self.ready()
+        fid = self.file_id(review, "src/shop/discount.py")
+        n = self.line_of(review, "src/shop/discount.py", "add", "raise ValueError")
+        self.put(srv, comments=comment("c0", fid, n, n, "Clearer error."))
+        sid = srv.req("POST", "/api/approve", {})[1]["submission_id"]
+        (self.fx.repo / "docs/logs").mkdir(parents=True)
+        (self.fx.repo / "docs/logs/comments.md").write_text("# Review comments\n")
+        sums = Path(out["session"]).parent / "s.json"
+        sums.write_text(json.dumps({"%s#c1" % sid: "Wants a clearer error."}))
+        run("event", "summaries", "--session", out["session"], "--id", sid, "--file", sums)
+        for action in ("payload", "publish"):
+            rc, res = run("event", action, "--session", out["session"], "--id", sid)
+            self.assertEqual(rc, 2, res)
+            self.assertIn("legacy log layout", res["error"])
+
+
+def git_env(**extra):
+    return dict(ENV, **extra)
+
+
+class PolishMode(unittest.TestCase):
+    """Optional visual review of a polish run: uncommitted snapshot, no ticket, no merge gates."""
+
+    def setUp(self):
+        self.fx = Fixture(handoff=False)
+        self.addCleanup(self.fx.close)
+        self.repo = self.fx.repo
+        self.base = sh(self.repo, "git", "rev-parse", "HEAD")
+        self.run_id = "polish-20261202T100000Z-%s" % self.base[:8]
+        self.paths = ["docs/CODING_STANDARDS.md", "scripts/check_money.py", "README.md"]
+        self.fx.write({"docs/CODING_STANDARDS.md": "# Coding standards\n\n- Store money as integer cents.\n",
+                       "scripts/check_money.py": "def check():\n    return []\n",
+                       "README.md": "demo\npolished\n"})
+        self.remote_head = sh(self.fx.remote, "git", "rev-parse", "feature/demo-401")
+        self.snap = self.snapshot()
+
+    def snapshot(self):
+        """Snapshot commit object of base + polish paths; refs, HEAD and the index stay untouched."""
+        env = git_env(GIT_INDEX_FILE=str(self.repo.parent / "polish.index"))
+        g = lambda *a: subprocess.run(["git", *a], cwd=self.repo, env=env, check=True,
+                                      capture_output=True, text=True).stdout.strip()
+        g("read-tree", self.base)
+        g("update-index", "--add", "--remove", "--", *self.paths)
+        tree = g("write-tree")
+        return g("commit-tree", tree, "-p", self.base, "-m", "polish snapshot (unreferenced)")
+
+    def passed(self, head=None):
+        return run("review-passed", "record", "--repo", self.repo, "--polish", self.run_id,
+                   "--head", head or self.snap, "--base", self.base)
+
+    def build(self, head=None, **extra):
+        inp = self.repo.parent / "polish-input.json"
+        data = {"mode": "polish", "run": self.run_id, "title": "Money rules", "reviewer": "Dana Reviewer",
+                "base": self.base, "head": head or self.snap, "summary": "Adds a money rule and its check.",
+                "changes": [{"id": "P1", "text": "Rule: store money as integer cents."}]}
+        data.update(extra)
+        inp.write_text(json.dumps(data))
+        return run("build", "--repo", self.repo, "--input", inp)
+
+    def serve(self):
+        rc, out = self.build()
+        self.assertEqual(rc, 0, out)
+        sdir = Path(out["session"])
+        srv = Server(sdir)
+        self.addCleanup(srv.close)
+        return sdir, srv, json.loads((sdir / "review.json").read_text())
+
+    def test_page_needs_a_passed_polish_review_not_coderabbit(self):
+        self.assertEqual(sh(self.repo, "git", "rev-parse", "HEAD"), self.base)  # nothing committed
+        rc, out = self.build()
+        self.assertEqual(rc, 2)
+        self.assertIn("no passed polish review", out["error"])
+        self.assertEqual(self.passed()[0], 0)
+        rc, out = self.build()
+        self.assertEqual(rc, 0, out)
+        review = json.loads((Path(out["session"]) / "review.json").read_text())
+        self.assertEqual((review["mode"], review["ticket"], review["run"], review["clearance"]),
+                         ("polish", None, self.run_id, None))
+        self.assertEqual(review["blocks"], [])
+        self.assertEqual(out["approve_blocked_by"], [])
+        self.assertEqual({f["path"] for f in review["files"]}, set(self.paths))
+
+    def test_an_outdated_snapshot_is_never_shown(self):
+        self.passed()
+        self.fx.write({"README.md": "demo\npolished again\n"})
+        newer = self.snapshot()
+        rc, out = self.build(head=newer)
+        self.assertEqual(rc, 2)  # the newer content has not passed the local review
+
+    def test_finish_has_no_merge_gates_and_writes_no_log(self):
+        self.passed()
+        sdir, srv, review = self.serve()
+        code, res = srv.req("POST", "/api/approve", {})
+        self.assertEqual(code, 200, res)
+        sid = res["submission_id"]
+        self.assertTrue(sid.startswith(self.run_id))
+        ev = run("event", "show", "--session", sdir, "--id", sid)[1]["event"]
+        self.assertEqual((ev["type"], ev["mode"], ev["ticket"]), ("code2b-visualize/polish-visual-review", "polish", None))
+        for action in ("payload", "publish"):
+            rc, out = run("event", action, "--session", sdir, "--id", sid)
+            self.assertEqual(rc, 2)
+            self.assertIn("never entries", out["error"])
+        rc, done = run("event", "done", "--session", sdir, "--id", sid)
+        self.assertEqual((rc, done["status"]), (0, "done"))
+        self.assertEqual(sh(self.repo, "git", "rev-parse", "HEAD"), self.base)
+        self.assertEqual(sh(self.fx.remote, "git", "rev-parse", "feature/demo-401"), self.remote_head)
+        self.assertFalse((self.repo / cv.LOG_PATH).exists())
+
+    def test_change_after_review_blocks_finish_until_superseded(self):
+        self.passed()
+        sdir, srv, review = self.serve()
+        sid = srv.req("POST", "/api/approve", {})[1]["submission_id"]
+        self.fx.write({"docs/CODING_STANDARDS.md": "# Coding standards\n\n- Store money in minor units.\n"})
+        st = srv.req("GET", "/api/status")[1]
+        self.assertIn("docs/CODING_STANDARDS.md", st["drift"]["committed"])
+        rc, out = run("event", "done", "--session", sdir, "--id", sid)
+        self.assertEqual(rc, 2)
+        self.assertIn("re-review", out["error"])
+        rc, sup = run("event", "supersede", "--session", sdir, "--id", sid, "--detail", "P1 wording changed")
+        self.assertEqual(sup["status"], "superseded")
+        self.assertEqual(srv.req("GET", "/api/status")[1]["submission"]["status"], "superseded")
+
+    def test_comments_on_new_lines_reach_the_event_for_the_coordinator(self):
+        self.passed()
+        sdir, srv, review = self.serve()
+        fid = next(f["id"] for f in review["files"] if f["path"] == "docs/CODING_STANDARDS.md")
+        n = next(ln["n"] for f in review["files"] if f["id"] == fid for h in f["hunks"] for ln in h["lines"]
+                 if ln["t"] == "add" and "integer cents" in ln["s"])
+        st = srv.req("GET", "/api/state")[1]
+        code, _ = srv.req("PUT", "/api/state", {"session_key": st["session_key"],
+                                               "comments": comment("c0", fid, n, n, "Say 'minor units'.")})
+        self.assertEqual(code, 200)
+        sid = srv.req("POST", "/api/approve", {})[1]["submission_id"]
+        ev = run("event", "show", "--session", sdir, "--id", sid)[1]["event"]
+        self.assertEqual([c["text"] for c in ev["comments"]], ["Say 'minor units'."])
+        self.assertEqual(ev["comments"][0]["file"], "docs/CODING_STANDARDS.md")
+
+    def test_moved_head_is_drift(self):
+        self.passed()
+        sdir, srv, review = self.serve()
+        self.fx.write({"notes.txt": "x\n"})
+        sh(self.repo, "git", "add", "notes.txt")
+        sh(self.repo, "git", "commit", "-qm", "unrelated", "--", "notes.txt")
+        st = srv.req("GET", "/api/status")[1]
+        self.assertIn("HEAD moved from the polish base", st["drift"]["committed"])
+
+    def test_wake_up_line_names_code2b_polish(self):
+        self.passed()
+        sdir, srv, review = self.serve()
+        sid = srv.req("POST", "/api/approve", {})[1]["submission_id"]
+        ev = run("event", "show", "--session", sdir, "--id", sid)[1]["event"]
+        got = {}
+
+        class FakeSock:
+            def __init__(self, *a): pass
+            def settimeout(self, *a): pass
+            def connect(self, *a): pass
+            def sendall(self, data): got.setdefault("data", b""); got["data"] += data
+            def shutdown(self, *a): pass
+            def recv(self, *a): return b""
+            def close(self): pass
+        old_sock, old_env = cv.socket.socket, dict(os.environ)
+        cv.socket.socket = FakeSock
+        os.environ["CLAUDE_CODE_MESSAGING_SOCKET"] = "/nonexistent"
+        try:
+            rec = cv.notify_session(sdir, ev, "c2bviz.py")
+        finally:
+            cv.socket.socket = old_sock
+            os.environ.clear()
+            os.environ.update(old_env)
+        self.assertEqual(rec["status"], "sent")
+        text = got["data"].decode()
+        self.assertIn("code2b-polish", text)
+        self.assertNotIn("Ready to merge", text)
+        self.assertNotIn("Process Approve", text)

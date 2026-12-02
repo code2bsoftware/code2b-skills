@@ -66,7 +66,7 @@ Per-mutant timeout: `max(30 s, 3 × T + 10 s)`, where `T` is the measured unmuta
 
 Returned to the coordinator for `code2b-report`. One summary per run record revision; counts for ordinary killed mutants, concise identities for exceptions and open findings:
 
-- timestamp with timezone; ticket ID, or `N/A` plus release label for a ticketless release;
+- timestamp with timezone; ticket ID, or `N/A` plus release label for a ticketless release, or `N/A` plus the polish run ID for a polish review;
 - run ID, record revision, parent run ID, and the event: `review-concluded`, `review-paused`, `cancelled` or `interrupted` (the coordinator confirms which applies when it requests the record);
 - source identity (tree, commit if applicable), review baseline and candidate;
 - mode and mutation scope;

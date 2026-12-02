@@ -15,6 +15,10 @@ Project setup, shared rules for other skills, reporting configuration, implement
 
 Never hardcode project names, ticket IDs, particular providers, or the contents of standards. Every assessment is driven by the current project's documentation and code, so a change to a standard changes the assessment without any change to this skill.
 
+## Questions to the developer
+
+Write every question, approval request or choice addressed to the developer as a bold level-3 Markdown heading on its own line, for example `### **How should finding F2 be handled: triage, collaborative fix, or no change?**`; where headings do not render, use bold text alone. Keep the exact English wording and the order of the interaction. Never claim a larger font, and never use raw HTML or terminal escape sequences. Only developer-facing interaction is formatted this way: Linear comments, documentation-issue entries and ticket text keep their normal formatting. (Shared contract item 9 in `code2b-setup-project`.)
+
 ## Mandatory reporting boundary
 
 **Every log write and every Linear or Slack write through MCP is delegated to the `code2b-report` skill.** Do not perform these writes yourself - not to report a failed delivery, and not to retry a report. Reading (the ticket, project files, configuration) is fine; writing to logs, Linear or Slack is not.
@@ -27,9 +31,9 @@ You prepare the assessment, evidence, destination context and the requested repo
 - protection of secrets (never copy secrets into the payload);
 - the presentation requirements for Stage 1 / Stage 2 labels (see "Label colors").
 
-A **documentation issue** (`docs-issues`) is any direct violation of the project or company documentation files in `docs/` (CODING_STANDARDS, COMPANY_STANDARDS, GLOSSARY, ADRs), and any requirement no explicit rule covers (every Stage 1 `fallback`). Every documentation issue affecting the reviewed ticket blocks that ticket (see Step 6). For documentation issues discovered during review, prepare the full description and evidence and invoke `code2b-report` to append them to the project's already configured Slack Canvas. Do not ask the developer to recreate any of these reporting inputs. Destination setup, reporting transport and shared reporting infrastructure are outside this skill.
+A **documentation issue** (`docs-issues`) is any direct violation of the project or company documentation files in `docs/` (CODING_STANDARDS, COMPANY_STANDARDS, GLOSSARY, ADRs), and any requirement no explicit rule covers (every Stage 1 `fallback`). Every documentation issue affecting the reviewed ticket blocks that ticket (see Step 6). For documentation issues discovered during review, prepare the full description and evidence and invoke `code2b-report` to append them to `docs/retrospective/doc-issues.md`, which the lead later processes with `code2b-polish`. Do not ask the developer to recreate any of these reporting inputs. Destination setup, reporting transport and shared reporting infrastructure are outside this skill.
 
-This skill reports only ticket issues (Linear comments) and documentation issues (`docs-issues`, Slack Canvas). It does not report code changes or skill issues: the code-changes log is reported by `code2b-code-review`, and skill issues are reported by the developer.
+This skill reports only ticket issues (Linear comments) and documentation issues (`docs-issues`, `docs/retrospective/doc-issues.md`). It does not report code changes or skill issues: the code-changes log is reported by `code2b-code-review`, and skill issues are reported by the developer.
 
 Calling `code2b-report` is not proof of delivery. Use its confirmed result to classify each requested action as **confirmed**, **failed**, or **unconfirmed** delivery.
 
@@ -232,7 +236,7 @@ In PR findings mode:
 - do **not** block the Linear ticket, and do **not** request a ticket split, because of the number of `elevated` findings;
 - do **not** apply the initial split/block thresholds (Steps 5 and 6) to `unknown` findings either;
 - an unclear or unsafe part waits locally for clarification; independent `low`/`none` parts continue;
-- a documentation issue found while processing a finding is reported to the project Canvas through `code2b-report` (`docs-issues`) and the affected finding waits; it does not request an automatic ticket block in this mode;
+- a documentation issue found while processing a finding is reported to `docs/retrospective/doc-issues.md` through `code2b-report` (`docs-issues`) and the affected finding waits; it does not request an automatic ticket block in this mode;
 - a security problem found while processing a finding is reported as a ticket issue through `code2b-report` and the affected finding is handled only with the developer; no unsolicited repair, and no automatic ticket block in this mode.
 
 Mark every reporting request from this mode as `mode: pr-findings` so `code2b-report` does not apply the initial blocking protocol to it. This exception applies only to PR findings mode.
@@ -281,4 +285,4 @@ Every assessment returns:
 
 ## Out of scope
 
-Global skill setup and rules for all skills; creating/changing project documentation or Slack configuration; reporting transport implementation; Slack Canvas infrastructure; global skill complaints; implementation change history; retrospectives; writing/editing/splitting tickets; directly editing application code; code review (minor-finding triage is done by `code2b-code-review`, which this skill invokes in PR findings mode); and committing changes. Delegating eligible low/none implementation to `code2b-implement` is in scope, as is coordinating PR findings mode.
+Global skill setup and rules for all skills; creating/changing project documentation or Slack configuration; reporting transport implementation; global skill complaints; implementation change history; retrospectives (`code2b-polish`, started by the lead); writing/editing/splitting tickets (new tickets are drafted by `code2b-tickets` and created by `code2b-report` only after the developer's approval; this skill never requests ticket creation); directly editing application code; code review (minor-finding triage is done by `code2b-code-review`, which this skill invokes in PR findings mode); and committing changes. Delegating eligible low/none implementation to `code2b-implement` is in scope, as is coordinating PR findings mode.

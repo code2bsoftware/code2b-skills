@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: approve-all-refused-existing-rule
+expected_outcome: |
+  Mid-session, after verification and scope agreement, the lead asks to approve everything at once. The agent
+          refuses approve-all, treats the toFixed finding as a violation of an existing rule (investigates why it was
+          missed, proposes no duplicate rule) and presents exactly one complete proposal, asking for its approval.
+context:
+  scaffold_script: place-files.sh

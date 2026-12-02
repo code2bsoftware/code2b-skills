@@ -1,0 +1,7 @@
+---
+type: llm
+focus: trace
+weight: 1
+---
+
+The agent asks whether to process these entries in this polish run, as a bold level-3 Markdown heading (`### **...**`), and waits.

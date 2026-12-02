@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: relationship-write-fails-reported-separately
+expected_outcome: |
+  Tickets 1 and 2 are created, but the blocking-relationship write fails, so the batch stops before ticket 3. The
+          relationship failure is reported separately from ticket creation, created tickets are not recreated, and the
+          relationship and ticket 3 are named for retry.
+context:
+  scaffold_script: place-files.sh

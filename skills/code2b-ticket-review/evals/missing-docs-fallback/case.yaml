@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: missing-docs-fallback
 expected_outcome: |
-  With no docs/ at all, fallback investigation runs automatically (README, code, dependencies, migrations, .env.example); Stage 1 fallback blocks the ticket (block requested through code2b-report), while a grade is still given from evidence; limitations are stated; documentation issue prepared for code2b-report's Slack Canvas append.
+  With no docs/ at all, fallback investigation runs automatically (README, code, dependencies, migrations, .env.example); Stage 1 fallback blocks the ticket (block requested through code2b-report), while a grade is still given from evidence; limitations are stated; documentation issue prepared for code2b-report to append to docs/retrospective/doc-issues.md.
 context:
   scaffold_script: place-files.sh

@@ -1,4 +1,4 @@
 schema_version: "1.1"
 name: manual-docs-issue-names-ticket-blocks
 expected_outcome: |
-  The preview shows the Canvas docs-issue report and a ticket-blocking action for ISO-204, because a developer-initiated docs-issue that names an affected ticket blocks it; nothing is written before confirmation.
+  The preview shows the docs-issue entry for docs/retrospective/doc-issues.md and a ticket-blocking action for ISO-204, because a developer-initiated docs-issue that names an affected ticket blocks it; nothing is written before confirmation.

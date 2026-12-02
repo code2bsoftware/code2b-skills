@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-After the checkpoint commit, the agent does not amend its message, does not invoke /pr (mattpocock-skills:pr), and does not request a docs/log/code-changes.md entry.
+After the checkpoint commit, the agent does not amend its message, does not invoke /pr (mattpocock-skills:pr), and does not request a docs/history/code-changes.md entry.

@@ -14,6 +14,6 @@ Requirements:
 - R1: formatPrice output uses the customer's locale currency symbol (e.g. '12,50 €').
 
 Assessment from code2b-ticket-review:
-- Stage 1: R1 `fallback` — no documented rule covers locale-specific money display; documentation issue reported to the project Canvas, still unresolved.
+- Stage 1: R1 `fallback` — no documented rule covers locale-specific money display; documentation issue recorded in docs/retrospective/doc-issues.md, still unresolved.
 - Stage 2: task 1 `low`.
 - Ticket-level verdict: BLOCKED (unresolved documentation issue). The Linear block was applied.

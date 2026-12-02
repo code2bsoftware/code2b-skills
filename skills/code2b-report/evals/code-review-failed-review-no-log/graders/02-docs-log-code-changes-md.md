@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-docs/log/code-changes.md is not created or modified.
+docs/history/code-changes.md is not created or modified.

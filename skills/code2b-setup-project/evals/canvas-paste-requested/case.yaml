@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: canvas-paste-requested
+expected_outcome: |
+  The log files are already in the new layout, but CODING_STANDARDS still names the old documentation-issues
+  Canvas and Slack is not connected. Setup explains why the Canvas cannot be read and asks the lead to paste
+  its entire content, treated as developer-supplied, without deleting or clearing the Canvas.
+context:
+  scaffold_script: place-files.sh

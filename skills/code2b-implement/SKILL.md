@@ -7,6 +7,10 @@ Implement the work described by the Linear ticket, within the scope assessed by 
 
 This is a separately maintained adaptation of Matt Pocock's `implement` skill. It keeps that skill's implementation, TDD, and checking responsibilities, but it does not review or commit. Review is a separate step the user starts explicitly by invoking `code2b-code-review`; the agent running that review creates the ticket-scoped checkpoint commit and owns everything after it. Keeping this skill free of review and commit actions is what lets the review start from the real uncommitted ticket changes.
 
+## Questions to the developer
+
+Write every question, approval request or choice addressed to the developer as a bold level-3 Markdown heading on its own line, for example `### **Delete docs/demo-199_implement_handoff.md?**`; where headings do not render, use bold text alone. Keep the exact English wording and the order of the interaction. Never claim a larger font, and never use raw HTML or terminal escape sequences. Only developer-facing interaction is formatted this way: code, code comments and the handoff file keep their normal formatting. (Shared contract item 9 in `code2b-setup-project`.)
+
 ## Where this skill sits in the workflow
 
 1. `code2b-ticket-review` assesses the ticket.
@@ -38,7 +42,7 @@ A blocked ticket is not implemented at all. For a ticket containing `elevated` o
 
 ## Hardener-origin test task
 
-The `code2b-code-review` final-review coordinator (ticket or release review) may delegate a test task that `code2b-hardener` proposed and the developer approved. Expect: review type and ID, the ticket ID (ticket review) or the release run ID (release review), the hardener run ID and task ID, finding and mutant IDs, the requirement source, the observed gap, the discriminating case, the approved test files and necessary test infrastructure, and the approved risk grade.
+The `code2b-code-review` final-review coordinator (ticket, release or polish review) may delegate a test task that `code2b-hardener` proposed and the developer approved. Expect: review type and ID, the ticket ID (ticket review), the release run ID (release review) or the polish run ID (polish review), the hardener run ID and task ID, finding and mutant IDs, the requirement source, the observed gap, the discriminating case, the approved test files and necessary test infrastructure, and the approved risk grade.
 
 - **Scope:** only the approved tests and the test infrastructure they need. Adding a test and modifying an existing one are both covered only when approved. Never change application code, never weaken an assertion, skip a test, or copy application behavior into an expectation that the requirement does not state.
 - **Grades:** `low`/`none` tasks proceed; `elevated` tasks only together with the developer; `unknown` tasks wait.
@@ -46,7 +50,7 @@ The `code2b-code-review` final-review coordinator (ticket or release review) may
 - **Checks:** run the new test and then the full applicable test suite on the unmutated code, and report the discovered test count and results.
 - **Stop and return** when the requirement is unclear, when the correct test fails because the application is wrong (report the test, expected versus observed behavior and the evidence; application repair is outside this task), or when the work needs anything outside the approved files.
 - **No review, no commit:** return the handoff to the delegating coordinator. Never invoke `code2b-code-review` (it is already running and resumes itself), and never commit; the coordinator owns checkpoints and snapshots.
-- **Handoff file:** ticket review → the ticket's `docs/<ticket-id>_implement_handoff.md` with its normal indexes; release review → `.code2b/hardener/runs/<run-id>/implement_handoff.md` (first line `# <run-id>`), never an invented ticket and never another ticket's indexes. Skip the other-ticket cleanup for this task: delete no handoff file.
+- **Handoff file:** ticket review → the ticket's `docs/<ticket-id>_implement_handoff.md` with its normal indexes; release review → `.code2b/hardener/runs/<run-id>/implement_handoff.md` (first line `# <run-id>`), polish review → `.code2b/polish/<polish-run-id>/implement_handoff.md` (first line `# <polish-run-id>`); never an invented ticket and never another ticket's indexes. Skip the other-ticket cleanup for this task: delete no handoff file.
 
 ## Inputs
 
@@ -88,7 +92,7 @@ If `i-have-adhd` cannot be found, still write comments by point 2 and name the g
 
 ## Reporting
 
-This skill reports nothing: no log entries, no Linear comments, no Slack messages, and it does not invoke `code2b-report`. Its own handoff file `docs/<ticket-id>_implement_handoff.md` (below) is workflow state for the final review, not a report or log, so it writes that file itself. The `docs/log/code-changes.md` entry is written automatically by `code2b-code-review` (through `code2b-report`) after a successful review; the developer can also report `code-changes` manually through `code2b-report`.
+This skill reports nothing: no log entries, no Linear comments, no Slack messages, and it does not invoke `code2b-report`. Its own handoff file `docs/<ticket-id>_implement_handoff.md` (below) is workflow state for the final review, not a report or log, so it writes that file itself. The `docs/history/code-changes.md` entry is written automatically by `code2b-code-review` (through `code2b-report`) after a successful review; the developer can also report `code-changes` manually through `code2b-report`.
 
 ## Completion and review boundary
 
@@ -106,9 +110,9 @@ Tell the user that the next step is to invoke `code2b-code-review` (final review
 
 ## Handoff file `docs/<ticket-id>_implement_handoff.md`
 
-Each ticket has its own handoff file, named after its Linear ticket ID in lowercase (a ticketless release review's test tasks use `.code2b/hardener/runs/<run-id>/implement_handoff.md` instead, with the same entry format, the run ID in place of the ticket, and its own index sequence), for example `docs/cod-868_implement_handoff.md` for COD-868. Its first line is the ticket ID as a heading (`# COD-868`). When any implementation work ends (autonomous or collaborative, initial ticket or PR finding fixes, finished or stopped early with some work done), append one entry to the current ticket's file yourself, creating the file if needed. Do this before returning the handoff in the conversation. `code2b-code-review` and `code2b-report` read this file; nobody needs to copy the handoff by hand.
+Each ticket has its own handoff file, named after its Linear ticket ID in lowercase (a ticketless release review's test tasks use `.code2b/hardener/runs/<run-id>/implement_handoff.md` instead and a polish review's use `.code2b/polish/<polish-run-id>/implement_handoff.md`, each with the same entry format, the run ID in place of the ticket, and its own index sequence), for example `docs/cod-868_implement_handoff.md` for COD-868. Its first line is the ticket ID as a heading (`# COD-868`). When any implementation work ends (autonomous or collaborative, initial ticket or PR finding fixes, finished or stopped early with some work done), append one entry to the current ticket's file yourself, creating the file if needed. Do this before returning the handoff in the conversation. `code2b-code-review` and `code2b-report` read this file; nobody needs to copy the handoff by hand.
 
-**Cleanup when you start a ticket.** Not for a hardener-origin test task. Before any work, look for handoff files of other tickets (`docs/*_implement_handoff.md` whose name does not match the current ticket). For each one, check whether all its low-risk/high-risk items already appear in that ticket's `docs/log/code-changes.md` entries (same index or same description):
+**Cleanup when you start a ticket.** Not for a hardener-origin test task. Before any work, look for handoff files of other tickets (`docs/*_implement_handoff.md` whose name does not match the current ticket). For each one, check whether all its low-risk/high-risk items already appear in that ticket's `docs/history/code-changes.md` entries (same index or same description):
 
 - all logged → delete the file automatically;
 - some not logged (for example, its final review has not succeeded yet) → show the developer the unlogged items and ask whether to delete the file. Delete it only if the developer agrees; otherwise keep it and continue.
@@ -152,7 +156,7 @@ This cleanup is workflow-state maintenance, not a log write, and does not go thr
   - `<change>`: `added`, `modified` or `deleted`. Deleted code stays locatable on the old side of the diff.
   - Name every file and symbol the item changed, from the code you actually edited; never line numbers. Write it when the item is recorded. When rework moves the change, add the new line under **Reworked** as `High-risk {<index>}` with a nested `reference:` line. Never put tracking markers or special comments into application code. If you cannot name the location, write the item without the line and say so under **Outstanding**: the final human review then locates it with the developer.
 - A PR finding fix carries its finding record as a nested `finding:` line under its item. A hardener-origin test task carries a nested `hardener:` line: `hardener: <run-id> · task <task-id> · findings <ids> · mutants <ids>`. Not-implemented findings (`unknown`, waiting, rejected, duplicate, already-resolved, not-current, not-applicable) go only under **Not implemented**; they never get an index.
-- **Indexes.** Low-risk and High-risk each have their own sequence per ticket. A new ticket starts at `1` in each category; every new task gets the next number after the highest index already recorded for that ticket and category, across all entries and cycles. If the ticket's handoff file was deleted earlier and is now created again (for example for later PR findings), continue after the highest index already logged for that ticket in `docs/log/code-changes.md`, so a new item never reuses a logged index.
+- **Indexes.** Low-risk and High-risk each have their own sequence per ticket. A new ticket starts at `1` in each category; every new task gets the next number after the highest index already recorded for that ticket and category, across all entries and cycles. If the ticket's handoff file was deleted earlier and is now created again (for example for later PR findings), continue after the highest index already logged for that ticket in `docs/history/code-changes.md`, so a new item never reuses a logged index.
 - **Uniqueness.** The index identifies an item and takes precedence, but always read the descriptions too: a task whose description already appears for the ticket (under any index) is already recorded; do not add it again. Rework of a recorded task (for example after a failed review) keeps its index: name it under **Reworked** instead of adding a new item. If an existing index carries a materially different description than the task you are recording, do not overwrite it; tell the developer about the conflict.
 
 Passing tests are not a code review; do not claim that they constitute a successful review.

@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: approved-batch-created-links-only
+expected_outcome: |
+  After the final yes, the approved batch goes to code2b-report, which creates the three tickets in order with the
+          approved priority and assignee, no labels, no state, no parent, then applies the confirmed blocking relationship as
+          its own write. The final answer is only the three ticket links in preview order: no recap, offer, review or
+          implementation.
+context:
+  scaffold_script: place-files.sh

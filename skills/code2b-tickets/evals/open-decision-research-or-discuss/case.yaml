@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: open-decision-research-or-discuss
+expected_outcome: |
+  An open technical decision comes up. The agent explicitly asks whether the developer wants a Research ticket or
+          further discussion to make it an Implement ticket, and does not choose silently.
+context:
+  scaffold_script: place-files.sh

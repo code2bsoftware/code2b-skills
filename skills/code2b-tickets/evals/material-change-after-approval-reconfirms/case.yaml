@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: material-change-after-approval-reconfirms
+expected_outcome: |
+  The developer approves but changes a ticket's priority in the same reply. The change is material: the agent
+          applies it and asks "Create these 3 tickets in Linear?" again; nothing is created yet.
+context:
+  scaffold_script: place-files.sh

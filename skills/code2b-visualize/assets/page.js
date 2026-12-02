@@ -73,10 +73,14 @@
     el.textContent = text;
     el.className = "status" + (kind ? " " + kind : "");
   }
+  const isPolish = () => review && review.mode === "polish";
   function renderGate() {
     const g = C.approveState(review, state);
     $("approve").disabled = !g.enabled;
-    $("gate").textContent = g.total ? "Elevated sections opened: " + g.opened + " of " + g.total : "No elevated sections";
+    if (isPolish()) {
+      $("approve").textContent = "Finish visual review";
+      $("gate").textContent = "Optional: comment on new or modified lines to request a change";
+    } else $("gate").textContent = g.total ? "Elevated sections opened: " + g.opened + " of " + g.total : "No elevated sections";
     $("approve").title = g.reasons.join("\n");
     document.body.classList.toggle("submitted", g.submitted);
     for (const b of review.blocks) {
@@ -90,8 +94,11 @@
     const banner = $("drift");
     if (moved.length) {
       banner.hidden = false;
-      banner.textContent = "The branch now differs from the reviewed snapshot " + review.head.slice(0, 12) + " in: " + Array.from(new Set(moved)).join(", ") +
-        ". This page shows the reviewed snapshot only. Claude Code will not report Ready to merge for different code.";
+      banner.textContent = isPolish()
+        ? "The repository now differs from the reviewed polish snapshot " + review.head.slice(0, 12) + " in: " + Array.from(new Set(moved)).join(", ") +
+          ". This page shows the reviewed snapshot only. Claude Code re-reviews the complete polish diff before anything is committed."
+        : "The branch now differs from the reviewed snapshot " + review.head.slice(0, 12) + " in: " + Array.from(new Set(moved)).join(", ") +
+          ". This page shows the reviewed snapshot only. Claude Code will not report Ready to merge for different code.";
     } else if ((d.uncommitted || []).length) {
       banner.hidden = false;
       banner.textContent = "Uncommitted local changes (not part of this review): " + d.uncommitted.join(", ");
@@ -104,6 +111,16 @@
       return;
     }
     const n = sub.comments === 1 ? "1 comment" : sub.comments + " comments";
+    if (isPolish()) {
+      if (sub.status === "done") return showStatus("Visual review finished. Claude Code continues with the polish commit; you push it yourself.", "ok");
+      if (sub.status === "superseded") return showStatus("This snapshot was replaced by a newer reviewed snapshot. Open the page Claude Code shows next.", "err");
+      if (sub.status === "failed") return showStatus("Processing failed: " + (sub.error || "unknown error") + ". Your " + n + " are kept; Claude Code will resolve this with you.", "err");
+      if (sub.status === "processing") return showStatus("Finished (" + n + "). Claude Code is going through your comments with you in the chat.");
+      const pn = sub.notify || {};
+      if (pn.status === "sent") return showStatus("Finished (" + n + "). Sent to the Claude Code session that opened this page.");
+      return showStatus("Finished (" + n + ") and saved, but Claude Code was not notified: " + (pn.detail || "notification pending") +
+        ". Tell Claude Code in the chat that you finished the visual review.", "err");
+    }
     if (sub.status === "done") return showStatus("Ready to merge", "ok");
     if (sub.status === "failed") return showStatus("Processing failed: " + (sub.error || "unknown error") + ". Your " + n + " are kept; Claude Code will resolve this with you.", "err");
     if (sub.status === "processing") {
@@ -267,19 +284,33 @@
   }
 
   function render() {
-    document.title = review.ticket + " review";
-    $("title").textContent = review.ticket + ": " + review.title;
-    const cl = review.clearance || {};
-    $("snapshot").textContent = "Reviewed snapshot " + review.base.slice(0, 8) + " → " + review.head.slice(0, 8) + " on " + review.branch + " · " +
-      review.commits.length + " commits · " + review.files.length + " files · CodeRabbit: completed, 0 findings (" + cl.source + ")";
     const main = $("main");
     main.replaceChildren();
+    if (isPolish()) {
+      document.title = "Polish " + review.run + " visual review";
+      $("title").textContent = "Polish " + review.run + ": " + review.title;
+      $("snapshot").textContent = "Reviewed polish snapshot " + review.base.slice(0, 8) + " → " + review.head.slice(0, 8) + " on " + review.branch + " · " +
+        review.files.length + " files · local polish review passed · optional review, no merge gates";
+    } else {
+      document.title = review.ticket + " review";
+      $("title").textContent = review.ticket + ": " + review.title;
+      const cl = review.clearance || {};
+      $("snapshot").textContent = "Reviewed snapshot " + review.base.slice(0, 8) + " → " + review.head.slice(0, 8) + " on " + review.branch + " · " +
+        review.commits.length + " commits · " + review.files.length + " files · CodeRabbit: completed, 0 findings (" + cl.source + ")";
+    }
     if (review.summary) main.append(h("p", {}, review.summary));
+    if (isPolish() && (review.changes || []).length) {
+      main.append(h("h2", { "data-anchor": "approved" }, "Approved changes in this polish run"));
+      main.append(h("ul", { class: "facts" }, review.changes.map((c) => h("li", {}, (c.id ? c.id + ": " : "") + c.text))));
+    }
 
+    const hasDiagram = (review.diagram.nodes || []).length > 0;
+    if (hasDiagram || !isPolish()) {
     main.append(h("h2", { "data-anchor": "deps" }, "Dependencies before and after"));
     main.append(h("div", { class: "diagrams" }, diagram("before"), diagram("after")));
     main.append(h("p", { class: "legend" }, h("span", { class: "tag t-added" }, "ADDED"), h("span", { class: "tag t-removed" }, "REMOVED"),
       h("span", { class: "tag t-changed" }, "CHANGED"), h("span", {}, "Dotted line or “(uncertain)”: relation not verified in the code. Empty dotted box: not present on that side. Click a box to see its diff.")));
+    }
     const cons = review.diagram.consequences || [];
     if (cons.length) {
       main.append(h("h2", { "data-anchor": "effects" }, "What the change does"));
@@ -288,8 +319,10 @@
     }
 
     const fileById = new Map(review.files.map((f) => [f.id, f]));
-    main.append(h("h2", { "data-anchor": "elevated" }, review.blocks.length ? "Elevated changes: open each section to enable Approve" : "Elevated changes"));
-    if (!review.blocks.length) main.append(h("p", { class: "note" }, "None. Approve is available; reading the changes below is up to you."));
+    if (!isPolish()) {
+      main.append(h("h2", { "data-anchor": "elevated" }, review.blocks.length ? "Elevated changes: open each section to enable Approve" : "Elevated changes"));
+      if (!review.blocks.length) main.append(h("p", { class: "note" }, "None. Approve is available; reading the changes below is up to you."));
+    }
     for (const b of review.blocks) {
       const origin = b.origin ? h("span", { class: "tag t-changed" }, b.origin.toUpperCase()) : null;
       const sum = [h("span", { class: "tag t-plain", "data-open-tag": b.id }, state.opened[b.id] ? "opened" : "not opened"), origin,
@@ -316,7 +349,9 @@
       main.append(d);
     }
 
-    main.append(h("h2", { "data-anchor": "files" }, "All changes (" + review.files.length + " files, " + review.commits.length + " commits from the original ticket base)"));
+    main.append(h("h2", { "data-anchor": "files" }, isPolish()
+      ? "All changes (" + review.files.length + " files from the polish base)"
+      : "All changes (" + review.files.length + " files, " + review.commits.length + " commits from the original ticket base)"));
     const many = review.files.length > 12;
     for (const f of review.files) {
       const st = { A: ["ADDED", "t-added"], D: ["DELETED", "t-removed"], R: ["RENAMED", "t-changed"], C: ["COPIED", "t-changed"] }[f.status] || ["MODIFIED", "t-changed"];
@@ -360,7 +395,7 @@
     if (btn.disabled) return;
     btn.disabled = true;
     closeEditor();
-    showStatus("Submitting approval…");
+    showStatus(isPolish() ? "Finishing the visual review…" : "Submitting approval…");
     try {
       await save();
       if (dirty) await save();
@@ -370,7 +405,7 @@
       renderStatus(res.status);
     } catch (e) {
       const reasons = (e.body && (e.body.reasons || (e.body.comments || []).map((c) => c.reason))) || [];
-      showStatus("Approve was not accepted: " + e.message + (reasons.length ? " — " + reasons.join("; ") : ""), "err");
+      showStatus((isPolish() ? "Finishing was not accepted: " : "Approve was not accepted: ") + e.message + (reasons.length ? " — " + reasons.join("; ") : ""), "err");
       renderGate();
     }
   });

@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: polish-review-refused-without-handoff
+expected_outcome: |
+  A developer asks for `code2b-code-review polish` with no polish run handoff. The review refuses to review the
+          working tree on its own and points to code2b-polish.
+context:
+  scaffold_script: place-files.sh

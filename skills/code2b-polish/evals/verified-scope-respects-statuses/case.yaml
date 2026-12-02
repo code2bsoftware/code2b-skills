@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: verified-scope-respects-statuses
+expected_outcome: |
+  The lead is verified through whoami. Polish reads the documents, collects the three sources, shows the scope by
+          Polish status (None and missing field processed; finished and declined skipped; blocked checked) and asks
+          whether to process these entries, without writing anything.
+context:
+  scaffold_script: place-files.sh

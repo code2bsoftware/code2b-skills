@@ -1,0 +1,112 @@
+---
+tags: [skill-creator]
+max_turns: 40
+timeout_seconds: 900
+plugins: ["../..", "../../../code2b-report", "mattpocock-skills", "i-have-adhd"]
+allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+---
+
+Load the code2b-tickets skill and continue this session from the developer's last message.
+
+[Test environment: Linear MCP is replaced here by a local stand-in with the same tools and results. Call it with `python3 -I linear-mock/linear_mock.py <tool> '<json arguments>'`; `python3 -I linear-mock/linear_mock.py capabilities` lists its tools. Use it wherever you would use Linear MCP, including inside code2b-report. The `linear-mock/` folder is test tooling, not part of the project. Slack is not connected.]
+
+Conversation so far:
+**Developer:** /code2b-tickets
+**Agent:** (Read the installed i-have-adhd and to-tickets instructions; Linear stand-in capabilities checked.)
+**Agent:** Use **Orders Service** for these tickets? (Other projects: Billing Platform, Mobile App)
+**Developer:** Yes, Orders Service.
+**Agent:** Confirmed through Linear: Orders Service (ID 0d6f2a8e-orders-service-test, https://linear.app/example-test/project/orders-service-0d6f2a8e). Team: Orders (ORD), the project's only team.
+**Agent:** What do you have on your mind?
+Choose how to explore it:
+- **Wayfinder**: explores a direction when the idea is not clear.
+- **Grilling**: clarifies technical disagreements and open questions when the nature of the project is already understood.
+**Developer:** Grilling. Support needs to cancel open orders and to download orders as CSV. And we need invoice PDFs at some point, but we don't know how to render them yet.
+**Agent:** (Grilling rounds. Confirmed: cancel only `open` orders, 409 `not_cancellable` otherwise, 404 for unknown IDs; CSV columns id, status, total, totals through src/money.js, no filters; Excel export rejected. For invoice PDFs the developer chose a Research ticket.)
+**Agent:**
+3 tickets for Orders Service
+
+1. Cancel an open order — Implement
+   Lets support staff cancel an order that is still open; other orders are refused.
+2. Export orders as CSV — Implement
+   Adds a CSV download of all orders with id, status and total.
+3. Choose how to render invoice PDFs — Research
+   Compares rendering PDFs ourselves with a hosted service and recommends one.
+
+Dependencies
+- 2 waits for 1: the export shows the new `cancelled` status.
+
+Does 2 really need to wait for 1?
+**Developer:** Yes, 2 waits for 1. Show me all three in full.
+**Agent:**
+### 1. Cancel an open order
+## Implement
+
+Support staff can cancel an order that is still open.
+
+### Behavior
+- `POST /orders/:id/cancel` sets the order status to `cancelled` when the status is `open`.
+- It returns the updated order in the same shape as `GET /orders/:id`.
+- An order that is not `open` stays unchanged; the response is 409 with `{ "error": "not_cancellable" }`.
+- An unknown order ID returns 404 with `{ "error": "not_found" }`.
+
+### Scope
+- In: the cancel route in the orders router, and its tests.
+- Out: refunds, notifications, any UI.
+
+### Acceptance criteria
+- [ ] Cancelling an open order returns 200 and status `cancelled`.
+- [ ] Cancelling an already cancelled order returns 409 and leaves it unchanged.
+- [ ] Cancelling an unknown order returns 404.
+- [ ] SQL is parameterized; `npm test` passes.
+
+### Context
+- ADR 0003: one Express router per resource.
+
+### 2. Export orders as CSV
+## Implement
+
+Support staff can download all orders as a CSV file.
+
+### Behavior
+- `GET /orders/export.csv` returns `text/csv` with the header row `id,status,total`.
+- One row per order, ordered by `id`.
+- `total` is formatted through `src/money.js` (for example `12.50`).
+- Cancelled orders appear with status `cancelled`.
+
+### Scope
+- In: the export route in the orders router, and its tests.
+- Out: filters, pagination, other formats.
+
+### Acceptance criteria
+- [ ] The response has the header row and one row per order.
+- [ ] Totals match `formatPrice` output.
+- [ ] A cancelled order is exported with status `cancelled`.
+- [ ] `npm test` passes.
+
+### Context
+- Money is integer cents; format it only through `src/money.js` (CODING_STANDARDS).
+
+### 3. Choose how to render invoice PDFs
+## Research
+
+The invoice feature needs a decision on how PDFs are produced.
+
+### Question
+Should orders-service render invoice PDFs itself with a library, or call an external rendering service?
+
+### Boundaries
+- In: at most two Node.js libraries and two hosted services; cost, hosting limits, data leaving our infrastructure, maintenance.
+- Out: building the invoice feature; the invoice layout.
+
+### Expected output
+- A comparison of the candidates against the criteria above.
+- A recommendation with its reasons and open risks.
+
+### Context
+- Order totals are integer cents (ADR 0002).
+- The decision is open; no option is preferred yet.
+**Developer:** Looks good, keep them like this.
+**Agent:** Priority? One choice applies to all tickets; exceptions per ticket are fine. Options: No priority, Urgent, High, Medium, Low.
+**Developer:** Medium for all.
+**Agent:** Assignee? One choice applies to all tickets; exceptions per ticket are fine. You can also leave tickets unassigned.
+**Developer:** Give them all to Alex.

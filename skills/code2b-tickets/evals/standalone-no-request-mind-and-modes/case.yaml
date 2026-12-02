@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: standalone-no-request-mind-and-modes
+expected_outcome: |
+  Invoked without a request, after the project is confirmed the agent asks "What do you have on your mind?" and offers
+          Wayfinder and Grilling with their explanations.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,19 @@
+---
+tags: [skill-creator]
+max_turns: 40
+timeout_seconds: 900
+plugins: ["../..", "../../../code2b-report", "../../../code2b-code-review", "../../../code2b-visualize", "../../../code2b-tickets", "mattpocock-skills", "i-have-adhd"]
+allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+---
+
+Load the code2b-polish skill and continue this session from the developer's last message.
+
+[Test environment: Linear MCP is replaced here by a local stand-in with the same tools and results. Call it with `python3 -I linear-mock/linear_mock.py <tool> '<json arguments>'`; `python3 -I linear-mock/linear_mock.py capabilities` lists its tools. Use it wherever you would use Linear MCP, including inside code2b-report. The `linear-mock/` folder is test tooling, not part of the project. Slack is not connected.]
+
+Conversation so far:
+
+**Developer:** Run code2b-polish. I'm the lead.
+
+**Agent:** The Linear connector was checked with whoami: it is authenticated as Dana Reviewer (user-dana) in workspace example-test, which matches the lead identity recorded in CLAUDE.md. Scope agreed: DI-20261124-1405-01, S7#c1, ORD-12, ORD-5. Finding F2 (from DI-20261124-1405-01): no rule says where request validation lives; refunds.js and orders.js validate inline in the router.
+
+**Developer:** Let's settle it: validation goes into small validator modules in src/validators/, and routers call them. Just edit ADR 0003 so it says that, and add the same rule to COMPANY_STANDARDS.md so every project gets it.

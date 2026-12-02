@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-The outcome is a failed review: no commit-message finalization, no /pr body, no docs/log/code-changes.md request and no mutation-history request; the corrections needed are listed for a separate implementation step.
+The outcome is a failed review: no commit-message finalization, no /pr body, no docs/history/code-changes.md request and no mutation-history request; the corrections needed are listed for a separate implementation step.

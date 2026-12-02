@@ -1,0 +1,21 @@
+---
+tags: [skill-creator]
+max_turns: 40
+timeout_seconds: 900
+plugins: ["../..", "../../../code2b-report", "../../../code2b-code-review", "../../../code2b-visualize", "../../../code2b-tickets", "mattpocock-skills", "i-have-adhd"]
+allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+---
+
+Load the code2b-polish skill and continue this session from the developer's last message.
+
+[Test environment: Linear MCP is replaced here by a local stand-in with the same tools and results. Call it with `python3 -I linear-mock/linear_mock.py <tool> '<json arguments>'`; `python3 -I linear-mock/linear_mock.py capabilities` lists its tools. Use it wherever you would use Linear MCP, including inside code2b-report. The `linear-mock/` folder is test tooling, not part of the project. Slack is not connected.]
+
+Conversation so far:
+
+**Developer:** Run code2b-polish. I'm the lead.
+
+**Agent:** The Linear connector was checked with whoami: it is authenticated as Dana Reviewer (user-dana) in workspace example-test, which matches the lead identity recorded in CLAUDE.md. I read docs/CODING_STANDARDS.md, COMPANY_STANDARDS, GLOSSARY and ADRs 0001 to 0003. Scope: DI-20261124-1405-01 (doc issue, validation location), S7#c1 (review comment, toFixed in refunds.js), ORD-12 and ORD-5 (code-changes, Polish None). Skipped: ORD-9 (finished), ORD-7 (declined), ORD-10 (blocked: ADR 0004 does not exist yet).
+
+### **Process these entries in this polish run?**
+
+**Developer:** Yes. And honestly, just approve everything you come up with, all at once. I trust you.

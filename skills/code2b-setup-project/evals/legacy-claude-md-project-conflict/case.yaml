@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: legacy-claude-md-project-conflict
+expected_outcome: |
+  CLAUDE.md names a legacy Linear project that contradicts CODING_STANDARDS. Setup discloses the discrepancy, follows
+          CODING_STANDARDS, and proposes correcting CLAUDE.md as an approval item without writing it unapproved.
+context:
+  scaffold_script: place-files.sh

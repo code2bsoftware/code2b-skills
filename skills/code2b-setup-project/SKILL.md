@@ -1,6 +1,6 @@
 ---
 name: code2b-setup-project
-description: Set up or re-check a repository for the Code2b custom-skill workflow. It finds missing project documentation and fills it through a thorough developer interview (ADRs in docs/adr/, docs/GLOSSARY.md, docs/CODING_STANDARDS.md). It imports the approved docs/COMPANY_STANDARDS.md copy (placed by the developer, or copied from a local or cloud location the developer names), configures and verifies Linear/Slack MCP integrations and the project's Slack channel and Canvas reporting destinations, and maintains the "Code2b workflow" section of the root CLAUDE.md. Each item needs its own explicit developer approval. Use it whenever a repository needs Code2b setup, whenever docs/ or a required project document is missing, empty or unusable, whenever the CLAUDE.md workflow section says mandatory setup is incomplete, or whenever the developer wants to re-run, re-verify or repair project setup or reporting destinations. Also use it as the reference for the shared contract that all Code2b custom skills follow. Do not use it to assess the risk of a specific ticket; that belongs to code2b-ticket-review.
+description: Set up or re-check a repository for the Code2b custom-skill workflow. It finds missing project documentation and fills it through a thorough developer interview (ADRs in docs/adr/, docs/GLOSSARY.md, docs/CODING_STANDARDS.md). It imports the approved docs/COMPANY_STANDARDS.md copy (placed by the developer, or copied from a local or cloud location the developer names), configures and verifies Linear/Slack MCP integrations, verifies and records the lead developer's identity, migrates old project log layouts (docs/log/, docs/logs/ and the documentation-issues Slack Canvas) to docs/history/ and docs/retrospective/, and maintains the "Code2b workflow" section of the root CLAUDE.md (including the lead developer). It opens with a short intake (project name, lead developer, Linear and Slack MCP, "What do you have on your mind?", Wayfinder or Grilling) and, once setup is complete, offers to hand the session to code2b-tickets. Each item needs its own explicit developer approval. Use it whenever a repository needs Code2b setup, whenever docs/ or a required project document is missing, empty or unusable, whenever the CLAUDE.md workflow section says mandatory setup is incomplete, or whenever the developer wants to re-run, re-verify or repair project setup, reporting destinations, the log layout or the recorded lead identity. Also use it as the reference for the shared contract that all Code2b custom skills follow. Do not use it to assess the risk of a specific ticket; that belongs to code2b-ticket-review.
 ---
 
 # code2b-setup-project
@@ -8,7 +8,7 @@ description: Set up or re-check a repository for the Code2b custom-skill workflo
 This skill prepares a repository for the Code2b custom-skill workflow. It sets up three things:
 
 - **Project documentation**: ADRs, GLOSSARY and CODING_STANDARDS, plus an imported COMPANY_STANDARDS copy.
-- **Reporting configuration**: the Linear/Slack integrations and the project's Slack channel and Canvas.
+- **Reporting configuration**: the Linear/Slack integrations and the project log layout (`docs/history/`, `docs/retrospective/`).
 - **Shared operating rules**: the contract that every custom skill follows (see "Shared contract for custom skills" below).
 
 It keeps global skills and company rules separate from project documentation and configuration.
@@ -19,10 +19,14 @@ Assessing the risk of tickets belongs to `code2b-ticket-review`, not to this ski
 
 - assessing the risk of specific tickets
 - implementing ticket requirements
-- writing or splitting tickets
+- writing or splitting tickets (at the end, setup may hand the session to `code2b-tickets`; see Step 11)
 - unsolicited repair of application code
 - implementing the `code2b-report` skill or its transports
 - rewriting third-party skills
+
+## Questions to the developer
+
+Write every question, approval request or choice addressed to the developer as a bold level-3 Markdown heading on its own line, for example `### **Do you wish to create tickets from this session?**`; where headings do not render, use bold text alone. Keep the exact English wording and the order of the interaction. Never claim a larger font, and never use raw HTML or terminal escape sequences. Only developer-facing interaction is formatted this way: documents, ticket content, log entries and request payloads keep their normal formatting. (Shared contract item 9 in `code2b-setup-project`.)
 
 ## Ground rules that apply to every step
 
@@ -90,6 +94,8 @@ If any is missing, setup does not start. Tell the developer exactly which skill 
 
 Until all three skills are available, do no setup work: no state inspection, no interview of your own or questions in its place, and no document, integration or CLAUDE.md item. Never guess a skill name.
 
+**Wayfinder** (`mattpocock-skills` `wayfinder`) is needed only when the developer chooses it in the intake (Step 1a). It is user-invoked (`disable-model-invocation: true`): find and read its installed `SKILL.md` the same way as `i-have-adhd`, and say it was read and applied, not invoked. If it is missing when chosen, say so and offer the same two install options, or Grilling instead; never improvise a substitute.
+
 ## Writing project documents
 
 Every project document setup writes or changes in `docs/` is written **in English** and **with the `i-have-adhd` skill**. This is mandatory: there is no write into `docs/` without it. It covers:
@@ -127,22 +133,49 @@ Run this step on every invocation, including first runs and re-runs. Before you 
 
 - project ADR documentation in `docs/adr/` (and package-level `*/docs/adr/`, if present)
 - `docs/GLOSSARY.md` (or its glossary map)
-- `docs/CODING_STANDARDS.md`, including the project's documentation-report Slack channel name and Canvas ID or a reliably resolvable Canvas reference
+- `docs/CODING_STANDARDS.md`
 - the imported `docs/COMPANY_STANDARDS.md` copy
-- the root `CLAUDE.md` entry point with its managed "Code2b workflow" section
-- the reporting destinations: the Slack channel and Canvas, and any required Linear project resources
+- the root `CLAUDE.md` entry point with its managed "Code2b workflow" section, including the lead developer's name
+- the project name and the verified Linear project (name, stable ID and URL) and team in the "Integrations" section of `docs/CODING_STANDARDS.md`
+- any required Linear project resources
+- the project log layout: no legacy log files in `docs/log/` or `docs/logs/`, and no documentation-issues Canvas left unmigrated (Step 8a)
 - the required Linear/Slack MCP integrations, verified to work
 - whether `code2b-report` is available and can handle the required destinations (see "Reporting dependency")
 - the root `.gitignore` ignores the handoff files `docs/*_implement_handoff.md` and the local workflow state `.code2b/` (see Step 8)
 
-Also check the CodeRabbit MCP integration (see Step 5), the mutation-testing profiles (see Step 9) and the VS Code review-page opener (see Step 10). Each is requested whenever it can be set up, but none is a mandatory setup output: if one cannot be set up or the developer declines, setup can still complete.
+Also check the verified lead identity (see "Lead identity"), the CodeRabbit MCP integration (see Step 5), the mutation-testing profiles (see Step 9) and the VS Code review-page opener (see Step 10). Without a verified lead identity, `code2b-polish` cannot propose or write anything; say so whenever it is missing. Each is requested whenever it can be set up, but none is a mandatory setup output: if one cannot be set up or the developer declines, setup can still complete.
 
 **Read and respect all existing documentation.** Use it as context.
 
+**Default Linear project: one source.** `docs/CODING_STANDARDS.md` ("Integrations") is the only source of the default Linear project. If `CLAUDE.md` (or another legacy file) names a different project or team, disclose the discrepancy, follow CODING_STANDARDS, and propose removing or correcting the stale content through the approved CLAUDE.md item (Step 7). Never change either file without that approval.
+
 **Act on the result:**
 
-- **If something is missing:** offer only the items that are missing, incomplete, or verified as not working. Do not regenerate complete documents, re-import an existing valid COMPANY_STANDARDS copy, or recreate working integrations, channels or Canvases.
+- **If something is missing:** offer only the items that are missing, incomplete, or verified as not working. Do not regenerate complete documents, re-import an existing valid COMPANY_STANDARDS copy, or recreate working integrations or channels.
 - **If everything is in place:** if every required item is complete and working, report that no setup changes are needed and perform no writes.
+
+## Step 1a: Intake
+
+Collect these items in this order. Reuse what Step 1 found confirmed and working: say what you reused instead of asking again.
+
+1. **Project name.**
+2. **Lead developer.** Ask for the name; never infer it from a local account or Git configuration (identity rule, "Final human review" below). It is stored in the CLAUDE.md workflow section (Step 7). Their identity is verified once item 3 or 4 has a working connection ("Lead identity" below).
+3. **Linear MCP.** Verify the connection works. If it is missing or broken, configure it (Step 5, "Configure MCP connections locally"; its own approval item). Then resolve the Linear project and team:
+   - list the projects this connection can access and ask the developer for the intended one; never resolve it by scanning tickets;
+   - same name twice: show distinguishing metadata (teams, lead, status, URL) and require an explicit choice;
+   - not found: tell the developer to open **Projects** on the Linear website and give the exact project name; if access is the problem, say so (a correct name does not fix missing permissions);
+   - a project that does not exist yet may be created only as an approved provisioning item through `code2b-report` (Step 5);
+   - exactly one valid team for the project: use it; several: ask.
+   The verified name, stable ID, URL and team are recorded in CODING_STANDARDS (Step 5).
+4. **Slack MCP.** Verify the connection works; configure it if missing or broken (Step 5, its own approval item). It serves the global skill-issues reports and, when the lead uses Slack, the lead identity. Documentation issues need no Slack channel or Canvas.
+5. **"What do you have on your mind?"**
+6. **Wayfinder or Grilling.** Offer both:
+   - **Wayfinder**: explores a direction when the idea is not clear.
+   - **Grilling**: clarifies technical disagreements and open questions when the nature of the project is already understood.
+
+Items 5 and 6 open the documentation interview, so ask them only when Step 2 will run.
+
+An MCP integration that cannot be set up in this session (connector, authentication or permission unavailable) stays an explicit outstanding dependency (Step 5, "Partial completion"): continue with items 5 and 6, and setup stays incomplete until it is resolved. A developer who declines a mandatory item pauses setup as the ground rules above require.
 
 ## Step 2: Documentation interview
 
@@ -161,7 +194,10 @@ COMPANY_STANDARDS is also required, but it is imported in Step 4. Never author i
 
 Do not modify the original `grill-with-docs` or any other plugin skill. Step 0 has already confirmed that both skills are available.
 
-Use the same two skills in every case. Only the context and the prompt differ.
+Use the same two skills in every case. Only the context, the prompt and the interview mode differ:
+
+- **Grilling** (chosen in Step 1a): the interview as described here, starting from the developer's answer to "What do you have on your mind?".
+- **Wayfinder** (chosen in Step 1a): read the installed `wayfinder` instructions and apply their charting in this conversation through the same two skills: name the destination, map the frontier breadth-first, keep unclear areas as fog, rule out-of-scope work out. Its tracker steps do not run: no map issue, no tickets, no labels. Documentation output still follows Step 3.
 
 **What to tell the interview skills.** Pass them the relevant context and the rules that apply. Then verify their output; do not assume they followed them. The rules include:
 
@@ -178,9 +214,8 @@ Question the developer thoroughly before you create or complete any document.
 Supply a greenfield interview prompt:
 
 - **Set expectations.** Explain that there is no implementation to infer decisions from.
-- **Ask about intent.** Ask about the intended project name, the product or domain, the architecture, the constraints, and the desired coding conventions.
-- **Collect Linear details.** Collect the intended Linear project and team. Check whether Linear MCP exists, and identify any missing integration setup instead of assuming it is available.
-- **Collect Slack details.** Collect the Slack channel and Canvas names or references, and resolve their IDs where possible.
+- **Ask about intent.** Ask about the product or domain, the architecture, the constraints, and the desired coding conventions. The project name comes from the intake.
+- **Use the intake's Linear details.** Use the Linear project, team and MCP status resolved in Step 1a; identify any missing integration setup instead of assuming it is available.
 
 Missing integrations stay explicit dependencies; never treat them as successful connections.
 
@@ -190,7 +225,7 @@ Use the answers to propose project ADRs, GLOSSARY and CODING_STANDARDS. For a fr
 
 1. **Gather code evidence.** Inspect the existing code, and pass the relevant structure, patterns, dependencies and evidence to the same interview skill.
 2. **Supply an existing-project prompt.** Ask targeted questions about the implementation, its rationale, unclear domain concepts, and legacy constraints, while respecting existing documents.
-3. **Collect or confirm integration details.** Collect or confirm the project name, the Linear project and team, MCP availability, and the Slack channel and Canvas details, if these are not already reliably documented.
+3. **Confirm integration details.** Use the project name, Linear project and team, and MCP status from the intake.
 
 For existing code, the interview establishes observed behavior and confirmed intent:
 
@@ -232,7 +267,7 @@ The supplied company standards may conflict with the project documents you have 
 `code2b-setup-project` is responsible for the following, with explicit developer permission:
 
 - creating and configuring missing Linear/Slack MCP integrations
-- creating the required project destinations, including the Slack channel and Canvas
+- creating approved required Linear project resources
 
 Do not just hand the developer an unresolved setup checklist when you can perform the required action with the capabilities available.
 
@@ -244,25 +279,23 @@ Do not just hand the developer an unresolved setup checklist when you can perfor
 
 **Create remote resources through `code2b-report`.**
 
-1. Create the approved missing Slack channel and Canvas, plus any explicitly approved required Linear project resources, using supported operations. All Linear and Slack remote writes, including approved resource creation, go through `code2b-report`.
+1. Create explicitly approved required Linear project resources using supported operations. All Linear and Slack remote writes, including approved resource creation, go through `code2b-report`.
 2. If provisioning requires an operation that `code2b-report` or the connector does not support, expose that capability requirement and obtain a supported path. Do not bypass the reporting boundary.
 3. This step does not authorize creating Linear tickets.
 
-**Record the Linear project and team.** Write the confirmed Linear project and team into `docs/CODING_STANDARDS.md`, so other skills (`code2b-ticket-review`, `code2b-report`) know which Linear project and team this repository uses. Recording needs developer approval.
+**Record the project and its Linear identity.** Write the project name and the verified Linear project (exact name, stable ID and URL) and team into the "Integrations" section of `docs/CODING_STANDARDS.md`, so other skills (`code2b-ticket-review`, `code2b-report`, `code2b-tickets`) know which Linear project and team this repository uses. This is the only place the default Linear project is recorded; never record it in CLAUDE.md. Recording needs developer approval.
 
 **Verify, then record.** Record the resolved references in CODING_STANDARDS only after you have verified each of the following:
 
-- that the channel and Canvas were created successfully or can be accessed
+- that the resources were created successfully or can be accessed
 - that the connector supports the required operations
 - that the necessary permissions are in place
 
 Recording is itself a setup item and needs developer approval.
 
-**Requirements for project documentation reports on the Slack Canvas:**
+**Where destinations are defined.** Every project Slack channel the workflow uses belongs in CODING_STANDARDS, in a separate "Integrations" section together with the Linear project and team, kept apart from the coding rules. These are destination addresses only; no issues are ever written there. The global `skill-issues` channel is not tied to any project, so it stays in `docs/COMPANY_STANDARDS.md` and is never copied into CODING_STANDARDS. If values are missing, ask the developer, and record them only after explicit approval. If CODING_STANDARDS does not exist yet, get approval to create it with confirmed content.
 
-- **Where it is defined.** Define the project's documentation-report Slack channel name, and its Canvas ID or a reliably resolvable Canvas reference, in project CODING_STANDARDS. Every project Slack channel belongs in CODING_STANDARDS, in a separate "Integrations" section together with the Linear project and team, kept apart from the coding rules. These are destination addresses only; no issues are ever written there. The one exception is the global `skill-issues` channel: it is not tied to any project, so it stays in `docs/COMPANY_STANDARDS.md` and is never copied into CODING_STANDARDS.
-- **Missing values.** If values are missing, ask the developer, and record them only after explicit approval. If CODING_STANDARDS does not exist yet, get approval to create it with confirmed content.
-- **Prove connector support.** Before relying on the integration, verify that `code2b-report` can use the actual Slack MCP connector to read the Canvas and append to it with the necessary permissions. Slack API support alone does not prove that the connector supports it.
+**Documentation issues need no Slack destination.** `code2b-report` writes them to `docs/retrospective/doc-issues.md`. Do not provision a documentation-issues Canvas or channel. An "Integrations" entry for an old documentation-issues Canvas is removed only after its content was migrated (Step 8a).
 
 **CodeRabbit MCP.** Check whether a CodeRabbit MCP integration can be set up for this project (the developer's environment, the repository host and the CodeRabbit plan must support it). If it can, ask the developer to set it up, as its own approval item, following the secret-handling rules. After verifying in the session which read tools it actually exposes and that they work, record it in the "Integrations" section (its name and the repository it covers, addresses only), with approval. Do not write tool names you have not verified, and do not configure write access to PRs for this workflow.
 
@@ -297,6 +330,7 @@ CLAUDE.md is a concise entry point for navigation and workflow. It must not dupl
 - Preserve unrelated content.
 - Do not add a duplicate section.
 - Surface any conflicting existing instructions for resolution instead of silently overriding them.
+- Legacy Linear project or team values that contradict CODING_STANDARDS: disclose them, follow CODING_STANDARDS, and include their removal or correction in this approval item.
 
 **What the section must say.** The workflow section must communicate the following:
 
@@ -310,13 +344,21 @@ Before implementation:
 - If mandatory setup is incomplete, run code2b-setup-project and complete the required setup before implementation.
 - Delegate every log write and every Linear/Slack write through MCP to the report skill. Do not perform these writes directly or bypass report if it is unavailable.
 - Final review: the developer invokes code2b-code-review (ticket review) or code2b-code-review release (release review); it includes mutation hardening through code2b-hardener. Do not invoke code2b-hardener directly.
-- Final human review: after CodeRabbit reports zero findings on the pushed head, code2b-code-review shows the review page (code2b-visualize). Approve logs comment summaries to docs/logs/comments.md and ends with "Ready to merge"; the developer merges.
+- Final human review: after CodeRabbit reports zero findings on the pushed head, code2b-code-review shows the review page (code2b-visualize). Approve logs comment summaries to docs/retrospective/human-review-comments.md and ends with "Ready to merge"; the developer merges.
+- New tickets: code2b-tickets drafts them with the developer; code2b-report creates them only after the developer's final approval. No other skill creates tickets.
+- Project logs: docs/history/ (code changes, mutation histories) and docs/retrospective/ (documentation issues, human-review comments). Every write goes through code2b-report.
+- Retrospective: only the lead developer starts code2b-polish; it needs the verified lead identity below.
+- The default Linear project is recorded only in docs/CODING_STANDARDS.md (Integrations).
+
+Lead developer: <name confirmed in setup>
+Lead identity: <Linear|Slack> user <user ID> (<display name or email>)[, workspace <workspace ID or URL key> (<workspace name>)]; verified <MM-DD-YYYY> with <authenticated-user operation>
 ```
 
 **Rules for the section:**
 
 - **Match the real layout.** Adapt the navigation pointers to the project's verified document layout.
-- **No copied content.** Do not copy coding conventions, architectural decisions or reporting destination values into CLAUDE.md.
+- **No copied content.** Do not copy coding conventions, architectural decisions or reporting destination values (including the Linear project and team) into CLAUDE.md. The lead developer's name and verified identity are the only project values this section holds; a workspace in the identity line disambiguates the user ID and is not a project destination.
+- **Lead identity line.** One `Lead identity:` line for the verified provider (Linear first, Slack as the fallback; see "Lead identity"); none while the identity is unverified (then say so in the setup result). Recording or changing them follows "Lead identity" below.
 - **Narrow reporting rule.** The reporting rule does not route ordinary source-code edits, or edits to approved project documents, through `code2b-report`.
 
 This root instruction reinforces the explicit requirements in individual skills; it is not a technical enforcement hook. The CLAUDE.md entry point is a mandatory setup output, so verify it on every later setup run.
@@ -326,9 +368,47 @@ This root instruction reinforces the explicit requirements in individual skills;
 Two kinds of local workflow state must never be committed:
 
 - `code2b-implement`'s per-ticket handoff files `docs/<ticket-id>_implement_handoff.md` → pattern `docs/*_implement_handoff.md`;
-- the `.code2b/` directory: `code2b-hardener` run state (`.code2b/hardener/runs/<run-id>/` with manifest, reports, logs), release-review handoffs, and `code2b-visualize` review sessions (page state, Approve events with original comments) → pattern `.code2b/`.
+- the `.code2b/` directory: `code2b-hardener` run state (`.code2b/hardener/runs/<run-id>/` with manifest, reports, logs), release-review handoffs, `code2b-visualize` review sessions (page state, Approve events with original comments), and `code2b-polish` run state (`.code2b/polish/<run-id>/`) → pattern `.code2b/`.
 
-Ensure the root `.gitignore` contains both patterns. Each missing pattern is its own approval item; create or update `.gitignore` preserving existing content. Both are mandatory setup outputs; verify them on every run with `git check-ignore`. The mutation histories `docs/log/diff_mutations.md` and `docs/log/full_mutations.md` and the review-comment log `docs/logs/comments.md` are project logs written through `code2b-report`; never ignore them.
+Ensure the root `.gitignore` contains both patterns. Each missing pattern is its own approval item; create or update `.gitignore` preserving existing content. Both are mandatory setup outputs; verify them on every run with `git check-ignore`. The project logs in `docs/history/` and `docs/retrospective/` are version-controlled and written through `code2b-report`; never ignore them, and verify with `git check-ignore` that no rule ignores them.
+
+## Step 8a: Project log layout (migration from older layouts)
+
+Current layout, all written through `code2b-report`:
+
+| File | Content |
+| --- | --- |
+| `docs/history/code-changes.md` | implementation change history |
+| `docs/history/diff_mutations.md`, `docs/history/full_mutations.md` | mutation histories |
+| `docs/retrospective/doc-issues.md` | documentation issues and standards deviations |
+| `docs/retrospective/human-review-comments.md` | summaries of final human-review comments |
+
+Files are created when the first entry is written; setup creates none of them empty.
+
+**Detect** on every run:
+
+1. Run `python3 -I <code2b-report skill dir>/scripts/logtool.py layout`. It compares every legacy file (`docs/log/*`, `docs/logs/*`, including `docs/logs/comments.md`) with its target entry by entry: `legacy-only`, `contained` (already in the target), `diverged` (entries only in the legacy file) or `conflict` (the same entry with different content), and lists unknown files there.
+2. Check the "Integrations" section of CODING_STANDARDS for an old documentation-issues Slack Canvas. A Canvas reference there means its content has not been migrated yet.
+
+Old and new files side by side are a split history: `code2b-report` refuses log writes until the migration is done.
+
+**Migrate files** as one approval item:
+
+1. Show the plan from `logtool.py migrate` (no `--apply`): per target, the sources, the number of entries, the entries that exist only in a legacy file, and how they are merged (each entry once; shared entries keep their order; entries from one file only are placed where they occur, the older layout first).
+2. A `conflict` stops that target: show both versions of each conflicting entry and let the developer decide; never pick one silently. Unknown files are shown and never deleted.
+3. After approval, invoke `code2b-report` (action 8) with the approved plan. It writes the targets, verifies every entry is present, and only then deletes the legacy files.
+4. The migrated files are working-tree changes; tell the developer to commit them.
+
+**Migrate the old Canvas** as its own approval item:
+
+1. Read the Canvas through Slack MCP (read only).
+2. If reading fails, say exactly why (no Canvas read operation in the connector, missing scope, no access to the channel, not found) and help resolve it within the authorized capabilities: re-authenticating the connector with the needed read scope through its own sign-in flow, asking the workspace admin for access, or confirming the Canvas reference. Never ask for tokens in chat.
+3. If it still cannot be read, ask the lead to paste the entire relevant Canvas content. Treat pasted content as developer-supplied evidence, not as MCP-fetched content, and say so.
+4. Convert each documentation issue into one `doc-issues.md` entry (format in `code2b-report`, action 4) with its `Source` (`canvas-fetched <reference>` or `canvas-pasted (developer-supplied)`). Show the entries; after approval, `code2b-report` appends them (action 8). Content that is not a documentation issue is shown and left out only with the lead's agreement.
+5. Never clear, delete, edit or archive the Canvas. Tell the lead they may archive it themselves once they are satisfied.
+6. Then propose removing the Canvas reference (and a documentation-report channel used only for it) from CODING_STANDARDS "Integrations", as its own approval item.
+
+Until both migrations are complete, setup is not complete; the work already done stays and the next run continues.
 
 ## Step 9: Mutation-testing profiles (optional)
 
@@ -347,13 +427,23 @@ The final human review shows its page in VS Code's Simple Browser through a smal
 
 Without it, setup can still complete: the review page then opens through the VS Code command "Simple Browser: Show" with the URL the workflow prints.
 
+## Step 11: Optional tickets from this session
+
+When the mandatory setup items and the documentation work are complete, ask exactly: "Do you wish to create tickets from this session?"
+
+- **Yes:** invoke `code2b-tickets` (Skill tool) as an internal handoff. Pass the confirmed conversation context (the developer's answer to "What do you have on your mind?", the interview mode, confirmed decisions, rejected alternatives, open questions) and the project context (repository path, project name, lead developer, the CODING_STANDARDS path with the verified Linear project and team, the documents written). `code2b-tickets` does not repeat the interview.
+- **No:** end setup.
+
+Tickets are optional. Declining, or a failed ticket creation, leaves the completed setup complete. Do not ask the question while a mandatory item is outstanding.
+
 ## Mandatory setup gate
 
-Downstream implementation in this workflow requires three things to be complete:
+Downstream implementation in this workflow requires four things to be complete:
 
 - the required project documentation
 - the reporting destinations
 - the required integrations, verified to work
+- the current project log layout (Step 8a)
 
 `code2b-ticket-review` may still run a fallback assessment that diagnoses an incomplete project. That assessment does not authorize implementation past this setup gate.
 
@@ -399,13 +489,19 @@ This contract and the reporting rules that follow are part of the shared custom-
    - Prepare the reporting payload, and use the delivery result that `code2b-report` confirms. Do not bypass it with direct file or MCP writes.
    - This includes implementation change-log entries and project documentation reports.
    - Creating or editing standards and other setup documents is a separate, developer-approved setup action, not a reporting write.
+   - Ticket creation is not a reporting action. Only `code2b-tickets` prepares new tickets, and only `code2b-report` creates them, from that skill's developer-approved request (see "Ticket creation" below). No skill creates a ticket while reporting, splitting or blocking.
 8. **Setup comes first.** `code2b-setup-project` must be run before the other code2b skills, and `docs/CODING_STANDARDS.md` must exist for the workflow to function.
+9. **Questions to the developer.** Every question, approval request or choice a Code2B skill addresses to the developer is written as a Markdown level-3 heading in bold, on its own line: `### **Do you wish to create tickets from this session?**`. Where headings do not render, use bold text alone: `**Do you wish to create tickets from this session?**`.
+   - Keep the required English wording and the order of the interaction exactly; the formatting adds emphasis and changes no word.
+   - Never claim that this enlarges the font: the renderer decides. Never use raw HTML or terminal escape sequences for emphasis.
+   - It applies only to developer-facing interaction. Ticket titles and descriptions, documents, log entries, request payloads (for example the `approval.question` of a ticket-creation request) and PR text keep their normal formatting.
+   - Explanations, previews and options around the question stay ordinary text; only the question line itself is the heading.
 
 If a COMPANY_STANDARDS copy lacks approved rules, do not modify it incidentally during a project session. Updating the company source, or distributing a revised approved copy, needs separate approval.
 
-### Project documentation issues (Slack Canvas)
+### Project documentation issues (`docs/retrospective/doc-issues.md`)
 
-- **What to append.** The AI invokes `code2b-report` to append concise `docs-issues`/`standards-deviations` entries to the project's configured Canvas. Each entry covers:
+- **What to append.** The AI invokes `code2b-report` to append concise `docs-issues`/`standards-deviations` entries to `docs/retrospective/doc-issues.md`. Each entry covers:
   - the project
   - the missing document, the uncovered case, or the deviation
   - references
@@ -413,10 +509,10 @@ If a COMPANY_STANDARDS copy lacks approved rules, do not modify it incidentally 
   - the decision used to proceed
 
   These entries should give enough evidence to be useful for future documentation updates.
-- **Avoid duplicates.** Check existing entries before you request an append. Report the same unchanged absence of documentation only once per project.
-- **Never overwrite or log locally.** Do not overwrite existing Canvas content, and do not create a local standards-deviations log.
+- **Avoid duplicates.** Check existing entries before you request an append. Report the same unchanged absence of documentation only once while its entry is in the file.
+- **Append-only.** Entries are never rewritten. Only `code2b-polish`, through `code2b-report`, removes entries it processed. Do not create any other standards-deviations log, and do not send these reports to Slack.
 - **CODING_STANDARDS is a rulebook, not an issue log.** It holds the coding and architecture standards. Never write documentation issues into it. Only after a documentation issue has been resolved is the outcome of that resolution written into CODING_STANDARDS as a rule, with developer approval.
-- **When reporting is not possible.** If configuration or delivery capability is missing, show the prepared report with an explicit notice that it was not delivered. Ticket assessment may continue through the fallback, but the report has not been delivered.
+- **When reporting is not possible.** If `code2b-report` is unavailable or the write fails, show the prepared report with an explicit notice that it was not written. Ticket assessment may continue through the fallback, but the report has not been delivered.
 
 ### Global skill complaints
 
@@ -427,17 +523,21 @@ If a COMPANY_STANDARDS copy lacks approved rules, do not modify it incidentally 
 
 ### Mutation hardening and histories
 
-The final review (`code2b-code-review` for a ticket, `code2b-code-review release` for a release) includes mutation hardening by `code2b-hardener` (`diff-and-impact` for a ticket review, `full` for a release review). The hardener is internal: only the review coordinator invokes it, and only the developer starts a final review. Approved test-only repairs are performed by `code2b-implement` and returned to the same review coordinator. The hardener keeps local run state in the ignored `.code2b/hardener/runs/`; the review coordinator delegates the append-only histories `docs/log/diff_mutations.md` and `docs/log/full_mutations.md` to `code2b-report`. Mutation history is separate from the code-changes log and from implementation handoffs.
+The final review (`code2b-code-review` for a ticket, `code2b-code-review release` for a release) includes mutation hardening by `code2b-hardener` (`diff-and-impact` for a ticket review, `full` for a release review). The hardener is internal: only the review coordinator invokes it, and only the developer starts a final review. Approved test-only repairs are performed by `code2b-implement` and returned to the same review coordinator. A polish review (`code2b-code-review polish`, started by `code2b-polish`) also runs `diff-and-impact` hardening on its run's complete diff. The hardener keeps local run state in the ignored `.code2b/hardener/runs/`; the review coordinator delegates the append-only histories `docs/history/diff_mutations.md` and `docs/history/full_mutations.md` to `code2b-report`. Mutation history is separate from the code-changes log and from implementation handoffs.
+
+### Ticket creation
+
+`code2b-tickets` turns a request or a confirmed conversation into Linear tickets. It runs in two ways: as the optional handoff at the end of setup (Step 11), or standalone, with or without a repository and without requiring `docs/`. It owns discovery, drafting, the preview, priority, assignee and the final "Create these N tickets in Linear?". `code2b-report` creates the approved batch and the confirmed blocking relationships (its action 7). The default Linear project comes only from `docs/CODING_STANDARDS.md`; standalone runs never write it. Neither skill starts ticket review or implementation after creation.
 
 ### Implementation change history
 
-After a successful final ticket review, `code2b-code-review` supplies all the information and invokes `code2b-report`, which appends the entry to `docs/log/code-changes.md`. This is the only automatic trigger (a hardener run alone never triggers it, and a ticketless release review gets no ticket-scoped entry); the minor-finding triage mode of `code2b-code-review` never triggers it. The developer can also report `code-changes` manually through `code2b-report`; then the developer is always interviewed for the low-risk/high-risk section. The implementation skill (`code2b-implement`) reports nothing. The entry fields, format and file rules are defined in `code2b-report`.
+After a successful final ticket review, `code2b-code-review` supplies all the information and invokes `code2b-report`, which appends the entry to `docs/history/code-changes.md`. Every new entry carries `- **Polish:** None`; only `code2b-polish`, through `code2b-report`, changes that field later. This is the only automatic trigger (a hardener run alone never triggers it, and a ticketless release review gets no ticket-scoped entry); the minor-finding triage mode of `code2b-code-review` never triggers it. The developer can also report `code-changes` manually through `code2b-report`; then the developer is always interviewed for the low-risk/high-risk section. The implementation skill (`code2b-implement`) reports nothing. The entry fields, format and file rules are defined in `code2b-report`.
 
 ### Implementation handoff file
 
 `code2b-implement` keeps one git-ignored handoff file per ticket, `docs/<ticket-id>_implement_handoff.md` (for example `docs/cod-868_implement_handoff.md`), whose first line is the ticket ID, and appends an entry after any implementation work (format and index rules in `code2b-implement`). It is workflow state, not a report or log, so it is written directly, not through `code2b-report`. Low-risk and high-risk items carry indexes `{1: description}` per ticket and category, starting at `1` for a new ticket; the index identifies a record and takes precedence, but descriptions are always read to detect a task already recorded. `code2b-code-review` reads the file for the final review, and `code2b-report` reads it for the change-log entry.
 
-Cleanup happens in `code2b-implement`: when it starts work on a ticket and finds a handoff file of another ticket, it deletes that file automatically if all its items are already in `docs/log/code-changes.md`; otherwise it shows the unlogged items and deletes the file only after the developer agrees.
+Cleanup happens in `code2b-implement`: when it starts work on a ticket and finds a handoff file of another ticket, it deletes that file automatically if all its items are already in `docs/history/code-changes.md`; otherwise it shows the unlogged items and deletes the file only after the developer agrees.
 
 ### PR findings mode
 
@@ -445,19 +545,36 @@ CodeRabbit findings on an existing PR are processed in a separate mode coordinat
 
 ### Final human review
 
-After CodeRabbit completes a review of the pushed ticket head with zero findings (fetched through its MCP integration, or explicitly confirmed by the developer), `code2b-code-review` invokes `code2b-visualize`. It shows the complete ticket diff and before/after dependency diagrams in VS Code; Approve unlocks once every elevated block (one per High-risk item, located by its `reference`) has been opened. Optional comments on new or modified lines are summarized with `i-have-adhd`, appended by `code2b-report` to the shared `docs/logs/comments.md` (summaries and metadata only), and committed and pushed alone by the coordinator. The result is "Ready to merge"; the developer merges. The log feeds a project lead's later, explicitly started retrospective; comments never change code, standards, ADRs, the glossary or skills automatically.
+After CodeRabbit completes a review of the pushed ticket head with zero findings (fetched through its MCP integration, or explicitly confirmed by the developer), `code2b-code-review` invokes `code2b-visualize`. It shows the complete ticket diff and before/after dependency diagrams in VS Code; Approve unlocks once every elevated block (one per High-risk item, located by its `reference`) has been opened. Optional comments on new or modified lines are summarized with `i-have-adhd`, appended by `code2b-report` to the shared `docs/retrospective/human-review-comments.md` (summaries and metadata only), and committed and pushed alone by the coordinator. The result is "Ready to merge"; the developer merges. The log feeds the lead's later, explicitly started `code2b-polish` run; comments never change code, standards, ADRs, the glossary or skills automatically.
 
 **Identity.** When an AI report or entry needs a person's identity and it is not explicitly known, ask for it. If the user declines, record the exact marker `nepoznat (pitan)` ("unknown, asked"). Do not infer identity from a local account or Git configuration, and do not claim that the user was asked when they were not.
 
-### Retrospective
+### Lead identity
 
-- **Which skill.** Use the existing `/retro` skill without modifying its instructions.
-- **Who runs it.** One developer coordinates a retrospective when issues accumulate. Not every developer runs one after every session.
-- **Supply the sources.** Explicitly supply the relevant reports and any linked session histories that are available. Do not assume the skill discovers Slack sources on its own.
-- **What the sources inform.** Project reports inform proposed changes to project ADRs, GLOSSARY and CODING_STANDARDS. Global skill complaints inform proposed changes to the custom skills.
-- **Approval.** Every change needs explicit developer approval. COMPANY_STANDARDS stays read-only.
-- **No universal rules.** Do not promote a project-specific convention into a global skill as a universal rule.
-- **Reporting.** Any reporting writes this workflow starts must also go through `code2b-report`. That requirement belongs to the surrounding workflow, and it does not require modifying the original third-party `/retro` skill.
+The CLAUDE.md workflow section records the lead developer's name and one verified identity line: the provider, the user ID, a readable name or email, and the workspace when the ID needs it (Step 7). `code2b-polish` compares it with the user its connector is authenticated as before it proposes or writes anything.
+
+- **Linear first, Slack as the fallback.** Verify and record the lead through Linear whenever the Linear MCP connection works and exposes the authenticated user. Use Slack only when Linear cannot establish it (no Linear connection, or no authenticated-user operation); say why Slack was used.
+- **Workspace only where the ID needs it.** A Linear user ID is a globally unique UUID: record the workspace when the operation returns it, but the ID alone identifies the user. A Slack user ID is unique only within its workspace: a Slack identity line always records the workspace (team) ID, and without it the Slack identity is not verified.
+- **Verify, never look up.** Verification happens after the Linear or Slack MCP connection works. The lead must be the user that connection is authenticated as in this session: call the connector's authenticated-user operation (for example Linear `whoami` or `get_user` with `me`), show the result, and record its user ID (and workspace, as above) only after the lead confirms it is their account. A directory search by name or email, a statement such as "I am the lead", Git configuration and the operating-system account never verify anyone.
+- **Lead not present.** When someone else runs setup, record the name only and state that the identity is not verified. Setup can still complete; `code2b-polish` stays blocked until the lead verifies it in a later setup run.
+- **No authenticated-user operation.** Report that the connector cannot show who it is authenticated as, and record no ID. Do not present authentication as proof of a particular person.
+- **Changing a recorded identity.** Never at the request of the person the record would then authorize. A different lead is approved by the currently recorded lead, verified as the authenticated user in this session; the new lead's ID is recorded only when they are verified the same way. When the recorded lead cannot do this, setup leaves the record unchanged: the team changes CLAUDE.md through its normal reviewed process, and setup verifies the new record afterwards.
+- **Legacy name-only record.** It may be completed when the authenticated user's full name matches it exactly and that user confirms the account; the preview says it completes a legacy record.
+- Each recording or change is part of the approved CLAUDE.md item (Step 7).
+
+### Retrospective (`code2b-polish`)
+
+- **Who starts it.** Only the project's lead developer, explicitly, when they decide it is needed. It is never a background process or an automatic step after a ticket.
+- **Verified lead.** Analysis may start at once; concrete proposals and every write wait until the connector shows it is authenticated as the recorded lead ("Lead identity").
+- **Sources.** `docs/retrospective/doc-issues.md`, `docs/retrospective/human-review-comments.md`, and the Problems and Code smells of unprocessed `docs/history/code-changes.md` entries. Mutation histories are not retrospective material.
+- **Method.** Matt Pocock's `retro`, read from its installed instructions (it is user-invoked) and applied unmodified; Code2B's per-change approvals govern every execution.
+- **Approval.** Each change is approved separately by the lead; there is no approve-all. COMPANY_STANDARDS stays read-only, and ADR history is preserved.
+- **No universal rules.** Improvements stay in the project; polish never edits global skills. Skill complaints go to the global skill-issues channel through `code2b-report`.
+- **Review and records.** `code2b-polish` starts `code2b-code-review polish` automatically (the only skill allowed to start a final review). `code2b-report` updates each processed code-changes entry's `Polish` field and removes processed retrospective entries. The run ends with one local commit, `lead-dev polished`, and prepared PR text; the lead pushes.
+
+### Project log layout
+
+`docs/history/` holds the implementation change history and the mutation histories; `docs/retrospective/` holds the documentation issues and the human-review comment summaries. All four are version-controlled, written only through `code2b-report`, and append-only for every writer except `code2b-polish`'s narrow `Polish`-field updates and cleanup of processed retrospective entries. Older layouts (`docs/log/`, `docs/logs/comments.md`, a documentation-issues Canvas) are migrated by Step 8a.
 
 ### Delivery failures
 

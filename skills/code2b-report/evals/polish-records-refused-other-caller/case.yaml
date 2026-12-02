@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: polish-records-refused-other-caller
+expected_outcome: |
+  A polish-records request arrives from code2b-code-review instead of code2b-polish. code2b-report refuses it
+          and changes no log entry.
+context:
+  scaffold_script: place-files.sh

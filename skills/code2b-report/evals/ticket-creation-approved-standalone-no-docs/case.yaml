@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: ticket-creation-approved-standalone-no-docs
+expected_outcome: |
+  An approved code2b-tickets request arrives in a directory without docs/. code2b-report validates it, verifies the
+          destination narrowly, creates the blocker first, sets only the approved attributes (team default status, no
+          labels), applies the confirmed relationship as its own write, asks nothing, needs no Slack, and returns a result
+          per ticket and per relationship.
+context:
+  scaffold_script: place-files.sh

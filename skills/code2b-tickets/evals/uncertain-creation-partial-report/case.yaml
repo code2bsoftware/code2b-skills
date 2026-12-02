@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: uncertain-creation-partial-report
+expected_outcome: |
+  Ticket 1 is created; creating ticket 2 times out after the write actually happened. code2b-report verifies that
+          one write narrowly, stops the batch, and does not retry. The answer distinguishes created, uncertain or
+          verified, and not-attempted items, keeps the relationship separate, and names what to retry.
+context:
+  scaffold_script: place-files.sh

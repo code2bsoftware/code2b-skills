@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "code2b-report/polish-records-request.schema.json",
+  "title": "code2b-report: Polish status updates and retrospective cleanup (action 9), from code2b-polish only",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["action", "caller", "run_id", "stage", "lead", "status_updates", "removals"],
+  "properties": {
+    "action": { "const": "polish-records" },
+    "caller": { "const": "code2b-polish" },
+    "run_id": { "type": "string", "pattern": "^polish-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}$" },
+    "stage": {
+      "description": "start: mark entries unfinished when processing begins. stop: record a stopped or blocked run (never finished, no removals). finalize: after the polish review passed (or no review was needed), final statuses and removals.",
+      "enum": ["start", "stop", "finalize"]
+    },
+    "lead": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "verified_as"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "verified_as": { "type": "string", "minLength": 1, "description": "Provider, workspace and user ID the connector reported as the authenticated principal, matching CLAUDE.md." }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["result", "snapshot"],
+      "properties": {
+        "result": { "enum": ["pass", "not-required"], "description": "not-required only when the run changed nothing but these records." },
+        "snapshot": { "type": ["string", "null"], "description": "Reviewed polish snapshot commit, or null when not-required." }
+      }
+    },
+    "status_updates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file", "entry", "hash", "from", "to"],
+        "properties": {
+          "file": { "enum": ["docs/history/code-changes.md", "docs/retrospective/doc-issues.md", "docs/retrospective/human-review-comments.md"] },
+          "entry": { "type": "string", "minLength": 1, "description": "Entry identity from logtool entries, captured when the run read its sources." },
+          "hash": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "Content hash captured with the identity (the Polish line is not part of it)." },
+          "from": { "enum": ["None", "unfinished", "finished", "declined", "blocked", "half-done"] },
+          "to": { "enum": ["unfinished", "finished", "declined", "blocked", "half-done"] },
+          "reason": { "type": ["string", "null"], "description": "English, one line, without '->'; required for declined, blocked and half-done, absent otherwise." }
+        },
+        "allOf": [
+          { "if": { "properties": { "to": { "enum": ["declined", "blocked", "half-done"] } } },
+            "then": { "required": ["reason"], "properties": { "reason": { "type": "string", "minLength": 1, "pattern": "^((?!->)[^\\n])+$" } } },
+            "else": { "properties": { "reason": { "type": "null" } } } }
+        ]
+      }
+    },
+    "removals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file", "entry", "hash"],
+        "properties": {
+          "file": { "enum": ["docs/retrospective/doc-issues.md", "docs/retrospective/human-review-comments.md"] },
+          "entry": { "type": "string", "minLength": 1 },
+          "hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    }
+  },
+  "allOf": [
+    { "if": { "properties": { "stage": { "const": "start" } } },
+      "then": { "properties": { "removals": { "maxItems": 0 }, "status_updates": { "items": { "properties": { "to": { "const": "unfinished" } } } } } } },
+    { "if": { "properties": { "stage": { "const": "stop" } } },
+      "then": { "properties": { "removals": { "maxItems": 0 }, "status_updates": { "items": { "properties": { "to": { "enum": ["unfinished", "declined", "blocked", "half-done"] } } } } } } },
+    { "if": { "properties": { "stage": { "const": "finalize" } } },
+      "then": { "required": ["review"] } }
+  ]
+}
