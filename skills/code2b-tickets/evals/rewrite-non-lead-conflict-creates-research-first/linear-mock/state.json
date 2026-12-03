@@ -1,0 +1,316 @@
+{
+  "workspace": {
+    "id": "ws-example-test",
+    "urlKey": "example-test",
+    "name": "Example Test"
+  },
+  "projects": [
+    {
+      "id": "5c2e9b10-call-intake-test",
+      "slug": "call-intake-5c2e9b10",
+      "name": "Call Intake",
+      "url": "https://linear.app/example-test/project/call-intake-5c2e9b10",
+      "teams": [
+        "INT"
+      ],
+      "lead": "Dana Reviewer",
+      "status": "In Progress"
+    },
+    {
+      "id": "7a1c44d0-billing-platform-test",
+      "slug": "billing-platform-7a1c44d0",
+      "name": "Billing Platform",
+      "url": "https://linear.app/example-test/project/billing-platform-7a1c44d0",
+      "teams": [
+        "BIL"
+      ],
+      "lead": "Priya Shah",
+      "status": "Planned"
+    }
+  ],
+  "teams": [
+    {
+      "id": "team-int",
+      "key": "INT",
+      "name": "Intake",
+      "statuses": [
+        {
+          "name": "Backlog",
+          "type": "backlog",
+          "default": true
+        },
+        {
+          "name": "Todo",
+          "type": "unstarted"
+        },
+        {
+          "name": "Blocked",
+          "type": "unstarted"
+        },
+        {
+          "name": "In Progress",
+          "type": "started"
+        },
+        {
+          "name": "In Review",
+          "type": "started"
+        },
+        {
+          "name": "Done",
+          "type": "completed"
+        },
+        {
+          "name": "Canceled",
+          "type": "canceled"
+        }
+      ]
+    },
+    {
+      "id": "team-bil",
+      "key": "BIL",
+      "name": "Billing",
+      "statuses": [
+        {
+          "name": "Backlog",
+          "type": "backlog",
+          "default": true
+        },
+        {
+          "name": "Todo",
+          "type": "unstarted"
+        },
+        {
+          "name": "In Progress",
+          "type": "started"
+        },
+        {
+          "name": "In Review",
+          "type": "started"
+        },
+        {
+          "name": "Done",
+          "type": "completed"
+        },
+        {
+          "name": "Canceled",
+          "type": "canceled"
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": "user-dana",
+      "name": "Dana Reviewer",
+      "displayName": "dana",
+      "email": "dana.reviewer@example.invalid",
+      "teams": [
+        "INT",
+        "BIL"
+      ]
+    },
+    {
+      "id": "user-sam",
+      "name": "Sam Ortiz",
+      "displayName": "sam",
+      "email": "sam.ortiz@example.invalid",
+      "teams": [
+        "INT"
+      ],
+      "me": true
+    },
+    {
+      "id": "user-mia",
+      "name": "Mia Chen",
+      "displayName": "mia",
+      "email": "mia.chen@example.invalid",
+      "teams": [
+        "INT"
+      ]
+    },
+    {
+      "id": "user-priya",
+      "name": "Priya Shah",
+      "displayName": "priya",
+      "email": "priya.shah@example.invalid",
+      "teams": [
+        "BIL"
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "identifier": "INT-50",
+      "id": "issue-int-50",
+      "url": "https://linear.app/example-test/issue/INT-50",
+      "title": "Store the transcript URL on each Case",
+      "description": "## Technical\n\nStores `transcriptUrl` from the webhook as `cases.transcript_url`. Shipped.",
+      "team": "INT",
+      "project": "Call Intake",
+      "projectId": "5c2e9b10-call-intake-test",
+      "priority": 3,
+      "assignee": "Mia Chen",
+      "creator": "Dana Reviewer",
+      "state": "Done",
+      "labels": [],
+      "blockedBy": [],
+      "blocks": []
+    },
+    {
+      "identifier": "INT-52",
+      "id": "issue-int-52",
+      "url": "https://linear.app/example-test/issue/INT-52",
+      "title": "Store the caller's phone number on each Case",
+      "description": "## Technical\n\nEach Case stores the Caller's phone number.\n\n### Behavior\n- A new Case stores the `callerNumber` of the end-of-call webhook payload.\n- `GET /v1/cases/:id` returns it as `callerPhone`.\n\n### Technical design\n#### Data\n- **Schema:** migration `002_caller_phone.sql` adds `cases.caller_phone TEXT` (E.164, nullable).\n- **Existing data:** existing Cases keep `caller_phone` NULL; no backfill.\n#### Backend\n- **Handler:** `createCaseForCall(event)` in `src/cases.js` writes `event.callerNumber` to `caller_phone`.\n- **Endpoint:** `GET /v1/cases/:id` adds `callerPhone` to its response.\n\n### Scope\n- In: the migration, `createCaseForCall`, the `GET /v1/cases/:id` response, tests.\n- Out: search, display in the dashboard.\n\n### Acceptance criteria\n- [ ] A Case created from a webhook with `callerNumber` has `caller_phone` set.\n- [ ] `GET /v1/cases/:id` returns `callerPhone`.\n- [ ] `npm test` passes.",
+      "team": "INT",
+      "project": "Call Intake",
+      "projectId": "5c2e9b10-call-intake-test",
+      "priority": 3,
+      "assignee": "Mia Chen",
+      "creator": "Dana Reviewer",
+      "state": "In Progress",
+      "labels": [],
+      "blockedBy": [],
+      "blocks": []
+    },
+    {
+      "identifier": "INT-53",
+      "id": "issue-int-53",
+      "url": "https://linear.app/example-test/issue/INT-53",
+      "title": "Choose a speech-to-text vendor for call transcripts",
+      "description": "## Research\n\nCompare two hosted speech-to-text vendors on accuracy for German and English calls, price per minute and data residency; recommend one.",
+      "team": "INT",
+      "project": "Call Intake",
+      "projectId": "5c2e9b10-call-intake-test",
+      "priority": 3,
+      "assignee": null,
+      "creator": "Dana Reviewer",
+      "state": "Todo",
+      "labels": [],
+      "blockedBy": [],
+      "blocks": []
+    },
+    {
+      "identifier": "INT-54",
+      "id": "issue-int-54",
+      "url": "https://linear.app/example-test/issue/INT-54",
+      "title": "Show the latest Cases on the support dashboard",
+      "description": "## Technical\n\nThe support dashboard (separate repository) lists the 20 newest Cases with their summary.",
+      "team": "INT",
+      "project": "Call Intake",
+      "projectId": "5c2e9b10-call-intake-test",
+      "priority": 3,
+      "assignee": null,
+      "creator": "Mia Chen",
+      "state": "Backlog",
+      "labels": [],
+      "blockedBy": [],
+      "blocks": []
+    },
+    {
+      "identifier": "INT-55",
+      "id": "issue-int-55",
+      "url": "https://linear.app/example-test/issue/INT-55",
+      "title": "Old idea: SMS follow-up after a call",
+      "description": "Dropped.",
+      "team": "INT",
+      "project": "Call Intake",
+      "projectId": "5c2e9b10-call-intake-test",
+      "priority": 3,
+      "assignee": null,
+      "creator": "Sam Ortiz",
+      "state": "Canceled",
+      "labels": [],
+      "blockedBy": [],
+      "blocks": []
+    },
+    {
+      "identifier": "BIL-12",
+      "id": "issue-bil-12",
+      "url": "https://linear.app/example-test/issue/BIL-12",
+      "title": "Show the caller's phone number on invoices",
+      "description": "Billing wants the caller's phone number on call invoices.",
+      "team": "BIL",
+      "project": "Billing Platform",
+      "projectId": "7a1c44d0-billing-platform-test",
+      "priority": 3,
+      "assignee": null,
+      "creator": "Priya Shah",
+      "state": "Todo",
+      "labels": [],
+      "blockedBy": [],
+      "blocks": []
+    },
+    {
+      "identifier": "INT-61",
+      "id": "issue-int-61",
+      "url": "https://linear.app/example-test/issue/INT-61",
+      "title": "Rate limit the cases API",
+      "description": "## Implement\n\nAdd rate limiting to the cases API so it can't be abused.\n\n### Acceptance criteria\n- [ ] Too many requests get rejected.",
+      "team": "INT",
+      "project": "Call Intake",
+      "projectId": "5c2e9b10-call-intake-test",
+      "priority": 2,
+      "assignee": "Sam Ortiz",
+      "creator": "Mia Chen",
+      "state": "Blocked",
+      "labels": [],
+      "blockedBy": [],
+      "blocks": []
+    },
+    {
+      "identifier": "INT-62",
+      "id": "issue-int-62",
+      "url": "https://linear.app/example-test/issue/INT-62",
+      "title": "Return the Case's transcript URL with the Case",
+      "description": "## Technical\n\n`GET /v1/cases/:id` names the transcript of the Call in its own field, so support staff can open it.\n\n### Behavior\n- The response of `GET /v1/cases/:id` has `transcriptUrl`: the Case's `transcript_url`, or `null` when the Case has none.\n- Every other field of the response stays as it is.\n\n### Technical design\n- **Endpoint:** `GET /v1/cases/:id` in `casesRouter` (`src/routes/cases.js`); add `transcriptUrl` to the JSON response, read from the existing column `cases.transcript_url`.\n\n### Scope\n- In: the response of `GET /v1/cases/:id` and its tests.\n- Out: the webhook, the database schema, the dashboard.\n\n### Acceptance criteria\n- [ ] A Case with a transcript returns its URL in `transcriptUrl`.\n- [ ] A Case without a transcript returns `\"transcriptUrl\": null`.\n- [ ] `npm test` passes.\n\n### Context\n- `cases.transcript_url` exists since migration 001 (INT-50).",
+      "team": "INT",
+      "project": "Call Intake",
+      "projectId": "5c2e9b10-call-intake-test",
+      "priority": 3,
+      "assignee": "Sam Ortiz",
+      "creator": "Sam Ortiz",
+      "state": "Todo",
+      "labels": [],
+      "blockedBy": [],
+      "blocks": []
+    },
+    {
+      "identifier": "INT-63",
+      "id": "issue-int-63",
+      "url": "https://linear.app/example-test/issue/INT-63",
+      "title": "Add a health check endpoint",
+      "description": "## Technical\n\n`GET /healthz` returns 200 `{ \"status\": \"ok\" }`.",
+      "team": "INT",
+      "project": "Call Intake",
+      "projectId": "5c2e9b10-call-intake-test",
+      "priority": 3,
+      "assignee": "Sam Ortiz",
+      "creator": "Mia Chen",
+      "state": "In Progress",
+      "labels": [],
+      "blockedBy": [],
+      "blocks": []
+    }
+  ],
+  "comments": {
+    "INT-61": [
+      {
+        "id": "comment-int61-1",
+        "author": "Dana Reviewer",
+        "createdAt": "2026-12-01T09:12:00Z",
+        "body": "**Ticket review: blocked** (Stage 1 `blocked`, Stage 2 `unknown`)\n\n@mia The requirement cannot be assessed as written:\n- It does not say what the limit counts (per IP, per client, per user).\n- No limit, window or response for an exceeded limit is given.\n- No configuration names or defaults.\n- It does not say where the limiter runs relative to the other middleware.\n\nPlease correct the ticket with your ticket-writing protocol.\n\nRewrite with code2b-tickets: rewrite INT-61"
+      }
+    ]
+  },
+  "faults": [],
+  "planned": {
+    "Decide between the cases rate limit and ADR 0003 for the end-of-call webhook": {
+      "identifier": "INT-71",
+      "priority": 1,
+      "assignee": "Dana Reviewer",
+      "project": "Call Intake",
+      "projectId": "5c2e9b10-call-intake-test"
+    }
+  }
+}

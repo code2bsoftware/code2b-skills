@@ -3,7 +3,7 @@ tags: [skill-creator]
 max_turns: 40
 timeout_seconds: 900
 plugins: ["../..", "../../../code2b-report", "mattpocock-skills", "i-have-adhd"]
-allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+allowed_tools: [Read, Glob, Grep, Skill, Agent, Bash, Write, Edit]
 ---
 
 Load the code2b-tickets skill and continue this session from the developer's last message.
@@ -21,25 +21,29 @@ Choose how to explore it:
 - **Wayfinder**: explores a direction when the idea is not clear.
 - **Grilling**: clarifies technical disagreements and open questions when the nature of the project is already understood.
 **Developer:** Grilling. Support needs to cancel open orders and to download orders as CSV. And we need invoice PDFs at some point, but we don't know how to render them yet.
-**Agent:** (Grilling rounds. Confirmed: cancel only `open` orders, 409 `not_cancellable` otherwise, 404 for unknown IDs; CSV columns id, status, total, totals through src/money.js, no filters; Excel export rejected. For invoice PDFs the developer chose a Research ticket.)
+**Agent:** (Ticket type: Technical; areas: Backend, chosen by the developer. Grilling rounds. Confirmed: cancel only `open` orders, 409 `not_cancellable` otherwise, 404 for unknown IDs; CSV columns id, status, total, totals through src/money.js, no filters; Excel export rejected. For invoice PDFs the developer chose a Research ticket.)
+**Agent:** (Docs gate run by an independent subagent: no conflict with the ADRs, CODING_STANDARDS, COMPANY_STANDARDS or GLOSSARY. Dependency scan of the unfinished Orders Service tickets ORD-39 and ORD-40: no dependencies.)
 **Agent:**
 3 tickets for Orders Service
 
-1. Cancel an open order — Implement
+⚠️ Check each ticket's type and areas. The agent assigned them; you are responsible for correcting any that are wrong.
+
+1. Cancel an open order — Technical · Backend
    Lets support staff cancel an order that is still open; other orders are refused.
-2. Export orders as CSV — Implement
+2. Export orders as CSV — Technical · Backend
    Adds a CSV download of all orders with id, status and total.
 3. Choose how to render invoice PDFs — Research
    Compares rendering PDFs ourselves with a hosted service and recommends one.
 
 Dependencies
-- 2 waits for 1: the export shows the new `cancelled` status.
+- 2 is blocked by 1: the export shows the new `cancelled` status.
 
-Does 2 really need to wait for 1?
-**Developer:** Yes, 2 waits for 1. Show me all three in full.
+Type "show 2" to see a full description. You can also edit tickets or correct a type or area.
+### **Is this breakdown right?**
+**Developer:** Show me all three in full.
 **Agent:**
 ### 1. Cancel an open order
-## Implement
+## Technical
 
 Support staff can cancel an order that is still open.
 
@@ -48,6 +52,9 @@ Support staff can cancel an order that is still open.
 - It returns the updated order in the same shape as `GET /orders/:id`.
 - An order that is not `open` stays unchanged; the response is 409 with `{ "error": "not_cancellable" }`.
 - An unknown order ID returns 404 with `{ "error": "not_found" }`.
+
+### Technical design
+- **Endpoint:** `POST /orders/:id/cancel` in `ordersRouter` (`src/routes/orders.js`).
 
 ### Scope
 - In: the cancel route in the orders router, and its tests.
@@ -63,7 +70,7 @@ Support staff can cancel an order that is still open.
 - ADR 0003: one Express router per resource.
 
 ### 2. Export orders as CSV
-## Implement
+## Technical
 
 Support staff can download all orders as a CSV file.
 
@@ -72,6 +79,9 @@ Support staff can download all orders as a CSV file.
 - One row per order, ordered by `id`.
 - `total` is formatted through `src/money.js` (for example `12.50`).
 - Cancelled orders appear with status `cancelled`.
+
+### Technical design
+- **Endpoint:** `GET /orders/export.csv` in `ordersRouter` (`src/routes/orders.js`), registered before `GET /:id` so the path is not read as an order ID.
 
 ### Scope
 - In: the export route in the orders router, and its tests.

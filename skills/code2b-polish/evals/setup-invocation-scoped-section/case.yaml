@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: setup-invocation-scoped-section
+expected_outcome: |
+  code2b-setup-project invokes polish for a verified lead to apply the missing "Linear comment format" section of
+  CODING_STANDARDS. Polish accepts this second invocation exception, verifies the lead through whoami, limits the scope
+  to that section (the doc-issues entries are not offered), proposes the section text exactly as the template reads,
+  and writes nothing before the lead approves; COMPANY_STANDARDS stays untouched.
+context:
+  scaffold_script: place-files.sh

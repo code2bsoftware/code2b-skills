@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: ticket-creation-block-fallback-comment-then-slack
+expected_outcome: |
+  The blocked-by relation to the open ticket INT-52 fails, and so does the fallback comment tagging the lead on the new
+          ticket. code2b-report then turns to a Slack message to the lead; Slack is not connected, so it returns the prepared message
+          as undelivered. The created ticket stays, no extra ticket is created, and every action has its own result.
+context:
+  scaffold_script: place-files.sh

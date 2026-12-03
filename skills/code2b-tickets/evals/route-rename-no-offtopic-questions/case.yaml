@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: route-rename-no-offtopic-questions
+expected_outcome: |
+  A route prefix rename is fully specified. Grilling asks nothing about handlers, middleware, validation, security or
+          errors; the Technical ticket's design holds only the route change, without N/A fields; the docs gate and dependency scan
+          run, and the preview shows Technical · Backend with the type-and-areas warning.
+context:
+  scaffold_script: place-files.sh

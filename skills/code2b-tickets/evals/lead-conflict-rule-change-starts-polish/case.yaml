@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: lead-conflict-rule-change-starts-polish
+expected_outcome: |
+  The verified lead chooses option B for an ADR 0003 conflict. code2b-tickets records the documentation issue through
+          code2b-report and invokes code2b-polish scoped to that one documentation issue; polish verifies the lead itself. The
+          ticket skill edits no ADR and creates no ticket.
+context:
+  scaffold_script: place-files.sh

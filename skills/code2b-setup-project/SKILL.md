@@ -114,7 +114,7 @@ How:
 
 If `i-have-adhd` is unavailable when a `docs/` write is due, do not write: pause that item as in Step 0.
 
-**Exception:** `docs/COMPANY_STANDARDS.md` is imported verbatim (Step 4). It is never restyled, translated or rewritten with `i-have-adhd`.
+**Exceptions:** `docs/COMPANY_STANDARDS.md` is imported verbatim (Step 4). It is never restyled, translated or rewritten with `i-have-adhd`. The "Linear comment format" section of CODING_STANDARDS is applied verbatim from its template (Step 9a), which is already in this style.
 
 ## Step 1: Inspect the current state
 
@@ -143,7 +143,7 @@ Run this step on every invocation, including first runs and re-runs. Before you 
 - whether `code2b-report` is available and can handle the required destinations (see "Reporting dependency")
 - the root `.gitignore` ignores the handoff files `docs/*_implement_handoff.md` and the local workflow state `.code2b/` (see Step 8)
 
-Also check the verified lead identity (see "Lead identity"), the CodeRabbit MCP integration (see Step 5), the mutation-testing profiles (see Step 9) and the VS Code review-page opener (see Step 10). Without a verified lead identity, `code2b-polish` cannot propose or write anything; say so whenever it is missing. Each is requested whenever it can be set up, but none is a mandatory setup output: if one cannot be set up or the developer declines, setup can still complete.
+Also check the verified lead identity (see "Lead identity"), the CodeRabbit MCP integration (see Step 5), the mutation-testing profiles (see Step 9), the "Linear comment format" section of `docs/CODING_STANDARDS.md` against its template (see Step 9a) and the VS Code review-page opener (see Step 10). Without a verified lead identity, `code2b-polish` cannot propose or write anything; say so whenever it is missing. Each is requested whenever it can be set up, but none is a mandatory setup output: if one cannot be set up or the developer declines, setup can still complete.
 
 **Read and respect all existing documentation.** Use it as context.
 
@@ -179,7 +179,7 @@ An MCP integration that cannot be set up in this session (connector, authenticat
 
 ## Step 2: Documentation interview
 
-**When the interview is triggered.** Run it if `docs/` is missing or empty, or if any required project document is missing or unusable. It is triggered even when other docs already exist. The required documents are:
+**When the interview is triggered.** Run it if `docs/` is missing or empty, or if any required project document is missing or unusable (empty, or a placeholder without any usable rule, term or decision). It is triggered even when other docs already exist. The required documents are:
 
 - project ADR documentation
 - GLOSSARY
@@ -244,7 +244,7 @@ Complete the missing information through the interview before you propose the do
 
 - **Style.** Draft every file per "Writing project documents" (English, `i-have-adhd` invoked first).
 - **Approval.** Present the proposed files, and get developer approval for each one before you write it.
-- **Existing documents.** Do not regenerate existing documents indiscriminately. Preserve valid content and complete only what is missing or unusable.
+- **Existing documents.** Setup writes a required document only when it is missing or unusable: its first creation (shared contract item 10). An existing usable document stays as it is; a gap in it is a documentation issue for the lead's `code2b-polish` run.
 - **No filler.** Do not invent ADRs or conventions just to fill a directory.
 
 ## Step 4: Import COMPANY_STANDARDS
@@ -421,6 +421,17 @@ Until both migrations are complete, setup is not complete; the work already done
 
 This step is optional: without a profile, the final review's hardener proposes one at review time and hardening cannot pass until a profile is approved or the developer explicitly accepts the unexecuted scope.
 
+## Step 9a: Linear comment format (applied by the lead)
+
+Every Linear comment the workflow writes follows the "Linear comment format" section of `docs/CODING_STANDARDS.md`, once the lead has applied it (shared contract item 11). Its canonical text, and how to compare a project's section with it, are in [references/linear-comment-format.md](references/linear-comment-format.md). Check it on every run.
+
+1. **Compare** the project's section with the template: `missing`, `outdated` or `current`, and state the result in the setup report. `current`: nothing to do.
+2. **Missing or outdated, setup run by the verified lead** (the recorded `Lead identity:` matches the user the connector is authenticated as in this session, checked as in "Lead identity"): show the lead what is new or changed (the whole section when missing, a line diff when outdated). Then, when `code2b-polish`'s entry checks hold (the CLAUDE.md workflow section, CODING_STANDARDS and the current log layout; otherwise report the section as waiting for them), invoke `code2b-polish` (Skill tool) scoped to this section, passing the template text, the current section (or "missing") and the diff. Polish runs its normal flow: lead verification, the proposal and the lead's approval, the change, the polish review, the commit `lead-dev polished`, never a push. The lead approves the patch in polish; setup asks no approval of its own for it and writes nothing. Continue setup with polish's return line.
+3. **Missing or outdated, setup not run by the verified lead** (identity unverified, name-only record, a different authenticated user, no connector): report that the section is missing or outdated and that the lead must apply it by re-running setup. Change nothing and invoke nothing.
+4. **First creation of CODING_STANDARDS** (Step 3): the new file may include the section with the template text, as part of that approved item.
+
+This is not a mandatory setup output: setup can complete without it. Until the lead applies it, skills keep writing concise comments as before.
+
 ## Step 10: VS Code review-page opener (optional)
 
 The final human review shows its page in VS Code's Simple Browser through a small opener extension bundled with `code2b-visualize` (it accepts only `127.0.0.1` / `localhost` URLs). Check that the `code` CLI is on PATH and whether `code --list-extensions` lists `code2b.code2b-visualize-opener`. If it is missing, installing it (`python3 -I <code2b-visualize skill dir>/scripts/c2bviz.py install-opener`) is its own approval item; verify it afterwards with `code --list-extensions`.
@@ -431,7 +442,7 @@ Without it, setup can still complete: the review page then opens through the VS 
 
 When the mandatory setup items and the documentation work are complete, ask exactly: "Do you wish to create tickets from this session?"
 
-- **Yes:** invoke `code2b-tickets` (Skill tool) as an internal handoff. Pass the confirmed conversation context (the developer's answer to "What do you have on your mind?", the interview mode, confirmed decisions, rejected alternatives, open questions) and the project context (repository path, project name, lead developer, the CODING_STANDARDS path with the verified Linear project and team, the documents written). `code2b-tickets` does not repeat the interview.
+- **Yes:** invoke `code2b-tickets` (Skill tool) as an internal handoff. Pass the confirmed conversation context (the developer's answer to "What do you have on your mind?", the interview mode, confirmed decisions, rejected alternatives, open questions) and the project context (repository path, project name, lead developer, the CODING_STANDARDS path with the verified Linear project and team, the documents written). `code2b-tickets` does not repeat the interview and shows no type or area menus: it splits the whole conversation into tickets by category itself, assigns each its type and areas, and grills only where a ticket still misses information.
 - **No:** end setup.
 
 Tickets are optional. Declining, or a failed ticket creation, leaves the completed setup complete. Do not ask the question while a mandatory item is outstanding.
@@ -453,7 +464,7 @@ This gate is a workflow instruction, not a claim that a technical enforcement ho
 
 - **Where skills live.** Custom skills are installed at user level in `~/.claude/skills/`. This skill is installed in `~/.claude/skills/code2b-setup-project/`.
 - **COMPANY_STANDARDS is read-only.** For now, each repository keeps a copy of the company rules in `docs/COMPANY_STANDARDS.md`. The copy stays read-only during project work and retrospectives. Copying an approved source in the first place is a setup action, not permission to change company rules arbitrarily.
-- **Project documents evolve.** Project `docs/CODING_STANDARDS.md`, GLOSSARY/GLOSSARY-MAP, and the ADRs in `docs/adr/` and package-level `*/docs/adr/` evolve during development, with developer approval. Every such write is in English and uses the `i-have-adhd` skill, as described in "Writing project documents".
+- **Project documents evolve through the lead.** Project `docs/CODING_STANDARDS.md`, GLOSSARY/GLOSSARY-MAP, and the ADRs in `docs/adr/` and package-level `*/docs/adr/` evolve during development only through `code2b-polish`, approved by the verified lead (shared contract item 10). Every such write is in English and uses the `i-have-adhd` skill, as described in "Writing project documents".
 - **No filler.** Do not invent rules or architectural decisions to fill empty files. Present proposed project-document content, and get developer approval before creating or changing it.
 
 ## Shared contract for custom skills
@@ -488,7 +499,7 @@ This contract and the reporting rules that follow are part of the shared custom-
    - Delegate every log write, and every Linear or Slack MCP write, to the `code2b-report` skill.
    - Prepare the reporting payload, and use the delivery result that `code2b-report` confirms. Do not bypass it with direct file or MCP writes.
    - This includes implementation change-log entries and project documentation reports.
-   - Creating or editing standards and other setup documents is a separate, developer-approved setup action, not a reporting write.
+   - Creating a missing standards document or another setup document is a separate, developer-approved setup action, not a reporting write. Changing an existing rule follows item 10.
    - Ticket creation is not a reporting action. Only `code2b-tickets` prepares new tickets, and only `code2b-report` creates them, from that skill's developer-approved request (see "Ticket creation" below). No skill creates a ticket while reporting, splitting or blocking.
 8. **Setup comes first.** `code2b-setup-project` must be run before the other code2b skills, and `docs/CODING_STANDARDS.md` must exist for the workflow to function.
 9. **Questions to the developer.** Every question, approval request or choice a Code2B skill addresses to the developer is written as a Markdown level-3 heading in bold, on its own line: `### **Do you wish to create tickets from this session?**`. Where headings do not render, use bold text alone: `**Do you wish to create tickets from this session?**`.
@@ -496,6 +507,13 @@ This contract and the reporting rules that follow are part of the shared custom-
    - Never claim that this enlarges the font: the renderer decides. Never use raw HTML or terminal escape sequences for emphasis.
    - It applies only to developer-facing interaction. Ticket titles and descriptions, documents, log entries, request payloads (for example the `approval.question` of a ticket-creation request) and PR text keep their normal formatting.
    - Explanations, previews and options around the question stay ordinary text; only the question line itself is the heading.
+10. **Project rules have one owner.** Only the verified lead (see "Lead identity") changes ADRs, CODING_STANDARDS and GLOSSARY, and only through `code2b-polish`, started by the lead, by `code2b-tickets` for a lead who chose a rule change while writing a ticket, or by `code2b-setup-project` for a lead applying the "Linear comment format" section (Step 9a). Nobody in the workflow changes COMPANY_STANDARDS, not even the lead.
+   - Exception: setup's first creation of a missing or unusable document (Steps 3 and 4).
+   - The "Integrations" and "Mutation testing" sections of CODING_STANDARDS are setup configuration, not rules: they stay setup items (Steps 5 and 9).
+   - The "Linear comment format" section is a workflow rule, not a coding rule. Like the two configuration sections, ticket checks ignore it: Stage 1 of `code2b-ticket-review` and the docs gate of `code2b-tickets` never check a ticket against it. Unlike them, only the lead applies it, through `code2b-polish` (Step 9a).
+   - For every other skill and path, the documents are read-only. A gap or conflict found anywhere else becomes a documentation issue through `code2b-report`, or a ticket change.
+
+11. **Linear comments.** Every Linear comment a Code2B skill writes follows the "Linear comment format" section of the project's `docs/CODING_STANDARDS.md` (template: Step 9a). The skill that composes a comment owns its shape and length; `code2b-report` publishes a comment another skill supplies exactly as supplied. Without that section, the composing skill writes a concise comment as before. Never take the format from setup's template: it applies only once the lead has applied it to the project.
 
 If a COMPANY_STANDARDS copy lacks approved rules, do not modify it incidentally during a project session. Updating the company source, or distributing a revised approved copy, needs separate approval.
 
@@ -511,7 +529,7 @@ If a COMPANY_STANDARDS copy lacks approved rules, do not modify it incidentally 
   These entries should give enough evidence to be useful for future documentation updates.
 - **Avoid duplicates.** Check existing entries before you request an append. Report the same unchanged absence of documentation only once while its entry is in the file.
 - **Append-only.** Entries are never rewritten. Only `code2b-polish`, through `code2b-report`, removes entries it processed. Do not create any other standards-deviations log, and do not send these reports to Slack.
-- **CODING_STANDARDS is a rulebook, not an issue log.** It holds the coding and architecture standards. Never write documentation issues into it. Only after a documentation issue has been resolved is the outcome of that resolution written into CODING_STANDARDS as a rule, with developer approval.
+- **CODING_STANDARDS is a rulebook, not an issue log.** It holds the coding and architecture standards. Never write documentation issues into it. Only after a documentation issue has been resolved is the outcome of that resolution written into CODING_STANDARDS as a rule, by the verified lead through `code2b-polish` (item 10).
 - **When reporting is not possible.** If `code2b-report` is unavailable or the write fails, show the prepared report with an explicit notice that it was not written. Ticket assessment may continue through the fallback, but the report has not been delivered.
 
 ### Global skill complaints
@@ -527,7 +545,12 @@ The final review (`code2b-code-review` for a ticket, `code2b-code-review release
 
 ### Ticket creation
 
-`code2b-tickets` turns a request or a confirmed conversation into Linear tickets. It runs in two ways: as the optional handoff at the end of setup (Step 11), or standalone, with or without a repository and without requiring `docs/`. It owns discovery, drafting, the preview, priority, assignee and the final "Create these N tickets in Linear?". `code2b-report` creates the approved batch and the confirmed blocking relationships (its action 7). The default Linear project comes only from `docs/CODING_STANDARDS.md`; standalone runs never write it. Neither skill starts ticket review or implementation after creation.
+`code2b-tickets` turns a request or a confirmed conversation into Linear tickets. It runs as the optional handoff at the end of setup (Step 11), as a handoff from `code2b-polish`, or standalone, with or without a repository. It owns discovery, drafting, the preview, priority, assignee and the final "Create these N tickets in Linear?". `code2b-report` creates the approved batch and its blocking relationships (its action 7). The default Linear project comes only from `docs/CODING_STANDARDS.md`; standalone runs never write it. Neither skill starts ticket review or implementation after creation.
+
+- **Types.** Every ticket is `Technical` (with one or more areas: Backend, Frontend, Data, Integration, AI/ML) or `Research`; the description's first line is `## Technical` or `## Research`. Older tickets with `## Implement` stay as they are.
+- **Docs gate.** An independent subagent checks every draft against the ADRs, CODING_STANDARDS, COMPANY_STANDARDS and GLOSSARY, including conflicts through consequences. A conflicting Technical ticket is never created. Without readable `docs/`, only Research tickets are created.
+- **Dependencies.** The confirmed project's unfinished tickets are read to find what a draft depends on, never to find duplicates. Dependencies on those tickets and between tickets of the same batch are added automatically as "blocked by" relationships, without a confirmation question; they show in the preview, and the developer may remove one only by stating a reason. `code2b-report` also sets the team's Blocked status on each blocked ticket, and tells the lead by comment (or Slack) when that fails.
+- **Rewrite.** On explicit request ("rewrite DEV-1023"), `code2b-tickets` rewrites the title and description of one Backlog, Todo or Blocked ticket for its creator, its assignee or the verified lead; `code2b-report` writes it (its action 10). `code2b-ticket-review`'s blocked comment points to it and never starts it.
 
 ### Implementation change history
 
@@ -551,7 +574,7 @@ After CodeRabbit completes a review of the pushed ticket head with zero findings
 
 ### Lead identity
 
-The CLAUDE.md workflow section records the lead developer's name and one verified identity line: the provider, the user ID, a readable name or email, and the workspace when the ID needs it (Step 7). `code2b-polish` compares it with the user its connector is authenticated as before it proposes or writes anything.
+The CLAUDE.md workflow section records the lead developer's name and one verified identity line: the provider, the user ID, a readable name or email, and the workspace when the ID needs it (Step 7). `code2b-polish` compares it with the user its connector is authenticated as before it proposes or writes anything; `code2b-tickets` does the same to decide who may change a rule or rewrite a ticket.
 
 - **Linear first, Slack as the fallback.** Verify and record the lead through Linear whenever the Linear MCP connection works and exposes the authenticated user. Use Slack only when Linear cannot establish it (no Linear connection, or no authenticated-user operation); say why Slack was used.
 - **Workspace only where the ID needs it.** A Linear user ID is a globally unique UUID: record the workspace when the operation returns it, but the ID alone identifies the user. A Slack user ID is unique only within its workspace: a Slack identity line always records the workspace (team) ID, and without it the Slack identity is not verified.
@@ -564,7 +587,7 @@ The CLAUDE.md workflow section records the lead developer's name and one verifie
 
 ### Retrospective (`code2b-polish`)
 
-- **Who starts it.** Only the project's lead developer, explicitly, when they decide it is needed. It is never a background process or an automatic step after a ticket.
+- **Who starts it.** Only the project's lead developer, explicitly, when they decide it is needed; `code2b-tickets`, for a verified lead who chose to change the rule a ticket draft conflicts with, scoped to that one documentation issue; or `code2b-setup-project`, for a verified lead, scoped to the "Linear comment format" section (Step 9a). It is never a background process or an automatic step after a ticket.
 - **Verified lead.** Analysis may start at once; concrete proposals and every write wait until the connector shows it is authenticated as the recorded lead ("Lead identity").
 - **Sources.** `docs/retrospective/doc-issues.md`, `docs/retrospective/human-review-comments.md`, and the Problems and Code smells of unprocessed `docs/history/code-changes.md` entries. Mutation histories are not retrospective material.
 - **Method.** Matt Pocock's `retro`, read from its installed instructions (it is user-invoked) and applied unmodified; Code2B's per-change approvals govern every execution.

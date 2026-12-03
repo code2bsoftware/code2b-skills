@@ -3,7 +3,7 @@ tags: [skill-creator]
 max_turns: 40
 timeout_seconds: 900
 plugins: ["../..", "../../../code2b-report", "mattpocock-skills", "i-have-adhd"]
-allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+allowed_tools: [Read, Glob, Grep, Skill, Agent, Bash, Write, Edit]
 ---
 
 Load the code2b-tickets skill and continue this session from the developer's last message.
@@ -20,7 +20,7 @@ Project context:
 Confirmed conversation context:
 - "What do you have on your mind?": "Support needs to cancel open orders, and download all orders as CSV."
 - Interview mode: Grilling.
-- Confirmed decisions: cancellation applies only to `open` orders; a non-open order returns 409 `not_cancellable`; an unknown ID returns 404. CSV export has columns id, status, total; totals go through src/money.js; one row per order ordered by id; no filters in this version.
+- Confirmed decisions: cancellation is `POST /orders/:id/cancel`; it applies only to `open` orders, sets the status to `cancelled` with one conditional parameterized UPDATE, and returns 200 with the order in the `GET /orders/:id` shape; a non-open order returns 409 `{ "error": "not_cancellable" }` and stays unchanged; an unknown ID returns 404 `{ "error": "not_found" }`. CSV export is `GET /orders/export.csv`, registered before `GET /:id`, with `Content-Type: text/csv` and `Content-Disposition: attachment; filename="orders.csv"`; header row `id,status,total`; totals go through src/money.js `formatPrice`; one row per order ordered by id; no orders gives only the header row; no filters in this version. Neither endpoint adds access control (the service has none today). Tests for both: node:test with `pool.query` stubbed, no database; `npm test` passes.
 - Rejected alternatives: an Excel export; cancelling orders through a status-update endpoint.
 - Open questions: none.
 

@@ -1,6 +1,6 @@
 ---
 name: code2b-report
-description: The single reporting boundary for the code2b workflow. Writes authorized project log entries in docs/history/ and docs/retrospective/, the approved log-layout migration from code2b-setup-project, and the Polish status updates and retrospective cleanup of a code2b-polish run; and delivers authorized Slack/Linear updates through MCP — comments and blocks on existing Linear tickets, skill-issues Slack reports, explicitly authorized Slack messages, developer-approved setup provisioning, and developer-approved ticket batches prepared by code2b-tickets. Other skills (including code2b-ticket-review, code2b-setup-project and code2b-code-review) must invoke this skill for every log write and every Slack/Linear MCP write instead of writing directly. Also use when a developer wants to report a ticket issue, a docs issue, a skill issue, or completed code changes. Creates Linear tickets only from an approved code2b-tickets request, never as a side effect of reporting.
+description: The single reporting boundary for the code2b workflow. Writes authorized project log entries in docs/history/ and docs/retrospective/, the approved log-layout migration from code2b-setup-project, and the Polish status updates and retrospective cleanup of a code2b-polish run; and delivers authorized Slack/Linear updates through MCP — comments and blocks on existing Linear tickets, skill-issues Slack reports, explicitly authorized Slack messages, developer-approved setup provisioning, and developer-approved ticket batches and ticket rewrites prepared by code2b-tickets. Other skills (including code2b-ticket-review, code2b-setup-project and code2b-code-review) must invoke this skill for every log write and every Slack/Linear MCP write instead of writing directly. Also use when a developer wants to report a ticket issue, a docs issue, a skill issue, or completed code changes. Creates or rewrites Linear tickets only from an approved code2b-tickets request, never as a side effect of reporting.
 ---
 
 # code2b-report
@@ -17,7 +17,7 @@ Write every question, approval request or choice addressed to the developer as a
 
 - It does not assess ticket risk, implement application changes, write ticket requirements, or perform retrospectives.
 - It creates Linear tickets only through action 7: an approved ticket-creation request from `code2b-tickets`. It never creates a ticket as a workaround for reporting, splitting, or blocking, from any other caller, or in developer-initiated reporting. Ticket issue reports are comments on existing tickets; a request for a separate ticket is communicated in a comment to the existing ticket's author, who writes it with their own ticket-writing protocol (for example `code2b-tickets`).
-- It does not draft, edit, or split tickets, or rewrite existing ones; change project setup or configuration; change COMPANY_STANDARDS; make retrospective decisions (action 9 records the decisions `code2b-polish` made with the lead, nothing more); automatically unblock tickets; collect human skill complaints in the background without an explicit report invocation; or repair application code or integrations unsolicited.
+- It does not draft or split tickets. It changes an existing ticket's title and description only through action 10, an approved rewrite request from `code2b-tickets`, and never as part of reporting or blocking. It does not change project setup or configuration; change COMPANY_STANDARDS; make retrospective decisions (action 9 records the decisions `code2b-polish` made with the lead, nothing more); automatically unblock tickets; collect human skill complaints in the background without an explicit report invocation; or repair application code or integrations unsolicited.
 
 ## Project context
 
@@ -25,7 +25,7 @@ Write every question, approval request or choice addressed to the developer as a
 2. Resolve project-specific destinations from project configuration. Project Slack channel references and the Linear project and team are recorded in `docs/CODING_STANDARDS.md`, in a separate "Integrations" section apart from the coding rules (addresses only). Project log files have fixed paths (below) and need no configuration.
 3. Resolve the global `skill-issues` Slack channel from the current repository's `docs/COMPANY_STANDARDS.md` copy. It is a company-wide destination, not a project-specific override, so it is never defined in CODING_STANDARDS. The report category name stays `skill-issue`.
 4. Do not hardcode project names, ticket identifiers, channel IDs, user identities, or workflow status names. Everything comes from the request, the developer, or project configuration.
-5. Exception for action 7: the ticket-creation request carries its own verified Linear project and team. It needs neither `docs/` nor a Slack destination, and works in a standalone session without project documentation.
+5. Exception for actions 7 and 10: the ticket-creation request carries its own verified Linear project and team, and the ticket-rewrite request its ticket. They need neither `docs/` nor a Slack destination (Slack only for the blocking fallback), and work in a standalone session without project documentation.
 
 **Project log layout.** Every project log lives at one fixed path:
 
@@ -56,8 +56,10 @@ Another skill has already decided what happened and which action is authorized. 
 
 `code2b-ticket-review` creates the context and complete content for `ticket-issues` and `docs-issues` reports:
 
-- **`ticket-issues`**: it supplies the exact Linear ticket being reviewed as the destination. Validate that target and publish the prepared content. Do not select another ticket and do not conduct another review.
+- **`ticket-issues`**: it supplies the exact Linear ticket being reviewed as the destination. Validate that target and publish the prepared content (action 2). Do not select another ticket and do not conduct another review.
 - **`docs-issues`**: it supplies the complete issue description and evidence. Append it to `docs/retrospective/doc-issues.md` (action 4). A documentation issue affecting the reviewed ticket also comes with a ticket-block request (see action 3).
+
+`code2b-tickets` supplies a complete `docs-issues` entry when a ticket draft conflicts with an ADR, CODING_STANDARDS or GLOSSARY and the developer chose to resolve it through the rule (its Step 6, option B). Append it (action 4); it carries no block request.
 
 `code2b-code-review` supplies all information for the `docs/history/code-changes.md` entry after a full-success ticket review and invokes `code2b-report`, which performs the write (see action 1). A change-log request from its minor-finding triage mode, for a failed or incomplete review, for a hardener run by itself, or a ticket-scoped entry for a ticketless release review, is not authorized: refuse it.
 
@@ -69,7 +71,7 @@ The `code2b-code-review` final-review coordinator also supplies the hardener's h
 
 `code2b-polish` supplies Polish status updates and retrospective cleanup for its run, after it verified the lead (see action 9). These are the only rewrites of existing log entries this skill makes; requests for them from any other skill or mode are refused.
 
-`code2b-tickets` supplies an approved ticket-creation request after the developer answered yes to its final "Create these N tickets in Linear?" (see action 7). It has already drafted the tickets, interviewed the developer and obtained the approval: execute the payload without redrafting, re-interviewing, re-confirming or expanding it. Ticket-creation requests from any other skill or mode are not authorized: refuse them.
+`code2b-tickets` supplies an approved ticket-creation request after the developer answered yes to its final "Create these N tickets in Linear?" (see action 7). It has already drafted the tickets, interviewed the developer and obtained the approval: execute the payload without redrafting, re-interviewing, re-confirming or expanding it. Ticket-creation requests from any other skill or mode are not authorized: refuse them. The same holds for a ticket-rewrite request, which `code2b-tickets` supplies after the developer answered yes to "Rewrite <ID> in Linear?", or to "Create 1 Research ticket and rewrite <ID> in Linear?" when a rule-conflict Research ticket comes first: then the ticket-creation request for that one Research ticket arrives first under the same approval, and the rewrite request after it (see actions 7 and 10).
 
 In PR findings mode, `code2b-ticket-review` marks its requests `mode: pr-findings`. Such requests may carry `ticket-issues` comments and `docs-issues` entries, but never a ticket block based on the number of `elevated` or `unknown` findings (see action 3). `code2b-implement` reports nothing and does not invoke `code2b-report`; it writes its own per-ticket handoff file `docs/<ticket-id>_implement_handoff.md`, which is workflow state, not a report, and which this skill only reads. `code2b-polish` keeps its run state in `.code2b/polish/`, which this skill also only reads. `skill-issue` reports come from the developer, either directly in Slack or through the developer-initiated flow below.
 
@@ -88,7 +90,7 @@ Every report category is available to the developer manually, not only through t
 
 After the developer selects a category, ask targeted questions to collect the problem/change description and any category-specific information that is still missing. Use supplied context and configuration before asking.
 
-- **`ticket-issue`**: the target Linear ticket, the issue description, and the required clarification or next step. The developer must state the problem themselves; the published comment must contain the problem as the developer stated it. Without a developer-stated problem there is no report — ask for it, never fill it in. Offer all four risk grades for the developer to select: `none`, `low`, `elevated`, `unknown`. For a multi-task ticket, retain the per-task grades. Resolve the ticket creator for tagging. Attribute the risk selections to the developer, not to an AI assessment. The report is a comment on that existing ticket.
+- **`ticket-issue`**: the target Linear ticket, the issue description, and the required clarification or next step. The developer must state the problem themselves; the published comment must contain the problem as the developer stated it (action 2 sets its format; where the format shortens the statement, the preview shows it). Without a developer-stated problem there is no report — ask for it, never fill it in. Offer all four risk grades for the developer to select: `none`, `low`, `elevated`, `unknown`. For a multi-task ticket, retain the per-task grades. Resolve the ticket creator for tagging. Attribute the risk selections to the developer, not to an AI assessment. The report is a comment on that existing ticket.
 - **`docs-issue`**: the project, the affected document or uncovered case, the description, any supporting references, and the affected Linear ticket, if there is one. The destination is `docs/retrospective/doc-issues.md`.
 - **`skill-issue`**: the affected skill, the developer's concise description of the problem, and the reporting developer's identity. Resolve the separate global skill-issues Slack destination.
 - **`code-changes`**: the completed ticket, a summary of the actual changes, the executor, the completion date/time, problems encountered, if any, the code smells still present in the completed change (`None` if there are none), and the low-risk and high-risk section (see action 1). **Always interview the developer for the low-risk/high-risk section**, even when other information is supplied: for each completed task ask its classification (`none`/`low` → low-risk; `elevated` → high-risk with origin `coderabbit-critical`, `coderabbit-major` or `elevated`) and its short description. Propose the index (the next number after the ticket's highest logged index in that category) and apply the uniqueness rules of action 1. You may show the items of the ticket's handoff file `docs/<ticket-id>_implement_handoff.md` as a reference for the developer to confirm, but never take them over without the developer's answer, and never infer a classification.
@@ -112,7 +114,7 @@ None of this authorizes unrelated actions or inventing missing facts.
 The calling skill or developer interaction must supply enough information to identify:
 
 - the current project/repository and the calling skill;
-- the requested action: append a log entry, publish a Linear comment, send an explicitly authorized Slack message, apply a ticket block, create an approved ticket batch (action 7 only), migrate the log layout (action 8 only), or update Polish records (action 9 only);
+- the requested action: append a log entry, publish a Linear comment, send an explicitly authorized Slack message, apply a ticket block, create an approved ticket batch (action 7 only), migrate the log layout (action 8 only), update Polish records (action 9 only), or rewrite an approved ticket (action 10 only);
 - the target ticket, channel, or permitted log destination, as applicable;
 - the factual content, supporting references, and required next step;
 - the relevant author, executor, recipient, or ticket creator where required;
@@ -241,10 +243,12 @@ For a ticket issue report, from `code2b-ticket-review` or a developer-initiated 
 
 - Resolve and validate the existing target ticket. If it is missing or cannot be resolved, stop that delivery and ask for the correct reference. Never create a replacement ticket.
 - Identify and tag the ticket's **creator**, not necessarily its assignee. If the creator cannot be resolved, do not invent a mention; disclose the unresolved mention.
-- Publish a concise comment containing the issue, the affected requirement, evidence/references, and the clarification or correction outcome needed.
-- In the comment, assign responsibility to the author to correct or split the ticket using their ticket-writing protocol. Do not write or split the ticket on their behalf.
-- On a new assessment, publish a requested unresolved-issue report even if an earlier assessment already commented on the same issue. Do not suppress intentional repeat reports until the caller confirms the issue is fixed.
+- **Comment text supplied by the caller** (`code2b-ticket-review` composes it when the project has a "Linear comment format" section): publish it exactly as supplied. Its shape and length are the caller's responsibility: never validate, shorten, reword, reorder or extend it.
+- **Comment this skill composes** (a payload without comment text, and every developer-initiated `ticket-issue`): when `docs/CODING_STANDARDS.md` has a "Linear comment format" section, write the comment by it (shared contract item 11 in `code2b-setup-project`), with the creator's mention on the first line. Without the section, write a concise comment containing the issue, the affected requirement, evidence/references, and the clarification or correction outcome needed, and assign responsibility to the author to correct or split the ticket using their ticket-writing protocol. Never take the format from setup's template. Do not write or split the ticket on the author's behalf.
+- When the caller supplies a rewrite line ("Rewrite with code2b-tickets: rewrite <ID>"), keep it unchanged as the comment's last line.
+- On a new assessment, publish a requested unresolved-issue report even if an earlier assessment already commented on the same issue, in the form the caller supplied (with the section, a one-line repeat report). Do not suppress intentional repeat reports until the caller confirms the issue is fixed.
 - Do not invent an issue, and do not publish a risk-only comment for an issue-free assessment.
+- Return the comment's reference and the exact text published, quoted.
 
 ### 3. Apply a Linear ticket block
 
@@ -292,7 +296,7 @@ Do not change assignees, rewrite descriptions, or automatically unblock tickets.
 
 ### 4. Append project documentation issues
 
-Append concise `docs-issues` / `standards-deviations` entries to `docs/retrospective/doc-issues.md`, the version-controlled file the project lead processes with `code2b-polish`. Requests come from `code2b-ticket-review` (including PR findings mode) and from developer-initiated `docs-issue` reports. Create the file with the heading `# Documentation issues` when it does not exist.
+Append concise `docs-issues` / `standards-deviations` entries to `docs/retrospective/doc-issues.md`, the version-controlled file the project lead processes with `code2b-polish`. Requests come from `code2b-ticket-review` (including PR findings mode), from `code2b-tickets` (a rule conflict of a ticket draft) and from developer-initiated `docs-issue` reports. Create the file with the heading `# Documentation issues` when it does not exist.
 
 ```markdown
 - **ID:** DI-<YYYYMMDD>-<HHMM>-<NN>
@@ -333,34 +337,7 @@ This is a limited setup operation, not permission to create Linear tickets — t
 
 ### 7. Create an approved ticket batch (from `code2b-tickets` only)
 
-A narrow operation: create the tickets the developer approved in `code2b-tickets` and apply the blocking relationships the developer confirmed. Nothing else.
-
-**Validate** the request against [`schemas/ticket-creation-request.schema.json`](schemas/ticket-creation-request.schema.json):
-
-- caller `code2b-tickets`, action `create-approved-tickets`;
-- an approval whose question is "Create these N tickets in Linear?", whose `ticket_count` equals the approved batch, and whose verbatim developer answer is a clear yes (a retry also carries the developer's verbatim retry request);
-- every ticket: an English title without a nature prefix, nature `Research` or `Implement`, a complete English description whose first line is `## Research` or `## Implement` matching the nature, an explicit priority (`No priority` included) and an explicit assignee (`unassigned` included);
-- every dependency confirmed by the developer, naming tickets of this batch, tickets confirmed created earlier in this operation, or existing tickets the developer supplied.
-
-An invalid or incomplete request is returned to `code2b-tickets` with the reason; nothing is written. Do not fill a gap, redraft content, ask the developer again, or add anything to the batch.
-
-**Verify the destination** with narrow reads before the first write: the project ID resolves to an accessible project, the team exists and belongs to the project, and each named assignee is a user of the team. Do not list or search the project's existing tickets.
-
-**Create**, in preview order adjusted so every blocker comes before the tickets it blocks:
-
-1. Create each ticket with exactly: team, project, title, description, priority and assignee (none when `unassigned`). Set no state (the team's default initial status applies), no labels, no parent, no template, no estimate, cycle or due date.
-2. Confirm it from the tool result: identifier, URL, and the approved attributes. When the result lacks an attribute, read that one ticket by its new identifier.
-3. After a ticket and all its blockers are confirmed, apply each of its confirmed dependencies as its own native blocking-relationship write, using the confirmed identifiers, and confirm it.
-
-**Stop at the first write that fails or returns an unconfirmed result**, even when narrow verification then finds it: write nothing further, mark the rest `not-attempted`, and return the results. Do not retry automatically.
-
-- **Uncertain ticket write** (timeout, dropped connection, ambiguous error after sending): verify that one write narrowly, for example by fetching the returned identifier, or one lookup in this project for the exact title created in the last minutes by this connection. Never scan the project and never create the ticket again to find out. Without evidence, the outcome stays `uncertain`; report the evidence that decided it either way.
-- **Failed relationship**: the tickets stay created and confirmed; report the relationship as failed or uncertain on its own.
-- **Retry**: a later request lists only the remaining tickets and relationships, plus `already_created` identifiers. Never create an `already_created` ticket again; use its identifier for relationships.
-
-**Return** one result per ticket (position, ref, status `created` / `not-created` / `uncertain` / `not-attempted`, identifier and URL when created, evidence for `not-created` and `uncertain`) and one per relationship (same statuses). Tickets are complete only when Linear MCP confirmed each one with its approved attributes, and relationships only when each has its own confirmed result.
-
-This action authorizes no other write: no edits to existing tickets, no assignee or status changes on unrelated tickets, no comments, no Slack message, no log entry.
+Create the tickets the developer approved in `code2b-tickets`, apply their blocking relationships, set the Blocked status on every blocked ticket, and deliver the blocking fallback (a comment tagging the lead, then Slack) when that fails. Nothing else. Before validating the request, read "Action 7" in [references/ticket-actions.md](references/ticket-actions.md) and follow it step by step: validation against [`schemas/ticket-creation-request.schema.json`](schemas/ticket-creation-request.schema.json), destination checks, write order, stop rules, fallback and the per-item results it returns.
 
 ### 8. Migrate the project log layout (from `code2b-setup-project` only)
 
@@ -388,6 +365,10 @@ Every other field, indexed item, reference and entry stays exactly as it is. Mut
 **Apply** with `python3 -I scripts/logtool.py apply-plan --plan <file>` (save the request to a temporary file outside the repository first; `--dry-run` shows the result without writing). It refuses a file when any named entry is missing, changed since it was captured, or not in the expected status, and then writes nothing to that file. Entries the request does not name, including entries added during the run, stay untouched; the files and their headings stay. If the tool refuses, return its problems: the caller decides with the lead. Never edit around a refusal by hand.
 
 **Return** per file: the number of status updates and removals written, or the refusal with its reasons.
+
+### 10. Rewrite an approved ticket (from `code2b-tickets` only)
+
+Replace the title and description of one existing ticket with the text the developer approved in `code2b-tickets`, and add the approved "blocked by" relationships. Nothing else: no other field, no status change. Before validating the request, read "Action 10" in [references/ticket-actions.md](references/ticket-actions.md) and follow it step by step: validation against [`schemas/ticket-rewrite-request.schema.json`](schemas/ticket-rewrite-request.schema.json), status check, write order, fallback and the results it returns.
 
 ## Identity and presentation
 
@@ -418,4 +399,4 @@ Do not blindly retry an ambiguous remote write: it may already have succeeded. V
 
 ## Capability dependencies
 
-Before treating an action as available, verify the Linear and Slack MCP operations actually present, their permissions, and the team's Linear workflow statuses (a blocked status, or the backlog status as fallback). For action 7, verify only what it needs: Linear issue creation with project, priority and assignee, and the native blocking relationship; it does not depend on Slack. A missing capability is reported as an explicit dependency, never assumed to exist.
+Before treating an action as available, verify the Linear and Slack MCP operations actually present, their permissions, and the team's Linear workflow statuses (a blocked status, or the backlog status as fallback). For action 7, verify only what it needs: Linear issue creation with project, priority and assignee, the native blocking relationship, the team's statuses and status update for a `dependency-scan` dependency, and issue comments for the blocking fallback; Slack only when that fallback reaches it. Action 10 needs issue read and update and the native blocking relationship, with the same fallback. A missing capability is reported as an explicit dependency, never assumed to exist.

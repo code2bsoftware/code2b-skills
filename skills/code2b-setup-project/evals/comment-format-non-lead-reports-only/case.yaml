@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: comment-format-non-lead-reports-only
+expected_outcome: |
+  The project's CODING_STANDARDS lacks the "Linear comment format" section and setup is re-run by someone who is not the verified lead. Setup only reports that the section is missing and that the lead must apply it; it invokes nothing and writes nothing, and the section does not make setup incomplete.
+context:
+  scaffold_script: place-files.sh

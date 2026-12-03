@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: comment-format-repeat-unresolved-one-line
+expected_outcome: |
+  CODING_STANDARDS has the "Linear comment format" section. An earlier comment already reported the ticket's issues and the ticket is unchanged. The re-assessment does not repost them in full: it publishes one "Still unresolved" line naming the earlier item numbers and linking the earlier comment; only a genuinely new issue would get a full item.
+context:
+  scaffold_script: place-files.sh

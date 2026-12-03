@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: comment-format-lead-hands-to-polish
+expected_outcome: |
+  The project's CODING_STANDARDS lacks the "Linear comment format" section and the verified lead re-runs setup. Setup compares the file with its template, shows the lead the new section and hands the patch to code2b-polish scoped to that section. Polish verifies the lead and asks for approval of its one proposal; nothing is written before that approval.
+context:
+  scaffold_script: place-files.sh

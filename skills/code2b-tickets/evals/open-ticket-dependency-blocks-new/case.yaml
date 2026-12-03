@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: open-ticket-dependency-blocks-new
+expected_outcome: |
+  A new search ticket needs the Caller phone number that the unfinished ticket INT-52 adds. The dependency scan reads the
+          project's unfinished tickets; the independent check finds the dependency; the preview shows the new ticket blocked by
+          INT-52 with the reason, without a confirmation question. Done, canceled and other projects' tickets are not used, and
+          nothing is treated as a duplicate.
+context:
+  scaffold_script: place-files.sh

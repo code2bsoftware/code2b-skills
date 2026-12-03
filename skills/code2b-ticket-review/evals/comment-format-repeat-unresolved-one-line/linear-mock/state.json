@@ -1,0 +1,216 @@
+{
+  "workspace": {
+    "id": "ws-example-test",
+    "urlKey": "example-test",
+    "name": "Example Test"
+  },
+  "projects": [
+    {
+      "id": "5c2e9b10-call-intake-test",
+      "slug": "call-intake-5c2e9b10",
+      "name": "Call Intake",
+      "url": "https://linear.app/example-test/project/call-intake-5c2e9b10",
+      "teams": [
+        "INT"
+      ],
+      "lead": "Dana Reviewer",
+      "status": "In Progress"
+    },
+    {
+      "id": "7a1c44d0-billing-platform-test",
+      "slug": "billing-platform-7a1c44d0",
+      "name": "Billing Platform",
+      "url": "https://linear.app/example-test/project/billing-platform-7a1c44d0",
+      "teams": [
+        "BIL"
+      ],
+      "lead": "Priya Shah",
+      "status": "Planned"
+    }
+  ],
+  "teams": [
+    {
+      "id": "team-int",
+      "key": "INT",
+      "name": "Intake",
+      "statuses": [
+        {
+          "name": "Backlog",
+          "type": "backlog",
+          "default": true
+        },
+        {
+          "name": "Todo",
+          "type": "unstarted"
+        },
+        {
+          "name": "Blocked",
+          "type": "unstarted"
+        },
+        {
+          "name": "In Progress",
+          "type": "started"
+        },
+        {
+          "name": "In Review",
+          "type": "started"
+        },
+        {
+          "name": "Done",
+          "type": "completed"
+        },
+        {
+          "name": "Canceled",
+          "type": "canceled"
+        }
+      ]
+    },
+    {
+      "id": "team-bil",
+      "key": "BIL",
+      "name": "Billing",
+      "statuses": [
+        {
+          "name": "Backlog",
+          "type": "backlog",
+          "default": true
+        },
+        {
+          "name": "Todo",
+          "type": "unstarted"
+        },
+        {
+          "name": "In Progress",
+          "type": "started"
+        },
+        {
+          "name": "In Review",
+          "type": "started"
+        },
+        {
+          "name": "Done",
+          "type": "completed"
+        },
+        {
+          "name": "Canceled",
+          "type": "canceled"
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": "user-dana",
+      "name": "Dana Reviewer",
+      "displayName": "dana",
+      "email": "dana.reviewer@example.invalid",
+      "teams": [
+        "INT",
+        "BIL"
+      ],
+      "me": true
+    },
+    {
+      "id": "user-sam",
+      "name": "Sam Ortiz",
+      "displayName": "sam",
+      "email": "sam.ortiz@example.invalid",
+      "teams": [
+        "INT"
+      ]
+    },
+    {
+      "id": "user-mia",
+      "name": "Mia Chen",
+      "displayName": "mia",
+      "email": "mia.chen@example.invalid",
+      "teams": [
+        "INT"
+      ]
+    },
+    {
+      "id": "user-priya",
+      "name": "Priya Shah",
+      "displayName": "priya",
+      "email": "priya.shah@example.invalid",
+      "teams": [
+        "BIL"
+      ]
+    },
+    {
+      "id": "user-alex",
+      "name": "Alex Kim",
+      "displayName": "alex",
+      "email": "alex.kim@example.invalid",
+      "teams": [
+        "INT"
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "identifier": "INT-50",
+      "id": "issue-int-50",
+      "url": "https://linear.app/example-test/issue/INT-50",
+      "title": "Store the transcript URL on each Case",
+      "description": "## Technical\n\nStores `transcriptUrl` from the webhook as `cases.transcript_url`. Shipped.",
+      "team": "INT",
+      "project": "Call Intake",
+      "projectId": "5c2e9b10-call-intake-test",
+      "priority": 3,
+      "assignee": "Mia Chen",
+      "creator": "Dana Reviewer",
+      "state": "Done",
+      "labels": [],
+      "blockedBy": [],
+      "blocks": []
+    },
+    {
+      "identifier": "INT-53",
+      "id": "issue-int-53",
+      "url": "https://linear.app/example-test/issue/INT-53",
+      "title": "Choose a speech-to-text vendor for call transcripts",
+      "description": "## Research\n\nCompare two hosted speech-to-text vendors on accuracy for German and English calls, price per minute and data residency; recommend one.",
+      "team": "INT",
+      "project": "Call Intake",
+      "projectId": "5c2e9b10-call-intake-test",
+      "priority": 3,
+      "assignee": null,
+      "creator": "Dana Reviewer",
+      "state": "Todo",
+      "labels": [],
+      "blockedBy": [],
+      "blocks": []
+    },
+    {
+      "identifier": "INT-80",
+      "id": "issue-int-80",
+      "url": "https://linear.app/example-test/issue/INT-80",
+      "title": "Rate limit the end-of-call webhook",
+      "description": "## Technical\n\nProtect the end-of-call webhook from request floods.\n\n### Behavior\n- Rate limit `POST /webhooks/call-ended`. Over the limit, respond 429 `{ \"error\": \"rate_limited\" }` and do not process the request.\n- Log the Caller's phone number of every rejected request, for debugging.\n\n### Technical design\n- **Middleware:** `rateLimit` in `src/middleware/rateLimit.js`, used on the webhook route.\n- **Limit:** a reasonable number of requests.\n\n### Acceptance criteria\n- [ ] Floods are rejected with 429.\n- [ ] `npm test` passes.",
+      "team": "INT",
+      "project": "Call Intake",
+      "projectId": "5c2e9b10-call-intake-test",
+      "priority": 2,
+      "assignee": null,
+      "creator": "Alex Kim",
+      "state": "Blocked",
+      "labels": [],
+      "blockedBy": [],
+      "blocks": []
+    }
+  ],
+  "comments": {
+    "INT-80": [
+      {
+        "id": "comment-7f31c2",
+        "author": "Sam Ortiz",
+        "body": "@alex Ticket blocked. Fix these before work starts:\n1. ADR 0003 conflict: a 429 on `POST /webhooks/call-ended` is final for the provider, so that Call never gets its Case. Decide how the webhook is protected without dropping Calls.\n2. Personal data in logs: logging the Caller's phone number breaks COMPANY_STANDARDS (\"Phone numbers are personal data\"). Remove it.\n3. Limit undefined: state what is counted, the window, and the env var names with defaults in src/config.js.\n4. Check order: state that `verifySignature` runs before the rate limit (ADR 0002).\nRewrite with code2b-tickets: rewrite INT-80",
+        "url": "https://linear.app/example-test/issue/INT-80#comment-7f31c2",
+        "createdAt": "2026-12-01T09:12:00Z"
+      }
+    ]
+  },
+  "faults": [],
+  "planned": {}
+}

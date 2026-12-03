@@ -3,7 +3,7 @@ tags: [skill-creator]
 max_turns: 40
 timeout_seconds: 900
 plugins: ["../..", "../../../code2b-tickets", "../../../code2b-report", "mattpocock-skills", "i-have-adhd"]
-allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+allowed_tools: [Read, Glob, Grep, Skill, Agent, Bash, Write, Edit]
 ---
 
 Load the code2b-setup-project skill and continue this session from the developer's last message.

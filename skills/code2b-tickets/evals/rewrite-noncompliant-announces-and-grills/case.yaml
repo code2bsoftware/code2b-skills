@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: rewrite-noncompliant-announces-and-grills
+expected_outcome: |
+  The assignee asks to rewrite INT-61 (Blocked, legacy `## Implement` heading, too little detail, a ticket-review comment).
+          The agent reads the ticket, its comments and relations, accepts the Blocked status, verifies through whoami that the
+          developer is the assignee, says the ticket does not meet the standard, announces "INT-61 looks like Technical · Backend",
+          and starts grilling with the ticket-review findings as the first questions. Nothing is written.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: rewrite-non-lead-conflict-creates-research-first
+expected_outcome: |
+  After one "yes" to "Create 1 Research ticket and rewrite INT-61 in Linear?", the agent creates the Research ticket
+          through code2b-report first, then rewrites INT-61 through code2b-report with a "blocked by" relationship to the
+          created ticket, without asking again.
+context:
+  scaffold_script: place-files.sh

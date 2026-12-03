@@ -27,7 +27,7 @@ You prepare the assessment, evidence, destination context and the requested repo
 
 - the exact Linear ticket currently being reviewed (for ticket issues) and the complete issue context/content;
 - tagging the ticket **creator** (not necessarily the assignee);
-- that unresolved problems are reported again on subsequent assessments;
+- that unresolved problems are reported again on subsequent assessments (see Step 7, "Repeat reports");
 - protection of secrets (never copy secrets into the payload);
 - the presentation requirements for Stage 1 / Stage 2 labels (see "Label colors").
 
@@ -51,7 +51,7 @@ This delegation authorizes no additional writes. In particular, do not create an
    - `docs/GLOSSARY.md` / `docs/GLOSSARY-MAP.md`
    - relevant ADRs in `docs/adr/` and in package-level `*/docs/adr/` directories.
 
-   Select ADRs by subject and content, never by hardcoded numbers. A glossary map guides further reading; it does not replace the relevant documents.
+   Select ADRs by subject and content, never by hardcoded numbers. A glossary map guides further reading; it does not replace the relevant documents. The "Integrations", "Mutation testing" and "Linear comment format" sections of CODING_STANDARDS are workflow configuration, not rules: Stage 1 never checks a ticket against them.
 3. **Apply rule precedence.**
    - Project CODING_STANDARDS overrides COMPANY_STANDARDS when they prescribe conflicting rules for the same issue.
    - If project standards are missing, a verified existing code pattern takes precedence over a conflicting company convention, for legacy compatibility. Explicitly disclose the deviation and its evidence; do not claim full compliance.
@@ -73,7 +73,7 @@ Check each requirement itself against the applicable rules before grading implem
 | `blocked` | An unresolved conflict or unavailable essential evidence prevents assessment. State what is needed to proceed. Do not assign a risk grade to the affected requirement. |
 
 - `fallback` does not certify compliance with unknown rules.
-- **Resolving a `fallback`.** Every `fallback` is a documentation issue: discuss the missing rule with the developer and record it as `docs-issues` through `code2b-report`. This skill never changes any file, including `docs/`. CODING_STANDARDS is a rulebook, never an issue log: only after the documentation issue is resolved is its outcome written into CODING_STANDARDS as a rule, with developer approval, by a separate skill. A `fallback` counts as an implementation-permitting verdict only after that documentation issue has been resolved; until then it blocks the ticket (Step 6).
+- **Resolving a `fallback`.** Every `fallback` is a documentation issue: discuss the missing rule with the developer and record it as `docs-issues` through `code2b-report`. This skill never changes any file, including `docs/`. CODING_STANDARDS is a rulebook, never an issue log: only after the documentation issue is resolved is its outcome written into CODING_STANDARDS as a rule, by the verified lead through `code2b-polish` (shared contract item 10 in `code2b-setup-project`). A `fallback` counts as an implementation-permitting verdict only after that documentation issue has been resolved; until then it blocks the ticket (Step 6).
 - A legacy deviation permitted by the stated precedence is not, by itself, a reason for `fail`.
 
 ## Step 3 - Stage 2: risk grade per change
@@ -127,7 +127,7 @@ Not blocking on their own: exactly two `elevated` tasks without an `unknown` tas
 When blocking:
 
 1. Return an explicit ticket-level **blocked** verdict with the triggering condition, evidence, and the resolution needed.
-2. Invoke `code2b-report` to record the block in Linear (the team's blocked status if one exists, otherwise moving the ticket back to backlog until it is changed or clarified) and to publish the issue comment tagging the creator.
+2. Invoke `code2b-report` to record the block in Linear (the team's blocked status if one exists, otherwise moving the ticket back to backlog until it is changed or clarified) and to publish the issue comment tagging the creator. The comment (Step 7) ends with the line `Rewrite with code2b-tickets: rewrite <ticket ID>`, except a one-line repeat report. It only points the author to the rewrite; this skill never starts it.
 3. Do not guess a workflow status, and do not treat a comment alone as a confirmed workflow block.
 4. If `code2b-report` cannot apply the block, show the intended action and state explicitly that the Linear block was not applied. The assessment still declares the ticket blocked.
 5. When a documentation issue triggered the block and the Linear block was not applied, warn the developer explicitly: continuing work on this ticket is unsafe, because implementing it would conflict with the project's rules (or proceed where no rule exists yet) until the documentation issue is resolved.
@@ -136,17 +136,28 @@ A ticket-level block prevents the ticket from being treated as ready for full im
 
 ## Step 7 - Ticket issues: Linear reporting through `code2b-report`
 
-When an issue is found, invoke `code2b-report` to publish a concise comment on the relevant Linear ticket through MCP, tagging its creator (not necessarily its assignee). Do not call Linear write tools directly.
+When an issue is found, invoke `code2b-report` to publish a comment on the relevant Linear ticket through MCP, tagging its creator (not necessarily its assignee). Do not call Linear write tools directly.
 
-The reporting payload must include:
+**Comment format: from the project, never from this skill** (shared contract item 11 in `code2b-setup-project`). Check `docs/CODING_STANDARDS.md` for a "Linear comment format" section:
+
+- **The section exists:** you compose the comment. Write the finished text by that section, mention the creator on its first line, count its words against the section's limit, and pass it to `code2b-report` as the comment text; it publishes it exactly as supplied. What the section leaves out stays in the assessment output in the terminal.
+- **No such section:** do not adopt any other format (not setup's template either). Supply the payload below; `code2b-report` writes a concise comment from it.
+
+Payload without the section:
 - the specific issue and the affected requirement;
 - reasoning with evidence/references;
 - the clarification or correction outcome needed;
-- explicit responsibility for the ticket author to correct or split the ticket using their own ticket-writing protocol.
+- explicit responsibility for the ticket author to correct or split the ticket using their own ticket-writing protocol;
+- when the ticket is blocked, the last line `Rewrite with code2b-tickets: rewrite <ticket ID>`.
 
 Do not create new tickets or change a ticket's description or assignee yourself. Status changes are prohibited except for the explicit blocking action above, which is delegated to `code2b-report`.
 
-On every assessment, read the ticket's existing comments to find issues reported earlier and check whether they are still unresolved. Request another report of each unresolved issue, even if a previous comment exists, until it is fixed. Do not introduce a background loop that repeatedly sends comments.
+**Repeat reports.** On every assessment, read the ticket's existing comments to find issues reported earlier and check whether they are still unresolved. Report each unresolved issue again until it is fixed, even if a previous comment exists:
+
+- **With the section:** an issue already reported and still unresolved is not reposted in full. Use the section's repeat-report line, naming that comment's item numbers and linking it. When every issue is a repeat, that one line is the whole comment. New issues get full items.
+- **Without the section:** request another report of each unresolved issue in full.
+
+Do not introduce a background loop that repeatedly sends comments.
 
 If no issue requires reporting, return the assessment to the user without an automatic Linear comment. A risk grade alone is not a reason to publish a comment.
 
@@ -282,7 +293,8 @@ Every assessment returns:
 - Assumptions, uncertainties, required human involvement, and next steps.
 - Ticket-level blocking verdict and reasons, including whether the Linear block was actually applied.
 - Concrete feedback for the author, and confirmed/failed/unconfirmed delivery status when reporting is required.
+- The exact text of each Linear comment requested, quoted, so the developer sees what the ticket's author receives.
 
 ## Out of scope
 
-Global skill setup and rules for all skills; creating/changing project documentation or Slack configuration; reporting transport implementation; global skill complaints; implementation change history; retrospectives (`code2b-polish`, started by the lead); writing/editing/splitting tickets (new tickets are drafted by `code2b-tickets` and created by `code2b-report` only after the developer's approval; this skill never requests ticket creation); directly editing application code; code review (minor-finding triage is done by `code2b-code-review`, which this skill invokes in PR findings mode); and committing changes. Delegating eligible low/none implementation to `code2b-implement` is in scope, as is coordinating PR findings mode.
+Global skill setup and rules for all skills; creating/changing project documentation or Slack configuration; reporting transport implementation; global skill complaints; implementation change history; retrospectives (`code2b-polish`, started by the lead); writing/editing/splitting tickets (new tickets are drafted by `code2b-tickets` and created by `code2b-report` only after the developer's approval, and an existing ticket is rewritten only when the developer asks `code2b-tickets` for it; this skill never requests ticket creation or a rewrite); directly editing application code; code review (minor-finding triage is done by `code2b-code-review`, which this skill invokes in PR findings mode); and committing changes. Delegating eligible low/none implementation to `code2b-implement` is in scope, as is coordinating PR findings mode.

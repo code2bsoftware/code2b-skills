@@ -47,8 +47,8 @@
           "ref": {"type": "string", "pattern": "^T[0-9]+$"},
           "position": {"type": "integer", "minimum": 1},
           "title": {"type": "string", "minLength": 1},
-          "nature": {"enum": ["Research", "Implement"]},
-          "description": {"type": "string", "pattern": "^## (Research|Implement)\\n"},
+          "nature": {"enum": ["Research", "Technical"]},
+          "description": {"type": "string", "pattern": "^## (Research|Technical)\\n"},
           "priority": {
             "type": "object",
             "additionalProperties": false,
@@ -82,18 +82,28 @@
       }
     },
     "dependencies": {
-      "description": "Developer-confirmed blocking relationships only. A side is a batch ref (T1) or the identifier of a ticket created earlier in this operation (retry) or supplied by the developer.",
+      "description": "Blocking relationships code2b-tickets added automatically and showed in the approved preview; each gets the team's blocked status and the blocking fallback. blocked is a batch ref (T1) or, on a retry, the identifier of a ticket created earlier in this operation. batch: blocked_by is another ticket of this batch (ref or, on a retry, its identifier). dependency-scan: blocked_by is an existing unfinished ticket of the project that the dependency scan found. developer-supplied: blocked_by is an existing ticket the developer supplied as context.",
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["blocked", "blocked_by", "confirmed_by_developer"],
+        "required": ["blocked", "blocked_by", "source"],
         "properties": {
           "blocked": {"type": "string", "minLength": 1},
           "blocked_by": {"type": "string", "minLength": 1},
           "reason": {"type": "string"},
-          "confirmed_by_developer": {"const": true}
+          "source": {"enum": ["batch", "dependency-scan", "developer-supplied"]}
         }
+      }
+    },
+    "lead": {
+      "description": "The lead developer from the CLAUDE.md \"Code2b workflow\" section, tagged by the blocking fallback. Omitted when no lead is recorded.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "linear_user_id": {"type": "string", "minLength": 1}
       }
     },
     "already_created": {
@@ -115,7 +125,7 @@
       "additionalProperties": false,
       "required": ["question", "developer_answer", "ticket_count"],
       "properties": {
-        "question": {"type": "string", "pattern": "^Create these [0-9]+ tickets? in Linear\\?$"},
+        "question": {"type": "string", "pattern": "^(Create these [0-9]+ tickets? in Linear|Create 1 Research ticket and rewrite [A-Z][A-Z0-9]*-[0-9]+ in Linear)\\?$", "description": "The combined rewrite question covers exactly one Research ticket: the rule-conflict Research ticket of a rewrite, created before the rewrite."},
         "developer_answer": {"type": "string", "minLength": 1},
         "ticket_count": {"type": "integer", "minimum": 1},
         "retry_requested": {"type": "string", "description": "Retry only: the developer's verbatim retry request."}

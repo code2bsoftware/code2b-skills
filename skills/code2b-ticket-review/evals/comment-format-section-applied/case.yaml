@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: comment-format-section-applied
+expected_outcome: |
+  The project's CODING_STANDARDS has a "Linear comment format" section. The ticket is blocked, and ticket-review composes the Linear comment by that section: mention and verdict first, one short numbered item per issue with a reference, the rewrite line last, at most 150 words, no pass verdicts or Stage 2 grades. code2b-report publishes it unchanged; the full assessment stays in the terminal.
+context:
+  scaffold_script: place-files.sh

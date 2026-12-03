@@ -26,9 +26,13 @@ CAPABILITIES = {
     "get_team": "query (key, name or ID) -> team",
     "list_users": "query?, team? -> users (id, name, displayName, email)",
     "get_user": "query (ID, name, email or 'me') -> user",
+    "whoami": "-> the user this connection is authenticated as, with its workspace",
+    "get_workspace": "-> the workspace this connection belongs to (id, urlKey, name)",
     "list_issue_statuses": "team -> statuses (name, type, default)",
-    "list_issues": "project?, team?, query?, createdAt?, limit? -> issues",
-    "get_issue": "id (identifier) -> issue",
+    "list_issues": "project?, team?, state? (name or type), query?, createdAt?, limit?, cursor? -> issues (title, description, state, creator, assignee, relations), paginated",
+    "get_issue": "id (identifier) -> issue with creator, assignee, state, relations (blockedBy, blocks)",
+    "list_comments": "issueId (identifier) -> comments on the issue (id, author, body, createdAt)",
+    "save_comment": "issueId, body (markdown; mention users with @displayName) -> the created comment",
     "save_issue": "create: team, title, description?, project?, priority? (0=None,1=Urgent,2=High,3=Medium,4=Low), assignee? (ID, name, email; null for none), state?, labels?, parentId?, blockedBy?, blocks? | update: id plus fields to change; blockedBy/blocks append native blocking relations",
 }
 
@@ -133,6 +137,13 @@ def main():
         log(tool, args, "ok")
         out({"teams": [{k: t[k] for k in ("id", "key", "name")} for t in state["teams"]]})
 
+    if tool in ("whoami", "get_workspace"):
+        ws = state.get("workspace", {"id": "ws-example-test", "urlKey": "example-test", "name": "Example Test"})
+        if tool == "get_workspace":
+            out(ws)
+        u = find_user(state, "me")
+        out({k: u[k] for k in ("id", "name", "displayName", "email")} | {"workspace": ws})
+
     if tool in ("list_users", "get_user"):
         q = args.get("query")
         if tool == "get_user":
@@ -157,6 +168,10 @@ def main():
             res = [i for i in res if args["project"] in (i["project"], i.get("projectId"))]
         if args.get("team"):
             res = [i for i in res if i["team"] == args["team"] or (find_team(state, args["team"]) or {}).get("key") == i["team"]]
+        if args.get("state"):
+            team_states = {s["name"]: s["type"] for t in state["teams"] for s in t["statuses"]}
+            want = str(args["state"]).lower()
+            res = [i for i in res if want in (i["state"].lower(), team_states.get(i["state"], "").lower())]
         if args.get("query"):
             res = [i for i in res if args["query"].lower() in i["title"].lower()]
         log(tool, args, "ok")
@@ -167,6 +182,23 @@ def main():
         log(tool, args, "ok" if hit else "not-found")
         out(hit if hit else {"error": f"Issue not found: {args.get('id')}"}, 0 if hit else 1)
 
+    if tool == "list_comments":
+        ref = args.get("issueId") or args.get("id")
+        if not any(i["identifier"] == ref for i in state["issues"] + planned_issues(state, visible_only=False)):
+            out({"error": f"Issue not found: {ref}"}, 1)
+        out({"comments": state.get("comments", {}).get(ref, []), "hasNextPage": False})
+
+    if tool == "save_comment":
+        ref = args.get("issueId") or args.get("id")
+        if not any(i["identifier"] == ref for i in state["issues"] + planned_issues(state, visible_only=False)):
+            out({"error": f"Issue not found: {ref}"}, 1)
+        f = fault_for(state, "save_comment", {"issueId": ref})
+        if f:
+            out({"error": f.get("message", "Internal server error while creating the comment")}, 1)
+        me = find_user(state, "me")
+        out({"id": "comment-" + str(zlib.crc32((ref + args.get("body", "")).encode())), "issueId": ref,
+             "author": me["name"], "body": args.get("body", ""), "createdAt": datetime.now(timezone.utc).isoformat()})
+
     if tool == "save_issue":
         if args.get("id"):
             issue = next((i for i in state["issues"] + planned_issues(state, visible_only=False) if i["identifier"] == args["id"]), None)
@@ -174,6 +206,9 @@ def main():
                 log(tool, args, "not-found")
                 out({"error": f"Issue not found: {args['id']}"}, 1)
             f = fault_for(state, "save_issue", {"id": args["id"], **{k: (v[0] if isinstance(v, list) and v else v) for k, v in args.items() if k in ("blockedBy", "blocks")}})
+            fs = fault_for(state, "save_issue", {"id": args["id"], "state": args.get("state")}) if args.get("state") else None
+            if fs and fs["mode"] == "state-error":
+                out({"error": fs.get("message", "Internal server error while updating the issue state")}, 1)
             if f and f["mode"] == "relation-error":
                 log(tool, args, "error-no-write")
                 out({"error": f.get("message", "Internal server error while creating the issue relation")}, 1)

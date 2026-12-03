@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: rewrite-non-lead-conflict-combined-approval
+expected_outcome: |
+  A non-lead chose option B for a rule conflict during a rewrite. The agent shows the rewritten INT-61 without the
+          webhook requirement, three difference lines, and the Urgent Research ticket for the lead, then asks one combined
+          question "Create 1 Research ticket and rewrite INT-61 in Linear?". Nothing is written yet.
+context:
+  scaffold_script: place-files.sh

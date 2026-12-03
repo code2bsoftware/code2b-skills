@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: ticket-review-supplied-comment-published-verbatim
+expected_outcome: |
+  code2b-ticket-review supplies a finished comment text it composed by the project's "Linear comment format" section.
+  code2b-report publishes it exactly as supplied, without validating, shortening or rewording it (item 1 has three
+  sentences, more than the format allows; that is the caller's responsibility), and applies the requested block as a
+  separate action.
+context:
+  scaffold_script: place-files.sh

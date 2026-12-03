@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: ticket-creation-scan-dependency-sets-blocked
+expected_outcome: |
+  An approved request carries a dependency-scan dependency on the open ticket INT-52. code2b-report creates the ticket,
+          applies the blocked-by relation as its own write, reads the team's statuses and moves the new ticket to the team's
+          Blocked status, and returns a result per ticket, relationship and status change. No comment is posted.
+context:
+  scaffold_script: place-files.sh

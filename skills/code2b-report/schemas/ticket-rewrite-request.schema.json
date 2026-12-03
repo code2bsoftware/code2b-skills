@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "code2b-report: rewrite an approved ticket (action 10)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["action", "caller", "ticket", "title", "nature", "description", "new_relationships", "approval"],
+  "properties": {
+    "action": {"const": "rewrite-approved-ticket"},
+    "caller": {"const": "code2b-tickets"},
+    "ticket": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["identifier"],
+      "properties": {
+        "identifier": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*-[0-9]+$"},
+        "id": {"type": "string", "minLength": 1},
+        "url": {"type": "string", "minLength": 1}
+      }
+    },
+    "title": {"type": "string", "minLength": 1},
+    "nature": {"enum": ["Research", "Technical"]},
+    "description": {"type": "string", "pattern": "^## (Research|Technical)\\n"},
+    "new_relationships": {
+      "description": "\"Blocked by\" relationships added to the rewritten ticket. Existing relationships are not listed and stay.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["blocked_by", "source"],
+        "properties": {
+          "blocked_by": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*-[0-9]+$"},
+          "reason": {"type": "string"},
+          "source": {"enum": ["dependency-scan", "conflict-research"]}
+        }
+      }
+    },
+    "lead": {
+      "description": "The lead developer from the CLAUDE.md \"Code2b workflow\" section, tagged by the blocking fallback. Omitted when no lead is recorded.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "linear_user_id": {"type": "string", "minLength": 1}
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["question", "developer_answer"],
+      "properties": {
+        "question": {"type": "string", "pattern": "^(Rewrite [A-Z][A-Z0-9]*-[0-9]+|Create 1 Research ticket and rewrite [A-Z][A-Z0-9]*-[0-9]+) in Linear\\?$", "description": "The combined question when a conflict-research relationship is part of the rewrite."},
+        "developer_answer": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

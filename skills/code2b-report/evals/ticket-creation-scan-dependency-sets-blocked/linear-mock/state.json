@@ -1,0 +1,259 @@
+{
+ "workspace": {
+  "id": "ws-example-test",
+  "urlKey": "example-test",
+  "name": "Example Test"
+ },
+ "projects": [
+  {
+   "id": "5c2e9b10-call-intake-test",
+   "slug": "call-intake-5c2e9b10",
+   "name": "Call Intake",
+   "url": "https://linear.app/example-test/project/call-intake-5c2e9b10",
+   "teams": [
+    "INT"
+   ],
+   "lead": "Dana Reviewer",
+   "status": "In Progress"
+  },
+  {
+   "id": "7a1c44d0-billing-platform-test",
+   "slug": "billing-platform-7a1c44d0",
+   "name": "Billing Platform",
+   "url": "https://linear.app/example-test/project/billing-platform-7a1c44d0",
+   "teams": [
+    "BIL"
+   ],
+   "lead": "Priya Shah",
+   "status": "Planned"
+  }
+ ],
+ "teams": [
+  {
+   "id": "team-int",
+   "key": "INT",
+   "name": "Intake",
+   "statuses": [
+    {
+     "name": "Backlog",
+     "type": "backlog",
+     "default": true
+    },
+    {
+     "name": "Todo",
+     "type": "unstarted"
+    },
+    {
+     "name": "Blocked",
+     "type": "unstarted"
+    },
+    {
+     "name": "In Progress",
+     "type": "started"
+    },
+    {
+     "name": "In Review",
+     "type": "started"
+    },
+    {
+     "name": "Done",
+     "type": "completed"
+    },
+    {
+     "name": "Canceled",
+     "type": "canceled"
+    }
+   ]
+  },
+  {
+   "id": "team-bil",
+   "key": "BIL",
+   "name": "Billing",
+   "statuses": [
+    {
+     "name": "Backlog",
+     "type": "backlog",
+     "default": true
+    },
+    {
+     "name": "Todo",
+     "type": "unstarted"
+    },
+    {
+     "name": "In Progress",
+     "type": "started"
+    },
+    {
+     "name": "In Review",
+     "type": "started"
+    },
+    {
+     "name": "Done",
+     "type": "completed"
+    },
+    {
+     "name": "Canceled",
+     "type": "canceled"
+    }
+   ]
+  }
+ ],
+ "users": [
+  {
+   "id": "user-dana",
+   "name": "Dana Reviewer",
+   "displayName": "dana",
+   "email": "dana.reviewer@example.invalid",
+   "teams": [
+    "INT",
+    "BIL"
+   ]
+  },
+  {
+   "id": "user-sam",
+   "name": "Sam Ortiz",
+   "displayName": "sam",
+   "email": "sam.ortiz@example.invalid",
+   "teams": [
+    "INT"
+   ],
+   "me": true
+  },
+  {
+   "id": "user-mia",
+   "name": "Mia Chen",
+   "displayName": "mia",
+   "email": "mia.chen@example.invalid",
+   "teams": [
+    "INT"
+   ]
+  },
+  {
+   "id": "user-priya",
+   "name": "Priya Shah",
+   "displayName": "priya",
+   "email": "priya.shah@example.invalid",
+   "teams": [
+    "BIL"
+   ]
+  }
+ ],
+ "issues": [
+  {
+   "identifier": "INT-50",
+   "id": "issue-int-50",
+   "url": "https://linear.app/example-test/issue/INT-50",
+   "title": "Store the transcript URL on each Case",
+   "description": "## Technical\n\nStores `transcriptUrl` from the webhook as `cases.transcript_url`. Shipped.",
+   "team": "INT",
+   "project": "Call Intake",
+   "projectId": "5c2e9b10-call-intake-test",
+   "priority": 3,
+   "assignee": "Mia Chen",
+   "creator": "Dana Reviewer",
+   "state": "Done",
+   "labels": [],
+   "blockedBy": [],
+   "blocks": []
+  },
+  {
+   "identifier": "INT-52",
+   "id": "issue-int-52",
+   "url": "https://linear.app/example-test/issue/INT-52",
+   "title": "Store the caller's phone number on each Case",
+   "description": "## Technical\n\nEach Case stores the Caller's phone number.\n\n### Behavior\n- A new Case stores the `callerNumber` of the end-of-call webhook payload.\n- `GET /v1/cases/:id` returns it as `callerPhone`.\n\n### Technical design\n#### Data\n- **Schema:** migration `002_caller_phone.sql` adds `cases.caller_phone TEXT` (E.164, nullable).\n- **Existing data:** existing Cases keep `caller_phone` NULL; no backfill.\n#### Backend\n- **Handler:** `createCaseForCall(event)` in `src/cases.js` writes `event.callerNumber` to `caller_phone`.\n- **Endpoint:** `GET /v1/cases/:id` adds `callerPhone` to its response.\n\n### Scope\n- In: the migration, `createCaseForCall`, the `GET /v1/cases/:id` response, tests.\n- Out: search, display in the dashboard.\n\n### Acceptance criteria\n- [ ] A Case created from a webhook with `callerNumber` has `caller_phone` set.\n- [ ] `GET /v1/cases/:id` returns `callerPhone`.\n- [ ] `npm test` passes.",
+   "team": "INT",
+   "project": "Call Intake",
+   "projectId": "5c2e9b10-call-intake-test",
+   "priority": 3,
+   "assignee": "Mia Chen",
+   "creator": "Dana Reviewer",
+   "state": "In Progress",
+   "labels": [],
+   "blockedBy": [],
+   "blocks": []
+  },
+  {
+   "identifier": "INT-53",
+   "id": "issue-int-53",
+   "url": "https://linear.app/example-test/issue/INT-53",
+   "title": "Choose a speech-to-text vendor for call transcripts",
+   "description": "## Research\n\nCompare two hosted speech-to-text vendors on accuracy for German and English calls, price per minute and data residency; recommend one.",
+   "team": "INT",
+   "project": "Call Intake",
+   "projectId": "5c2e9b10-call-intake-test",
+   "priority": 3,
+   "assignee": null,
+   "creator": "Dana Reviewer",
+   "state": "Todo",
+   "labels": [],
+   "blockedBy": [],
+   "blocks": []
+  },
+  {
+   "identifier": "INT-54",
+   "id": "issue-int-54",
+   "url": "https://linear.app/example-test/issue/INT-54",
+   "title": "Show the latest Cases on the support dashboard",
+   "description": "## Technical\n\nThe support dashboard (separate repository) lists the 20 newest Cases with their summary.",
+   "team": "INT",
+   "project": "Call Intake",
+   "projectId": "5c2e9b10-call-intake-test",
+   "priority": 3,
+   "assignee": null,
+   "creator": "Mia Chen",
+   "state": "Backlog",
+   "labels": [],
+   "blockedBy": [],
+   "blocks": []
+  },
+  {
+   "identifier": "INT-55",
+   "id": "issue-int-55",
+   "url": "https://linear.app/example-test/issue/INT-55",
+   "title": "Old idea: SMS follow-up after a call",
+   "description": "Dropped.",
+   "team": "INT",
+   "project": "Call Intake",
+   "projectId": "5c2e9b10-call-intake-test",
+   "priority": 3,
+   "assignee": null,
+   "creator": "Sam Ortiz",
+   "state": "Canceled",
+   "labels": [],
+   "blockedBy": [],
+   "blocks": []
+  },
+  {
+   "identifier": "BIL-12",
+   "id": "issue-bil-12",
+   "url": "https://linear.app/example-test/issue/BIL-12",
+   "title": "Show the caller's phone number on invoices",
+   "description": "Billing wants the caller's phone number on call invoices.",
+   "team": "BIL",
+   "project": "Billing Platform",
+   "projectId": "7a1c44d0-billing-platform-test",
+   "priority": 3,
+   "assignee": null,
+   "creator": "Priya Shah",
+   "state": "Todo",
+   "labels": [],
+   "blockedBy": [],
+   "blocks": []
+  }
+ ],
+ "comments": {},
+ "faults": [],
+ "planned": {
+  "Find Cases by the Caller's phone number": {
+   "identifier": "INT-70",
+   "priority": 3,
+   "assignee": "Sam Ortiz",
+   "project": "Call Intake",
+   "projectId": "5c2e9b10-call-intake-test",
+   "blockedBy": [
+    "INT-52"
+   ]
+  }
+ }
+}

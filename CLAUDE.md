@@ -10,4 +10,4 @@ This repository holds the Code2B skills (`skills/code2b-*`). Every project uses 
 
 ## Precedence
 
-Skill files are authoritative over README.md, the diagram (`code2b_agentic_loop.png`) and the workflow PDF (`code2b-agentic-workflow.pdf`). Keep README.md consistent with them.
+Skill files are authoritative over README.md, the diagram (`loop.png`) and the workflow PDF (`workflow.pdf`). Keep README.md consistent with them.

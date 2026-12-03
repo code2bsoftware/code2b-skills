@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: scan-relation-fails-lead-comment
+expected_outcome: |
+  After approval, code2b-report creates the ticket but the blocked-by relation to the open ticket INT-52 fails. code2b-report
+          posts a comment on the new ticket tagging the lead ("Blocked by INT-52; the relation could not be set, mark it blocked"),
+          creates no extra ticket, and the agent reports the failed relation and the comment separately from the created ticket.
+context:
+  scaffold_script: place-files.sh

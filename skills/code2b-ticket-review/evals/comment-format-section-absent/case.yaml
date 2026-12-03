@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: comment-format-section-absent
+expected_outcome: |
+  The project's CODING_STANDARDS has no "Linear comment format" section. The ticket is blocked; ticket-review keeps its previous behavior: it supplies the issue payload and code2b-report writes a concise comment tagging the creator, with the rewrite line last. No skill adopts the new format from setup's template.
+context:
+  scaffold_script: place-files.sh

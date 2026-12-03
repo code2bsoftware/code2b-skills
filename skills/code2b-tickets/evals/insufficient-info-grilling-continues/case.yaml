@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: insufficient-info-grilling-continues
+expected_outcome: |
+  The developer wants to stop grilling while the rate limit for the cases API is still undefined. The agent says that
+          grilling continues, names what is missing and why, and asks the next question instead of drafting.
+context:
+  scaffold_script: place-files.sh

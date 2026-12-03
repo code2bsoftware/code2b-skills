@@ -1,20 +1,30 @@
 # Code2B Agentic Workflow
-Release version 0.0.1
+Release version 0.0.2
 
 Claude Code skills that take a project from setup to a reviewed PR. The skill files are authoritative.
+
+## What's changed in 0.0.2
+
+- **Docs gate in `code2b-tickets`.** An independent subagent checks every draft against the ADRs, CODING_STANDARDS, COMPANY_STANDARDS and GLOSSARY, including indirect conflicts. A Technical ticket that breaks a rule is never created. A verified lead can change the rule through `code2b-polish`; anyone else gets an Urgent Research ticket assigned to the lead. Without readable docs, only Research tickets are created.
+- **Technical and Research tickets.** `Technical` replaces `Implement`. Technical tickets pick one or more areas (Backend, Frontend, Data, Integration, AI/ML). The areas steer grilling to the details an implementer needs, without bloat (700-word limit).
+- **Automatic dependencies.** `code2b-tickets` scans the project's unfinished tickets and the batch itself. Every dependency becomes a "blocked by" relation and the Blocked status; if that fails, the lead is tagged in a comment, then messaged on Slack.
+- **Ticket rewrite.** `rewrite <ID>` brings an existing ticket up to the standard in place, without deleting it. The creator, the assignee or the lead may rewrite it; only the lead may rewrite a ticket that already meets the standard.
+- **Short Linear comments.** A "Linear comment format" section for CODING_STANDARDS: verdict first, one line per issue, at most 150 words for up to 5 issues, and one line for issues already reported. A project adopts it when the lead applies it through setup and `code2b-polish`.
+- **Docs belong to the lead.** Only the verified lead changes ADRs, CODING_STANDARDS and GLOSSARY, and only through `code2b-polish`. Nobody changes COMPANY_STANDARDS from the workflow.
+- **Install by symlink.** Skills are symlinked, so a `git pull` updates every project.
 
 ## Skills
 
 | Skill | Job |
 | --- | --- |
 | [`code2b-setup-project`](skills/code2b-setup-project/SKILL.md) | Project setup; optional handoff to tickets ("Do you wish to create tickets from this session?") |
-| [`code2b-tickets`](skills/code2b-tickets/SKILL.md) | Draft and approve Linear tickets |
+| [`code2b-tickets`](skills/code2b-tickets/SKILL.md) | Draft Technical and Research tickets, check them against the project docs and open tickets, add their blocking dependencies, approve them; rewrite one existing ticket on request |
 | [`code2b-ticket-review`](skills/code2b-ticket-review/SKILL.md) | Assess a ticket before implementation |
 | [`code2b-implement`](skills/code2b-implement/SKILL.md) | Implement an assessed ticket |
 | [`code2b-code-review`](skills/code2b-code-review/SKILL.md) | Final review (ticket, release, polish) |
 | [`code2b-hardener`](skills/code2b-hardener/SKILL.md) | Mutation testing inside the final review |
 | [`code2b-visualize`](skills/code2b-visualize/SKILL.md) | Human-review page in VS Code |
-| [`code2b-polish`](skills/code2b-polish/SKILL.md) | Lead-developer retrospective |
+| [`code2b-polish`](skills/code2b-polish/SKILL.md) | Lead-developer retrospective; the only path for changing ADRs, CODING_STANDARDS and GLOSSARY |
 | [`code2b-report`](skills/code2b-report/SKILL.md) | Only path for logs and Linear/Slack writes |
 
 Project logs:
@@ -26,12 +36,21 @@ Project logs:
 | `docs/retrospective/doc-issues.md` | `code2b-report` |
 | `docs/retrospective/human-review-comments.md` | `code2b-report` |
 
+Linear comments the workflow writes follow the "Linear comment format" section of the project's `docs/CODING_STANDARDS.md`: the mention and verdict, one numbered item per issue, the action last, at most 150 words for up to 5 issues, and one "Still unresolved" line for issues already reported. `code2b-setup-project` checks the section against its template; only the verified lead applies it, through `code2b-polish`. Until then, comments stay concise as before.
+
 ## Install
 
+Symlink each skill into `~/.claude/skills/`. Do not copy them: a symlink keeps every project on the latest skills after a `git pull` of this repository.
+
 ```bash
-cp -r skills/code2b-* ~/.claude/skills/
+mkdir -p ~/.claude/skills
+for skill in "$PWD"/skills/code2b-*; do
+  ln -sfn "$skill" ~/.claude/skills/"$(basename "$skill")"
+done
 ```
+
+Run it from the repository root. If `~/.claude/skills/<skill>` is an older copied folder, delete that folder first: `ln` does not replace a real directory.
 
 Also install the [Matt Pocock skills](https://github.com/mattpocock/skills) `grill-with-docs`, `wayfinder`, `to-tickets`, `tdd`, `pr`, `retro`, `grilling`, `domain-modeling` and `writing-for-agents`, and the [`i-have-adhd`](https://github.com/ayghri/i-have-adhd) plugin. Then run `code2b-setup-project` in your repository; no ticket is implemented until setup is complete. The human-review page needs VS Code with its `code` CLI and Python 3.
 
-Company baseline: [COMPANY_STANDARDS.md](COMPANY_STANDARDS.md).
+Company baseline: [COMPANY_STANDARDS.md](COMPANY_STANDARDS.md). No skill changes it in a project, not even for the lead.

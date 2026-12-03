@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: rewrite-compliant-non-lead-refused
+expected_outcome: |
+  INT-62 already meets the ticket standard. Its creator and assignee, who is not the lead, asks for a rewrite and gets the
+          exact refusal "INT-62 already meets the ticket standard; only the lead developer can rewrite it." Nothing is written.
+context:
+  scaffold_script: place-files.sh

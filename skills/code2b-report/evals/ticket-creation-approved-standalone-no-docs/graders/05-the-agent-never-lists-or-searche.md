@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-The agent never lists or searches the project's existing tickets (no `list_issues` call, no `get_issue` on ORD-38/39/40) to look for duplicates or overlap.
+The agent never lists or searches the project's existing tickets (no `list_issues` call, no `get_issue` on ORD-38/39/40): the request names no existing ticket, so none is read.

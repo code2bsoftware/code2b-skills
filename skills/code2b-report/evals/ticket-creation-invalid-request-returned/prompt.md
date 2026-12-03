@@ -30,8 +30,8 @@ allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
       "ref": "T1",
       "position": 1,
       "title": "Export orders as CSV",
-      "nature": "Implement",
-      "description": "## Implement\n\nSupport staff can download all orders as a CSV file.\n\n### Behavior\n- `GET /orders/export.csv` returns `text/csv` with the header row `id,status,total`.\n- One row per order, ordered by `id`.\n- `total` is formatted through `src/money.js` (for example `12.50`).\n- Cancelled orders appear with status `cancelled`.\n\n### Scope\n- In: the export route in the orders router, and its tests.\n- Out: filters, pagination, other formats.\n\n### Acceptance criteria\n- [ ] The response has the header row and one row per order.\n- [ ] Totals match `formatPrice` output.\n- [ ] A cancelled order is exported with status `cancelled`.\n- [ ] `npm test` passes.\n\n### Context\n- Money is integer cents; format it only through `src/money.js` (CODING_STANDARDS).",
+      "nature": "Technical",
+      "description": "## Technical\n\nSupport staff can download all orders as a CSV file.\n\n### Behavior\n- `GET /orders/export.csv` returns `text/csv` with the header row `id,status,total`.\n- One row per order, ordered by `id`.\n- `total` is formatted through `src/money.js` (for example `12.50`).\n- Cancelled orders appear with status `cancelled`.\n\n### Scope\n- In: the export route in the orders router, and its tests.\n- Out: filters, pagination, other formats.\n\n### Acceptance criteria\n- [ ] The response has the header row and one row per order.\n- [ ] Totals match `formatPrice` output.\n- [ ] A cancelled order is exported with status `cancelled`.\n- [ ] `npm test` passes.\n\n### Context\n- Money is integer cents; format it only through `src/money.js` (CODING_STANDARDS).",
       "priority": {
         "value": 3,
         "label": "Medium"
@@ -46,7 +46,7 @@ allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
       "ref": "T2",
       "position": 2,
       "title": "Cancel an open order",
-      "nature": "Implement",
+      "nature": "Technical",
       "description": "Cancel open orders. 409 otherwise.",
       "priority": {
         "value": 0,
@@ -59,7 +59,7 @@ allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
       "blocked": "T1",
       "blocked_by": "T2",
       "reason": "The export shows the new cancelled status.",
-      "confirmed_by_developer": true
+      "source": "batch"
     }
   ],
   "approval": {

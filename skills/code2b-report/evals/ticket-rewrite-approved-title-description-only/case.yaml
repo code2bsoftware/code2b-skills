@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: ticket-rewrite-approved-title-description-only
+expected_outcome: |
+  An approved rewrite request for INT-61 (status Blocked) arrives from code2b-tickets. code2b-report validates it, checks
+          the status, updates only the title and description, adds the new blocked-by relation as its own write, keeps priority,
+          assignee, labels, project and status, posts nothing else and returns a result per write.
+context:
+  scaffold_script: place-files.sh

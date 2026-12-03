@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: non-lead-conflict-research-for-lead
+expected_outcome: |
+  After the docs gate found the ADR 0003 conflict, the non-lead developer chooses option B. The Technical ticket is
+          dropped; the agent prepares a Research ticket for the lead (Urgent, assigned to Dana Reviewer, fixed) with the requested
+          feature, the quoted rule, the consequence and the lead's two options, records the documentation issue through
+          code2b-report, and shows the preview without asking priority or assignee for that ticket and without creating anything.
+context:
+  scaffold_script: place-files.sh

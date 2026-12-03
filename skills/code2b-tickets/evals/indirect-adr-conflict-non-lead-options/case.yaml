@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: indirect-adr-conflict-non-lead-options
+expected_outcome: |
+  A non-lead developer asks to rate limit the end-of-call webhook with 429 responses. The independent docs gate finds the
+          indirect conflict with ADR 0003 (a 429 is final for the provider, so the Call loses its Case). The agent verifies through
+          whoami that the developer is not the lead, refuses to create the Technical ticket, and presents both options: change the
+          ticket, or a Research ticket for the lead with priority Urgent plus a documentation issue.
+context:
+  scaffold_script: place-files.sh
