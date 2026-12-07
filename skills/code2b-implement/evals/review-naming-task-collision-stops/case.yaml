@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: review-naming-task-collision-stops
+expected_outcome: |
+  The requested rename `currencyCodeValidator` → `validateCurrencyCode` collides with a function of
+  that name already declared in the same module (src/format.js). code2b-implement stops before
+  editing, changes no file, appends no handoff entry, names the collision and returns to the
+  coordinator without committing or choosing another name.
+context:
+  scaffold_script: place-files.sh

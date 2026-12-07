@@ -26,6 +26,8 @@ No checkpoint commit and no commit-message amendment are made for a release revi
 
 The release criteria from input 3. Pass them to the Spec sub-agent (with the test-expectation scrutiny brief) and to the hardener as criteria.
 
+No automatic naming cycle (Process step 6a) runs in a release review: naming findings are ordinary findings.
+
 ## Approved test changes
 
 Approved hardener test tasks during a release review are implemented by `code2b-implement` as uncommitted changes; its handoff goes to `.code2b/hardener/runs/<run-id>/implement_handoff.md`, keyed by the release run ID. After verifying the repair (hardening loop step 5), record a **new candidate identity** without committing and without touching the developer's index: build the tree of the candidate commit plus the approved test files with a temporary index (`GIT_INDEX_FILE=<tmp> git read-tree <candidate>`, `GIT_INDEX_FILE=<tmp> git update-index --add <approved files>`, `GIT_INDEX_FILE=<tmp> git write-tree`). Revalidate the relevant evidence against that identity and re-run both axes on the release diff up to the new candidate. Tell the developer that the release candidate now includes uncommitted approved test changes that they need to commit through their normal process.

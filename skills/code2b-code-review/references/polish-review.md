@@ -65,6 +65,6 @@ A polish review is a **full success** only when every approved requirement is pr
 Present the result as in Process step 8, with the run ID, the polish base, snapshot S and T and the requirement list in place of the ticket fields. Then:
 
 - **Full success:** `c2bviz review-passed record --polish <run-id> --head <S> --base <base>`, record the cycle in the handoff, and return to `code2b-polish`.
-- **Failed or incomplete:** return every finding with its evidence to `code2b-polish`. Repair nothing: the lead approves each repair there, and the next cycle reviews the complete diff again.
+- **Failed or incomplete:** return every finding with its evidence to `code2b-polish`. Repair nothing: the lead approves each repair there, and the next cycle reviews the complete diff again. No automatic naming cycle (Process step 6a) runs in a polish review: naming findings are ordinary findings.
 
 The review itself never commits, amends, pushes, prepares a PR body, asks for CodeRabbit, opens `code2b-visualize`, requests a code-changes entry, or says "Ready to merge".

@@ -21,7 +21,7 @@ Claude Code skills that take a project from setup to a reviewed PR. The skill fi
 | [`code2b-tickets`](skills/code2b-tickets/SKILL.md) | Draft Technical and Research tickets, check them against the project docs and open tickets, add their blocking dependencies, approve them; rewrite one existing ticket on request |
 | [`code2b-ticket-review`](skills/code2b-ticket-review/SKILL.md) | Assess a ticket before implementation |
 | [`code2b-implement`](skills/code2b-implement/SKILL.md) | Implement an assessed ticket |
-| [`code2b-code-review`](skills/code2b-code-review/SKILL.md) | Final review (ticket, release, polish) |
+| [`code2b-code-review`](skills/code2b-code-review/SKILL.md) | Final review (ticket, release, polish); fixes naming-only findings on local/private identifiers once, automatically |
 | [`code2b-hardener`](skills/code2b-hardener/SKILL.md) | Mutation testing inside the final review |
 | [`code2b-visualize`](skills/code2b-visualize/SKILL.md) | Human-review page in VS Code |
 | [`code2b-polish`](skills/code2b-polish/SKILL.md) | Lead-developer retrospective; the only path for changing ADRs, CODING_STANDARDS and GLOSSARY |

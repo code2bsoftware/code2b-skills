@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: naming-remains-after-cycle
+expected_outcome: |
+  Continuing its own ticket review after the one automatic naming cycle (S1 renamed and checkpointed),
+  the coordinator re-runs both axes on the complete ticket diff. The re-review finds the snake_case
+  local `currency_pattern`. Because the automatic cycle was already used, it is an ordinary blocking
+  finding: no second cycle, no delegation, no edits or commits; hardening does not start and the
+  review fails with the exact rename listed for the developer.
+context:
+  scaffold_script: place-files.sh

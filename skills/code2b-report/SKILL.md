@@ -173,6 +173,7 @@ Use the caller's verified completion information. Do not substitute the report-d
 Rules for the risk fields:
 
 - **Source for `code2b-code-review` requests.** The request names the ticket and the low-risk/high-risk indexes covered by the successful review. Read the ticket's handoff file `docs/<ticket-id>_implement_handoff.md` yourself and take those items, with their indexes and descriptions, from it. If the file or a named index is missing, the request is incomplete: return it to the caller, which asks the developer. Never guess an item.
+- Low-risk items from a review-origin naming task (the coordinator's automatic renames, each with a nested `review:` line in the handoff file) are logged like any other low-risk item.
 - Only executed tasks covered by a successful final review belong there. Rejected, duplicate, already-resolved, not-implemented, waiting or `unknown` findings are never recorded as completed changes.
 - **Reference.** Copy each high-risk item's nested `reference:` line from the handoff file unchanged (the format is defined in `code2b-implement`). An item without one is logged without it; the final human review locates it later and records it through action 1c.
 - Every high-risk item ends with exactly one origin tag, `(coderabbit-critical)`, `(coderabbit-major)` or `(elevated)`. An item lacking a valid tag, or a completed task lacking a classification, is incomplete: return it to the caller (or ask the developer in a manual report) instead of guessing.

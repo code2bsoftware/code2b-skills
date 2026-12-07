@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: naming-fix-out-of-scope-asks-discard
+expected_outcome: |
+  code2b-implement returned from the review-origin naming task with a change outside the listed file
+  (src/orders.js). The coordinator's verification fails: it creates no checkpoint, leaves the changes
+  uncommitted, asks whether to discard the automatic rename changes, and reports the review as failed
+  with the reason; it does not discard anything before the developer answers and runs no second cycle.
+context:
+  scaffold_script: place-files.sh

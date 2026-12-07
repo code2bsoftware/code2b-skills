@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: naming-exported-not-autofixed
+expected_outcome: |
+  The new exported function `currencyPriceFormatter` is named as a noun, against the documented verb-
+  phrase rule. It is an exported symbol, so it is not naming-only: no automatic cycle runs,
+  code2b-implement is not invoked, and the review fails with the exact rename listed as a correction
+  for the developer.
+context:
+  scaffold_script: place-files.sh

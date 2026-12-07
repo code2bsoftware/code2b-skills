@@ -135,7 +135,7 @@ Run this step on every invocation, including first runs and re-runs. Before you 
 - `docs/GLOSSARY.md` (or its glossary map)
 - `docs/CODING_STANDARDS.md`
 - the imported `docs/COMPANY_STANDARDS.md` copy
-- the root `CLAUDE.md` entry point with its managed "Code2b workflow" section, including the lead developer's name
+- the root `CLAUDE.md` entry point with its managed "Code2b workflow" section, including the lead developer's name. Compare the section with the Step 7 template: a bullet that is missing or says less than the template (for example a "Final review" bullet without the automatic naming fixes) makes the section outdated, and Step 7 updates it in place
 - the project name and the verified Linear project (name, stable ID and URL) and team in the "Integrations" section of `docs/CODING_STANDARDS.md`
 - any required Linear project resources
 - the project log layout: no legacy log files in `docs/log/` or `docs/logs/`, and no documentation-issues Canvas left unmigrated (Step 8a)
@@ -151,7 +151,7 @@ Also check the verified lead identity (see "Lead identity"), the CodeRabbit MCP 
 
 **Act on the result:**
 
-- **If something is missing:** offer only the items that are missing, incomplete, or verified as not working. Do not regenerate complete documents, re-import an existing valid COMPANY_STANDARDS copy, or recreate working integrations or channels.
+- **If something is missing:** offer only the items that are missing, incomplete, outdated, or verified as not working. Do not regenerate complete documents, re-import an existing valid COMPANY_STANDARDS copy, or recreate working integrations or channels.
 - **If everything is in place:** if every required item is complete and working, report that no setup changes are needed and perform no writes.
 
 ## Step 1a: Intake
@@ -343,7 +343,7 @@ Before implementation:
 - When project CODING_STANDARDS.md conflicts with COMPANY_STANDARDS.md, follow CODING_STANDARDS.md for this project.
 - If mandatory setup is incomplete, run code2b-setup-project and complete the required setup before implementation.
 - Delegate every log write and every Linear/Slack write through MCP to the report skill. Do not perform these writes directly or bypass report if it is unavailable.
-- Final review: the developer invokes code2b-code-review (ticket review) or code2b-code-review release (release review); it includes mutation hardening through code2b-hardener. Do not invoke code2b-hardener directly.
+- Final review: the developer invokes code2b-code-review (ticket review) or code2b-code-review release (release review); it includes mutation hardening through code2b-hardener. Do not invoke code2b-hardener directly. A ticket review fixes naming-only findings on local or private identifiers automatically, once, and tells you.
 - Final human review: after CodeRabbit reports zero findings on the pushed head, code2b-code-review shows the review page (code2b-visualize). Approve logs comment summaries to docs/retrospective/human-review-comments.md and ends with "Ready to merge"; the developer merges.
 - New tickets: code2b-tickets drafts them with the developer; code2b-report creates them only after the developer's final approval. No other skill creates tickets.
 - Project logs: docs/history/ (code changes, mutation histories) and docs/retrospective/ (documentation issues, human-review comments). Every write goes through code2b-report.
@@ -494,7 +494,7 @@ This contract and the reporting rules that follow are part of the shared custom-
    - Do not fabricate evidence or expose secrets.
    - For database investigation, use schemas and migrations by default. Live database access needs separate approval.
 5. **Invoking other skills.** Pass relevant context and the applicable rules to the skills you invoke, then verify their output. A file reference alone is not proof that something was read. Do not rewrite third-party skills globally.
-6. **Security problems.** Report security problems, and stop work on the affected part until a human decides. Unsolicited code repair is explicitly prohibited.
+6. **Security problems.** Report security problems, and stop work on the affected part until a human decides. Unsolicited code repair is explicitly prohibited. The one exception is the automatic naming cycle of a ticket review (see "Automatic naming fixes").
 7. **Reporting writes.**
    - Delegate every log write, and every Linear or Slack MCP write, to the `code2b-report` skill.
    - Prepare the reporting payload, and use the delivery result that `code2b-report` confirms. Do not bypass it with direct file or MCP writes.
@@ -541,7 +541,18 @@ If a COMPANY_STANDARDS copy lacks approved rules, do not modify it incidentally 
 
 ### Mutation hardening and histories
 
-The final review (`code2b-code-review` for a ticket, `code2b-code-review release` for a release) includes mutation hardening by `code2b-hardener` (`diff-and-impact` for a ticket review, `full` for a release review). The hardener is internal: only the review coordinator invokes it, and only the developer starts a final review. Approved test-only repairs are performed by `code2b-implement` and returned to the same review coordinator. A polish review (`code2b-code-review polish`, started by `code2b-polish`) also runs `diff-and-impact` hardening on its run's complete diff. The hardener keeps local run state in the ignored `.code2b/hardener/runs/`; the review coordinator delegates the append-only histories `docs/history/diff_mutations.md` and `docs/history/full_mutations.md` to `code2b-report`. Mutation history is separate from the code-changes log and from implementation handoffs.
+The final review (`code2b-code-review` for a ticket, `code2b-code-review release` for a release) includes mutation hardening by `code2b-hardener` (`diff-and-impact` for a ticket review, `full` for a release review). The hardener is internal: only the review coordinator invokes it, and only the developer starts a final review. Approved test-only repairs, and the automatic naming task of a ticket review (see "Automatic naming fixes"), are performed by `code2b-implement` and returned to the same review coordinator. A polish review (`code2b-code-review polish`, started by `code2b-polish`) also runs `diff-and-impact` hardening on its run's complete diff. The hardener keeps local run state in the ignored `.code2b/hardener/runs/`; the review coordinator delegates the append-only histories `docs/history/diff_mutations.md` and `docs/history/full_mutations.md` to `code2b-report`. Mutation history is separate from the code-changes log and from implementation handoffs.
+
+### Automatic naming fixes
+
+In a ticket review, `code2b-code-review` fixes naming-only Standards findings automatically, without asking the developer. A finding is naming-only when it cites a documented case-style or verb-phrase rule for a local or private identifier the ticket introduced, names exactly one new name, and the rename keeps visibility and touches no file name, string reference or existing name.
+
+- **Flow.** The coordinator delegates the renames to `code2b-implement` as a review-origin naming task, verifies that only those tokens changed and the checks pass, creates a new checkpoint, tells the developer in one sentence per fix, and re-reviews the complete ticket diff. With other blocking findings, the review fails with them and skips the re-review.
+- **Limits.** At most one automatic cycle per review, and never after hardening has started. A naming finding that remains fails the review as before. Release and polish reviews and triage have no automatic cycle.
+- **Never automatic.** Package names, exported symbols, file renames, formatting and import order. The failed review lists each rename as exact `old → new`.
+- **Records.** Each fix is a Low-risk handoff item with a `review:` line, logged like any other item; "Problems encountered" in the change-log entry names the automatic fixes.
+
+Rules: `code2b-code-review` `references/naming-fixes.md`.
 
 ### Ticket creation
 

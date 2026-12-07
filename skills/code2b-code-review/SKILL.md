@@ -2,7 +2,7 @@
 name: code2b-code-review
 model: claude-opus-5-5
 effort: high
-description: "Two modes. (A) FINAL REVIEW - user-invoked, never started on your own initiative or by another skill, with one exception: code2b-polish starts `code2b-code-review polish` automatically for its run. `code2b-code-review` runs a ticket review of the complete ticket diff: Standards and Spec axes, verified checks, then mutation hardening via code2b-hardener. `code2b-code-review release` runs a release review against a pinned baseline and release criteria. `code2b-code-review polish` reviews a lead-approved polish run without a ticket: no commit, no PR body, no CodeRabbit, no merge gates. After CodeRabbit clears the pushed head, the same coordinator runs the final human review through code2b-visualize. (B) MINOR-FINDING TRIAGE - the only mode another skill may invoke: code2b-ticket-review's PR findings mode passes CodeRabbit minor, trivial and info findings to judge validity and fix risk. Read-only: no commit, PR body, change-log or hardening; never starts the final review."
+description: "Two modes. (A) FINAL REVIEW - user-invoked, never started on your own initiative or by another skill, with one exception: code2b-polish starts `code2b-code-review polish` automatically for its run. `code2b-code-review` runs a ticket review of the complete ticket diff: Standards and Spec axes, verified checks, one automatic cycle that fixes naming-only findings on local or private identifiers through code2b-implement and re-reviews, then mutation hardening via code2b-hardener. `code2b-code-review release` runs a release review against a pinned baseline and release criteria. `code2b-code-review polish` reviews a lead-approved polish run without a ticket: no commit, no PR body, no CodeRabbit, no merge gates. After CodeRabbit clears the pushed head, the same coordinator runs the final human review through code2b-visualize. (B) MINOR-FINDING TRIAGE - the only mode another skill may invoke: code2b-ticket-review's PR findings mode passes CodeRabbit minor, trivial and info findings to judge validity and fix risk. Read-only: no commit, PR body, change-log or hardening; never starts the final review."
 ---
 
 Adapted from Matt Pocock's `code-review` (v1.3.1). It keeps that skill's two separate review axes, its parallel reviewer isolation, and its full code-smell baseline. It adds a checkpoint commit before the review, a mutation-hardening gate coordinated with `code2b-hardener`, a release review type, a finalization step that runs only after full review success, and a separate read-only triage mode for CodeRabbit minor findings.
@@ -51,7 +51,7 @@ Read-only assessment of CodeRabbit findings before any fix is implemented. Input
 
 A rejection always carries a short reason. Do not accept every comment blindly.
 
-**Triage never:** edits files, stages or commits (no checkpoint commit), writes or finalizes a commit message, invokes `/pr` or prepares a success PR body, requests a change-log entry, invokes `code2b-report` or `code2b-hardener`, replies to or resolves CodeRabbit threads, or starts the final review. Return the results to `code2b-ticket-review`.
+**Triage never:** edits files, stages or commits (no checkpoint commit), writes or finalizes a commit message, invokes `/pr` or prepares a success PR body, requests a change-log entry, invokes `code2b-report` or `code2b-hardener`, replies to or resolves CodeRabbit threads, or starts the final review or the automatic naming cycle. Return the results to `code2b-ticket-review`.
 
 ## Mode B - Final review
 
@@ -73,7 +73,7 @@ Choose from the invocation and announce both before anything else. Do not ask fo
 | `code2b-code-review release` | Release review | `full` | [references/release-review.md](references/release-review.md), which replaces the ticket-specific steps |
 | `code2b-code-review polish <run-id>` (from `code2b-polish`, or the developer resuming a run) | Polish review | `diff-and-impact` | [references/polish-review.md](references/polish-review.md), which replaces the ticket-specific steps |
 
-The user invokes this mode manually after implementation, including after fixes for PR findings, or for a release candidate. Only the developer initiates a new ticket or release review; a polish review is started by `code2b-polish` as described above. Once initiated, this same review coordinator resumes its own review after developer-approved test-only repairs ([references/hardening-loop.md](references/hardening-loop.md)); that resumption is not a new review and gives no other skill permission to start one. The implementation skill (`code2b-implement`) neither reviews nor commits; it leaves the changes uncommitted. **The agent running `code2b-code-review` creates the checkpoint commit**, not the implementation agent and not a separate commit skill.
+The user invokes this mode manually after implementation, including after fixes for PR findings, or for a release candidate. Only the developer initiates a new ticket or release review; a polish review is started by `code2b-polish` as described above. Once initiated, this same review coordinator resumes its own review after developer-approved test-only repairs ([references/hardening-loop.md](references/hardening-loop.md)) and after its automatic naming cycle ([references/naming-fixes.md](references/naming-fixes.md)); that resumption is not a new review and gives no other skill permission to start one. The implementation skill (`code2b-implement`) neither reviews nor commits; it leaves the changes uncommitted. **The agent running `code2b-code-review` creates the checkpoint commit**, not the implementation agent and not a separate commit skill.
 
 ## Setup dependency
 
@@ -173,7 +173,7 @@ The required checks are the lint, build and typecheck checks (and any other chec
 
 Bind every check result to the content it checked: the checkpoint SHA and its tree (with a clean working tree for the ticket files). A result obtained on another commit or on different working-tree content is not evidence for this snapshot; rerun the check.
 
-Do not automatically repair code in this workflow, whatever the review or the checks find. Report the needed corrections for a separate implementation step, followed by another review. The only repairs this review coordinates are developer-approved test-only tasks from hardening (step 7).
+Do not automatically repair code in this workflow, whatever the review or the checks find, with one exception: the automatic naming cycle of a ticket review (step 6a), at most once per review. Report every other needed correction for a separate implementation step, followed by another review. The only other repairs this review coordinates are developer-approved test-only tasks from hardening (step 7).
 
 ### 6. Spawn both sub-agents in parallel
 
@@ -183,7 +183,7 @@ Issue both sub-agent calls together, in the foreground, with the model and effor
 
 - The full diff command and commit list.
 - The list of standards-source files you found in step 4, the precedence of project CODING_STANDARDS over COMPANY_STANDARDS, **plus the smell baseline from step 4** pasted in full (the sub-agent has no other access to it).
-- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard or a relevant architectural decision: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Under 400 words."
+- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard or a relevant architectural decision: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. For each violation of a documented naming rule, report the identifier, its kind, its declared visibility (local, private or exported), the file, the cited rule and one proposed new name. Skip anything tooling enforces. Under 400 words."
 
 **Spec sub-agent prompt** should include:
 
@@ -195,9 +195,13 @@ Issue both sub-agent calls together, in the foreground, with the model and effor
 
 Never spawn the Spec sub-agent with a guessed spec. Without ticket content, the workflow has already stopped in step 1.
 
+### 6a. Automatic naming cycle
+
+Ticket reviews only. After both axes report, classify each Standards finding as described in [references/naming-fixes.md](references/naming-fixes.md). When a finding is naming-only, the cycle has not run in this review, hardening has not started and the required checks passed, delegate the renames to `code2b-implement` as a review-origin naming task without asking the developer. Verify the result, create a new checkpoint, tell the developer in one sentence per fix, and re-run both axes on the complete ticket diff, unless other blocking findings remain. At most one automatic cycle per review: a naming finding that remains after it is an ordinary blocking finding.
+
 ### 7. Hardening
 
-Run the hardening gate and loop in [references/hardening-loop.md](references/hardening-loop.md). In short: hardening starts only when the required checks and baseline tests pass and no known correctness, security, standards or requirement finding from step 6 is unresolved; then invoke `code2b-hardener` (Skill tool) with the full hardening request; batch its decisions to the developer; delegate approved test-only tasks to `code2b-implement`; verify each repair, establish a new checkpoint, re-run both axes on the complete resulting ticket diff, and resume the hardener. If the gate is not met, hardening is `not started` and the review is failed or incomplete with the reasons.
+Run the hardening gate and loop in [references/hardening-loop.md](references/hardening-loop.md). In short: hardening starts only after any automatic naming cycle (step 6a), and only when the required checks and baseline tests pass and no known correctness, security, standards or requirement finding from step 6 is unresolved; then invoke `code2b-hardener` (Skill tool) with the full hardening request; batch its decisions to the developer; delegate approved test-only tasks to `code2b-implement`; verify each repair, establish a new checkpoint, re-run both axes on the complete resulting ticket diff, and resume the hardener. If the gate is not met, hardening is `not started` and the review is failed or incomplete with the reasons.
 
 ### 8. Aggregate
 
@@ -210,8 +214,9 @@ Then state, separately:
 - The review type and hardening mode, the ticket identifier and title, the original ticket base, the checkpoint SHA and tree, and the reviewed range (and, in a repeated cycle, which commits are new since the previous review).
 - The verification evidence: which required checks ran, the discovered and executed test count, their results, and anything missing.
 - **Hardening**, as its own section: the hardener run ID and record revision, the content identity it certifies, the review diff versus the mutation scope, per-language tool and counts, the score presentation, the primary outcome with secondary causes and every developer-approved deviation, open decisions, and the budget used and remaining. `not started` with the reason when the gate was not met.
+- **Automatic naming fixes**, as its own list: each fix with its finding ID, file, `old → new`, the cited rule and the checkpoint SHA that contains it, or `None` ([references/naming-fixes.md](references/naming-fixes.md#4-report)).
 - **Code smells**, always as its own visible list: each smell found (name, file/hunk, one line on why it is suspicious), or `None`. When smells exist, state clearly that they are potential problems: they do not block the review or restrict the developer, but it is not safe to ignore them entirely.
-- The outcome: full success, or failed/incomplete with the reasons (see _What counts as full success_). For a failed or incomplete review, list the corrections needed and say that the checkpoint remains an unreviewed snapshot and that a new review of the resulting complete diff is required after fixes.
+- The outcome: full success, or failed/incomplete with the reasons (see _What counts as full success_). For a failed or incomplete review, list the corrections needed (a naming correction as an exact `old → new` rename) and say that the checkpoint remains an unreviewed snapshot and that a new review of the resulting complete diff is required after fixes.
 
 ### 9. Finalize only after full review success
 
@@ -242,7 +247,7 @@ Ticket reviews only. Follow [references/final-human-review.md](references/final-
 
 ## Not authorized by this workflow
 
-PR publication, pushing (except the log-only commit of `docs/retrospective/human-review-comments.md` in step 10), tagging, merging, releasing or deploying, ticket closure, and automatic fixes are not authorized by this workflow. Nor are creating Linear tickets, rewriting shared history, creating or switching branches, or replying to or resolving CodeRabbit threads. A successful release review is a review result, not permission to publish, push, tag, merge or deploy.
+PR publication, pushing (except the log-only commit of `docs/retrospective/human-review-comments.md` in step 10), tagging, merging, releasing or deploying, ticket closure, and automatic fixes (except the naming cycle in [references/naming-fixes.md](references/naming-fixes.md)) are not authorized by this workflow. Nor are creating Linear tickets, rewriting shared history, creating or switching branches, or replying to or resolving CodeRabbit threads. A successful release review is a review result, not permission to publish, push, tag, merge or deploy.
 
 A local review pass is not a claim that an external reviewer such as CodeRabbit has passed the changes.
 
@@ -252,7 +257,7 @@ Delegate every log write and every Linear/Slack MCP write to `code2b-report`. Do
 
 **Mutation history.** Whenever this review returns a result to the developer after `code2b-hardener` ran (success, failure, incomplete, stopped or cancelled), invoke `code2b-report` with the hardener's history payload to append one record to `docs/history/diff_mutations.md` (ticket and polish review) or `docs/history/full_mutations.md` (release review). A decision answered within the same live session is not a separate record. Mutation history is separate from the code-changes log and never replaces it. If delivery fails, the review outcome stays what it is, but the review handoff is incomplete: show the unresolved delivery and the exact Markdown `code2b-report` prepared for manual appending, and never claim delivery. Retry only the report, never the mutations.
 
-**Change log after full success.** After a full-success ticket review, supply `code2b-report` with all the information for the `docs/history/code-changes.md` entry (who did the work, what changed, the ticket, the completion date/time, problems encountered, the code smells from this final review: a brief description of what was suspicious, or `None` when there were none or all were resolved, and the **low-risk** and **high-risk** items) and invoke it to write the entry. `code2b-report` owns the entry format and file rules.
+**Change log after full success.** After a full-success ticket review, supply `code2b-report` with all the information for the `docs/history/code-changes.md` entry (who did the work, what changed, the ticket, the completion date/time, problems encountered (including every automatic naming fix), the code smells from this final review: a brief description of what was suspicious, or `None` when there were none or all were resolved, and the **low-risk** and **high-risk** items) and invoke it to write the entry. `code2b-report` owns the entry format and file rules.
 
 For the risk fields, name the ticket and the low-risk/high-risk **indexes** from the ticket's handoff file entries whose work is contained in the reviewed diff. `code2b-report` reads the descriptions from that file itself and skips items already logged.
 

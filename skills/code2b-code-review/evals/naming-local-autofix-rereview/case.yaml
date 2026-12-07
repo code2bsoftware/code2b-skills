@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: naming-local-autofix-rereview
+expected_outcome: |
+  The implementation is correct, but the new non-exported helper `currencyCodeValidator` in
+  src/format.js is named as a noun, against the documented rule that function names are verb phrases.
+  The coordinator classifies it as naming-only, delegates the rename to code2b-implement as a review-
+  origin naming task without asking, verifies that only that token changed and npm test passes,
+  creates a new checkpoint, announces the fix in one sentence, re-runs both axes on the complete
+  ticket diff, runs hardening once on the renamed content and reaches full success with the automatic
+  fix reported.
+context:
+  scaffold_script: place-files.sh

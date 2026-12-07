@@ -10,6 +10,8 @@ Invoke the hardener only when all of these hold for the current candidate:
 - the baseline is stable (no flaky test);
 - Standards and Spec (step 6) left no unresolved correctness, security, standards or requirement finding, including test expectations that contradict the requirements.
 
+Evaluate the gate after any automatic naming cycle of a ticket review and its re-review ([naming-fixes.md](naming-fixes.md)). Once hardening has started, no automatic naming cycle runs in this review: a naming finding from a later re-run of the axes is an ordinary blocking finding.
+
 Otherwise hardening is `not started`. Report why; the review is failed or incomplete. Resolve known correctness problems before trying to improve a mutation score.
 
 ## 2. Invoke

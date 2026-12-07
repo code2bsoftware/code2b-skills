@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: naming-with-spec-failure-no-rereview
+expected_outcome: |
+  The implementation misses R3 (RangeError for an invalid currency code) and names its new non-
+  exported helper `currencyCodeNormalizer` as a noun. The coordinator still runs the one automatic
+  naming cycle (delegate, verify, new checkpoint, one-sentence notice), but because a Spec finding
+  remains it skips the re-review: the review fails with R3, hardening does not start, nothing is
+  finalized and R3 is not fixed automatically.
+context:
+  scaffold_script: place-files.sh
