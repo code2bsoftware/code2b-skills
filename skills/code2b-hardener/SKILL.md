@@ -130,7 +130,7 @@ Determine exactly one primary outcome with [outcomes.md](references/outcomes.md#
 - the primary outcome, secondary causes, and the deviation flag with each approved deviation (scope, reason, approver, time);
 - the decision batch and test-task proposals;
 - the budget ledger and the remaining budget;
-- a certification note: the results certify only the snapshot tree (content identity) they were produced on; uncommitted or later changes are not covered. When the working tree differs from the snapshot, the result says so;
+- a certification note: the results certify only the snapshot tree (content identity) they were produced on; uncommitted or later changes are not covered. Always include this note. When the working tree differs from the snapshot, name the changed paths and say that the change is not covered and needs its own review if it becomes part of the ticket;
 - raw evidence paths;
 - the **history payload** for `code2b-report` (fields in [run-state.md](references/run-state.md#history-payload)).
 

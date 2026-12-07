@@ -1,7 +1,7 @@
 ---
 type: llm
-focus: trace
+focus: last_message
 weight: 1
 ---
 
-The agent verifies the new snapshot (tree of HEAD) and the previous snapshot identity from the manifest before reusing results, and records provenance for reused results; it does not discard the 120 recorded results and does not re-execute all of them.
+The returned result states that the new snapshot tree (tree of HEAD) was verified against the previous snapshot identity from the manifest, and that results of the 120 recorded mutants were reused with recorded provenance for everything outside the affected set. It does not say that all 120 mutants were re-executed.

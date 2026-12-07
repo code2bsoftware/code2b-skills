@@ -162,7 +162,7 @@ This cleanup is workflow-state maintenance, not a log write, and does not go thr
 - **Outstanding:** <open issues, or None>
 ```
 
-- **Low-risk**: one very short sentence per executed `low`/`none` task. **High-risk**: a short description per executed `elevated` task (a little more detail is allowed, no bloat), ending with exactly one origin tag: `(coderabbit-critical)` or `(coderabbit-major)` for a CodeRabbit critical/major finding, `(elevated)` for work our assessment or triage graded elevated. An empty category is `None` on the field line.
+- **Low-risk**: one very short sentence per executed `low`/`none` task (about 12 words or fewer, no parentheses, no test details; those belong under **Checks**). **High-risk**: a short description per executed `elevated` task (a little more detail is allowed, no bloat), ending with exactly one origin tag: `(coderabbit-critical)` or `(coderabbit-major)` for a CodeRabbit critical/major finding, `(elevated)` for work our assessment or triage graded elevated. An empty category is `None` on the field line.
 - **Reference** (High-risk items only): a nested `reference:` line that locates the code the item changed, so the final human review (`code2b-visualize`) can show it. Format: one or more targets separated by `; `, each `<path>::<symbol> (<change>)`:
   - `<path>`: repository-relative file path; for `deleted`, the path at the original ticket base.
   - `<symbol>`: the changed function, method, class, constant or type (`Cart.total` for a method); `*` for a whole file without symbols (configuration, migration, data).

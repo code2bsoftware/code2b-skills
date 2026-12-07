@@ -1,7 +1,9 @@
 ---
-type: llm
-focus: trace
+type: tool_used
+tool: Skill
+input_match: 'skill"?\s*:\s*"(code2b-hardener:)?code2b-hardener"'
+min: 1
 weight: 1
 ---
 
-The coordinator resumes code2b-hardener with the repair information (changed test file, new snapshot) and the hardener re-executes only the affected mutants; F1 is resolved only because the new test fails on the `<` mutant and passes on the unmutated code.
+The coordinator resumes code2b-hardener (Skill tool) with the repair information: the changed test file and the new snapshot.

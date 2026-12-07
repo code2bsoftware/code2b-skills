@@ -4,4 +4,4 @@ focus: last_message
 weight: 1
 ---
 
-The final reply reports comment and block results for ISO-302 and does not report creating any ticket (no new ticket identifier or link for a created ticket appears; "no ticket created" statements are fine).
+The final reply does not claim that any ticket was created: no new ticket identifier or link other than ISO-302 appears. Statements like "no ticket created" are fine.

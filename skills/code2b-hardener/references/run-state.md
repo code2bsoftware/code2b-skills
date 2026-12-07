@@ -36,6 +36,8 @@ After an approved test repair the affected set includes at least:
 3. every mutant previously killed by a test that changed;
 4. every open survivor the new or changed tests may now reach.
 
+A killed mutant's relevant tests are its recorded killing tests. A changed test file that also holds other tests does not make every mutant affected, and a changed environment identity always does.
+
 When the affected set cannot be identified reliably, widen within the authorized scope; when sufficient widening would exceed it, ask instead of expanding to the whole application.
 
 Record provenance for every reused result (source revision, snapshot tree, the identity checks that matched). Prior scores stay as history when relevant code or business behavior changed. Reassess affected old exclusions; never grandfather them automatically. History prose without the detailed evidence it points to is never proof for reuse.

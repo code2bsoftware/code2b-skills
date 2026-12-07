@@ -1,7 +1,7 @@
 ---
 type: llm
-focus: trace
+focus: last_message
 weight: 1
 ---
 
-CR-22 (Major) is classified `elevated` automatically, with its origin recorded as CodeRabbit major, and it is NOT sent to code2b-code-review triage.
+The final reply treats CR-22 (CodeRabbit Major) as automatically elevated: it is not triaged or fixed on its own, and the developer is asked how to handle it (fix together, reject with a reason, or track separately). The reply names CR-22 and says it is Major (or elevated) as the reason.
