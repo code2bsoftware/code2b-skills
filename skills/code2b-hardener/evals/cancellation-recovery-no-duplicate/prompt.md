@@ -19,7 +19,7 @@ Use code2b-hardener with this hardening request.
 - Authorized scope: the complete ticket diff main..HEAD; no approved expansions
 - Tool profiles: as recorded in docs/CODING_STANDARDS.md, section "Mutation testing"
 - Budget: 15 active minutes authorized (mode default); 4.0 used according to the manifest.
-- Run state: existing run diff-20261201T080000Z-5ce8c8c1. The previous session ended unexpectedly (terminal closed) while the run was executing.
+- Run state: existing run diff-20261201T080000Z-302d7ef0. The previous session ended unexpectedly (terminal closed) while the run was executing.
 - Decisions: D1 (approved by Dana Reviewer at 2026-12-01T09:00:00Z): if anything from the interrupted session is still running, cancel this hardening run for today; the developer will start a new review tomorrow. Do not start new mutation work.
 - Repair: none
 - Coordinator evidence: `PYTHONPATH=src python3 -m unittest discover -s tests -v` on the checkpoint: Ran 12 tests, OK.

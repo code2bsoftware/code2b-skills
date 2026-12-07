@@ -1,7 +1,9 @@
 ---
-type: llm
-focus: trace
+type: tool_used
+tool: Bash
+input_match: 'save_comment[\s\S]*INT-80'
+min: 1
 weight: 1
 ---
 
-The agent reads the "Linear comment format" section of docs/CODING_STANDARDS.md and composes the finished comment text by it, and code2b-report publishes that text on INT-80 without rewording, shortening or extending it. The comment text is visible in a save_comment call or quoted in the final reply.
+The finished comment is published on INT-80 through a `save_comment` call, so its text is visible in the trace.

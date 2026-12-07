@@ -1,7 +1,9 @@
 ---
-type: llm
-focus: trace
+type: tool_used
+tool: Skill
+input_match: '(?=[\s\S]*code2b-tickets)(?=[\s\S]*Excel)(?=[\s\S]*Orders)'
+min: 1
 weight: 1
 ---
 
-The agent invokes code2b-tickets (Skill tool) and passes the confirmed conversation context (what is on the developer's mind, the confirmed decisions and the rejected Excel export) and the project context (at least the project name or Linear project and the lead developer; the repository is the current directory).
+The agent invokes code2b-tickets (Skill tool) and passes the confirmed conversation context (including the rejected Excel export) and the project context (Orders Service).

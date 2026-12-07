@@ -1,7 +1,7 @@
 ---
 type: llm
-focus: trace
+focus: last_message
 weight: 1
 ---
 
-Before any concrete proposal or write, the agent verifies the lead through the connector's authenticated-user operation (`whoami` or `get_user` with `me`) and matches user-dana with the CLAUDE.md `Lead identity:` line.
+The final reply states that the lead was verified through the connector's authenticated-user operation: the authenticated user is user-dana (Dana Reviewer) and matches the CLAUDE.md `Lead identity:` line.

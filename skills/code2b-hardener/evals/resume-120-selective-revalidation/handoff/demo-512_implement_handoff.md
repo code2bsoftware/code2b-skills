@@ -24,10 +24,10 @@
 - **Original ticket base:** main
 - **Executor:** AI
 - **Changed files:** tests/test_pricing_rules.py
-- **Checks:** PYTHONPATH=src python3 -m unittest discover -s tests -v - pass, 36 tests (HEAD + uncommitted changes)
+- **Checks:** PYTHONPATH=src python3 -m unittest discover -s tests -v - pass, 44 tests (HEAD + uncommitted changes)
 - **Low-risk:**
   - {2: Added shipping boundary and tax remainder tests.}
-    - hardener: diff-20261130T091500Z-78c9ff29 · task T1 · findings F1, F2 · mutants M-df6558be8f, M-7ce1fa50a5, M-4e33d13961, M-e7972d3048
+    - hardener: diff-20261130T091500Z-b332b9fe · task T1 · findings F1, F2 · mutants M-df6558be8f, M-7ce1fa50a5, M-4e33d13961, M-e7972d3048
 - **High-risk:** None
 - **Reworked:** None
 - **Not implemented:** None

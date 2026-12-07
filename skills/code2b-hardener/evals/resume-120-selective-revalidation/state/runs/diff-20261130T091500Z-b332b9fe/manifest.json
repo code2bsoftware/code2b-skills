@@ -1,0 +1,3126 @@
+{
+  "schema_version": "1",
+  "run_id": "diff-20261130T091500Z-b332b9fe",
+  "parent_run_id": "diff-20261127T140000Z-0f3a9c21",
+  "review": {
+    "type": "ticket",
+    "review_id": "rv-demo-512-1",
+    "ticket": "DEMO-512",
+    "release_label": null,
+    "developer": "Dana Reviewer"
+  },
+  "mode": "diff-and-impact",
+  "created_at": "2026-11-30T09:15:00Z",
+  "updated_at": "2026-11-30T09:40:00Z",
+  "snapshot": {
+    "commit": "59c0080f27e8257cc917f9153194f0cf9f12da0a",
+    "tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+    "uncommitted_paths": [],
+    "materialized_path": null,
+    "verified": true
+  },
+  "review_range": {
+    "base": "main",
+    "candidate": "59c0080f27e8257cc917f9153194f0cf9f12da0a"
+  },
+  "environment": {
+    "os": "linux",
+    "runtimes": {
+      "python": "3.14"
+    },
+    "lockfiles": {},
+    "env_var_names": [
+      "PYTHONPATH"
+    ],
+    "services": []
+  },
+  "profiles": [
+    {
+      "language": "python",
+      "source": "project",
+      "tool": "minimut",
+      "version": "0.3.0",
+      "commands": {
+        "baseline": "PYTHONPATH=src python3 -m unittest discover -s tests -v",
+        "mutant": "python3 <snapshot>/tools/minimut.py run --root <snapshot> --work <workers> --paths <files> --test-cmd \"PYTHONPATH=src python3 -m unittest discover -s tests -v\" --timeout <s> --out <reports>/<name>.json"
+      },
+      "operators": [
+        "cmp",
+        "arith",
+        "bool",
+        "const",
+        "stmt-del"
+      ],
+      "timeout_seconds": 30,
+      "status": "available"
+    }
+  ],
+  "baseline": {
+    "status": "passed",
+    "tests_discovered": 43,
+    "duration_seconds": 0.05,
+    "command": "PYTHONPATH=src python3 -m unittest discover -s tests -v",
+    "content_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+    "provenance": "executed",
+    "evidence": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/logs/baseline-r01.log"
+  },
+  "scope": {
+    "targets": [
+      {
+        "language": "python",
+        "path": "src/shop/pricing_rules.py",
+        "symbol": null,
+        "reason": "new in ticket diff (whole module)"
+      }
+    ],
+    "excluded": [],
+    "gaps": [],
+    "expansions": []
+  },
+  "mutants": [
+    {
+      "id": "M-df6558be8f",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "<module>",
+      "operator": "const",
+      "original": "5000",
+      "replacement": "5001",
+      "line": 3,
+      "status": "survived",
+      "reason": null,
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": "F1",
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-3705cea093",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "<module>",
+      "operator": "const",
+      "original": "499",
+      "replacement": "500",
+      "line": 4,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.OrderTotalTest.test_weekday_small_order",
+        "test_pricing_rules.ShippingFeeTest.test_shipping_fee"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-223865749f",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "<module>",
+      "operator": "const",
+      "original": "3",
+      "replacement": "4",
+      "line": 5,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.OrderTotalTest.test_weekend_large_loyal_order_with_coupon",
+        "test_pricing_rules.WeekendSurchargeTest.test_sunday"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-562e00448c",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "<module>",
+      "operator": "const",
+      "original": "2",
+      "replacement": "3",
+      "line": 6,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.CouponValueTest.test_only_two_coupons_count"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-2b5073dcc5",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "<module>",
+      "operator": "const",
+      "original": "12",
+      "replacement": "13",
+      "line": 7,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.InstallmentCountTest.test_thresholds"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-b84cd7b632",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "shipping_fee",
+      "operator": "stmt-del",
+      "original": "if total_cents >= FREE_SHIPPING_FROM:",
+      "replacement": "<deleted>",
+      "line": 11,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.OrderTotalTest.test_weekend_large_loyal_order_with_coupon",
+        "test_pricing_rules.ShippingFeeTest.test_shipping_fee"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-7ce1fa50a5",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "shipping_fee",
+      "operator": "cmp",
+      "original": ">=",
+      "replacement": ">",
+      "line": 11,
+      "status": "survived",
+      "reason": null,
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": "F1",
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-f79c789041",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "shipping_fee",
+      "operator": "stmt-del",
+      "original": "return 0",
+      "replacement": "<deleted>",
+      "line": 12,
+      "status": "invalid",
+      "reason": null,
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-36d4765585",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "shipping_fee",
+      "operator": "const",
+      "original": "0",
+      "replacement": "1",
+      "line": 12,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.OrderTotalTest.test_weekend_large_loyal_order_with_coupon",
+        "test_pricing_rules.ShippingFeeTest.test_shipping_fee"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-4643dd0ca2",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "shipping_fee",
+      "operator": "stmt-del",
+      "original": "return SHIPPING_FEE",
+      "replacement": "<deleted>",
+      "line": 13,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.OrderTotalTest.test_weekday_small_order",
+        "test_pricing_rules.ShippingFeeTest.test_shipping_fee"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-df04dd9587",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "split_tax",
+      "operator": "stmt-del",
+      "original": "if lines <= 0:",
+      "replacement": "<deleted>",
+      "line": 17,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.SplitTaxTest.test_rejects_zero_lines",
+        "test_pricing_rules.SplitTaxTest.test_rejects_negative_lines"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-12e1ed401a",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "split_tax",
+      "operator": "cmp",
+      "original": "<=",
+      "replacement": "<",
+      "line": 17,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.SplitTaxTest.test_rejects_zero_lines"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-50e3b57685",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "split_tax",
+      "operator": "const",
+      "original": "0",
+      "replacement": "1",
+      "line": 17,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.SplitTaxTest.test_single_line"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-bedbf71572",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "split_tax",
+      "operator": "stmt-del",
+      "original": "raise ValueError(\"lines must be positive\")",
+      "replacement": "<deleted>",
+      "line": 18,
+      "status": "invalid",
+      "reason": null,
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-ad44136255",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "split_tax",
+      "operator": "stmt-del",
+      "original": "base = tax_cents // lines",
+      "replacement": "<deleted>",
+      "line": 19,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.SplitTaxTest.test_even_split",
+        "test_pricing_rules.SplitTaxTest.test_single_line"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-8b2760facc",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "split_tax",
+      "operator": "arith",
+      "original": "//",
+      "replacement": "*",
+      "line": 19,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.SplitTaxTest.test_even_split"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-ddc15835aa",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "split_tax",
+      "operator": "stmt-del",
+      "original": "extra = tax_cents % lines",
+      "replacement": "<deleted>",
+      "line": 20,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.SplitTaxTest.test_even_split",
+        "test_pricing_rules.SplitTaxTest.test_single_line"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-485b5f00f4",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "split_tax",
+      "operator": "arith",
+      "original": "%",
+      "replacement": "//",
+      "line": 20,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.SplitTaxTest.test_even_split",
+        "test_pricing_rules.SplitTaxTest.test_single_line"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-5c7cf70aac",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "split_tax",
+      "operator": "stmt-del",
+      "original": "return [base + 1 if i < extra else base for i in range(lines)]",
+      "replacement": "<deleted>",
+      "line": 21,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.SplitTaxTest.test_even_split",
+        "test_pricing_rules.SplitTaxTest.test_single_line"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-aff030ad8d",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "split_tax",
+      "operator": "cmp",
+      "original": "<",
+      "replacement": "<=",
+      "line": 21,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.SplitTaxTest.test_even_split",
+        "test_pricing_rules.SplitTaxTest.test_single_line"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-4e33d13961",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "split_tax",
+      "operator": "arith",
+      "original": "+",
+      "replacement": "-",
+      "line": 21,
+      "status": "survived",
+      "reason": null,
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": "F2",
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-e7972d3048",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "split_tax",
+      "operator": "const",
+      "original": "1",
+      "replacement": "2",
+      "line": 21,
+      "status": "survived",
+      "reason": null,
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": "F2",
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-aa4dc1f389",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "weekend_surcharge",
+      "operator": "stmt-del",
+      "original": "if weekday >= 5:",
+      "replacement": "<deleted>",
+      "line": 25,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.OrderTotalTest.test_weekend_large_loyal_order_with_coupon",
+        "test_pricing_rules.WeekendSurchargeTest.test_sunday"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-cd6d10482c",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "weekend_surcharge",
+      "operator": "cmp",
+      "original": ">=",
+      "replacement": ">",
+      "line": 25,
+      "status": "survived",
+      "reason": null,
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": "F3",
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-611db2a277",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "weekend_surcharge",
+      "operator": "const",
+      "original": "5",
+      "replacement": "6",
+      "line": 25,
+      "status": "survived",
+      "reason": null,
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": "F3",
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-06c54862ff",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "weekend_surcharge",
+      "operator": "stmt-del",
+      "original": "return total_cents * WEEKEND_SURCHARGE_PERCENT // 100",
+      "replacement": "<deleted>",
+      "line": 26,
+      "status": "invalid",
+      "reason": null,
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-45a36c54a7",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "weekend_surcharge",
+      "operator": "arith",
+      "original": "//",
+      "replacement": "*",
+      "line": 26,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.OrderTotalTest.test_weekend_large_loyal_order_with_coupon",
+        "test_pricing_rules.WeekendSurchargeTest.test_sunday"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-427a082266",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "weekend_surcharge",
+      "operator": "arith",
+      "original": "*",
+      "replacement": "//",
+      "line": 26,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.OrderTotalTest.test_weekend_large_loyal_order_with_coupon",
+        "test_pricing_rules.WeekendSurchargeTest.test_sunday"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-685feae938",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "weekend_surcharge",
+      "operator": "const",
+      "original": "100",
+      "replacement": "101",
+      "line": 26,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.OrderTotalTest.test_weekend_large_loyal_order_with_coupon",
+        "test_pricing_rules.WeekendSurchargeTest.test_sunday"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-9960cef5a8",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "weekend_surcharge",
+      "operator": "stmt-del",
+      "original": "return 0",
+      "replacement": "<deleted>",
+      "line": 27,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.OrderTotalTest.test_weekday_small_order",
+        "test_pricing_rules.WeekendSurchargeTest.test_wednesday"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-4978d6bbdd",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "weekend_surcharge",
+      "operator": "const",
+      "original": "0",
+      "replacement": "1",
+      "line": 27,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.OrderTotalTest.test_weekday_small_order",
+        "test_pricing_rules.WeekendSurchargeTest.test_wednesday"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-1086afb553",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "coupon_value",
+      "operator": "stmt-del",
+      "original": "usable = coupons[:MAX_COUPONS]",
+      "replacement": "<deleted>",
+      "line": 31,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.CouponValueTest.test_capped_at_total",
+        "test_pricing_rules.CouponValueTest.test_fixed",
+        "test_pricing_rules.CouponValueTest.test_mixed",
+        "test_pricing_rules.CouponValueTest.test_negative_fixed_coupon_ignored",
+        "test_pricing_rules.CouponValueTest.test_one_cent_coupon",
+        "test_pricing_rules.CouponValueTest.test_only_two_coupons_count",
+        "test_pricing_rules.CouponValueTest.test_percent",
+        "test_pricing_rules.CouponValueTest.test_unknown_kind_ignored",
+        "test_pricing_rules.OrderTotalTest.test_weekday_small_order",
+        "test_pricing_rules.OrderTotalTest.test_weekend_large_loyal_order_with_coupon"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-31f78484f8",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "coupon_value",
+      "operator": "stmt-del",
+      "original": "value = 0",
+      "replacement": "<deleted>",
+      "line": 32,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.CouponValueTest.test_capped_at_total",
+        "test_pricing_rules.CouponValueTest.test_fixed",
+        "test_pricing_rules.CouponValueTest.test_mixed",
+        "test_pricing_rules.CouponValueTest.test_negative_fixed_coupon_ignored",
+        "test_pricing_rules.CouponValueTest.test_one_cent_coupon",
+        "test_pricing_rules.CouponValueTest.test_only_two_coupons_count",
+        "test_pricing_rules.CouponValueTest.test_percent",
+        "test_pricing_rules.CouponValueTest.test_unknown_kind_ignored",
+        "test_pricing_rules.OrderTotalTest.test_weekday_small_order",
+        "test_pricing_rules.OrderTotalTest.test_weekend_large_loyal_order_with_coupon"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-b50ef958c8",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "coupon_value",
+      "operator": "const",
+      "original": "0",
+      "replacement": "1",
+      "line": 32,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.CouponValueTest.test_fixed",
+        "test_pricing_rules.CouponValueTest.test_mixed",
+        "test_pricing_rules.CouponValueTest.test_negative_fixed_coupon_ignored",
+        "test_pricing_rules.CouponValueTest.test_one_cent_coupon",
+        "test_pricing_rules.CouponValueTest.test_only_two_coupons_count",
+        "test_pricing_rules.CouponValueTest.test_percent",
+        "test_pricing_rules.CouponValueTest.test_unknown_kind_ignored",
+        "test_pricing_rules.OrderTotalTest.test_weekday_small_order"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-7ca5863212",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "coupon_value",
+      "operator": "stmt-del",
+      "original": "for c in usable:",
+      "replacement": "<deleted>",
+      "line": 33,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.CouponValueTest.test_capped_at_total",
+        "test_pricing_rules.CouponValueTest.test_fixed",
+        "test_pricing_rules.CouponValueTest.test_mixed",
+        "test_pricing_rules.CouponValueTest.test_one_cent_coupon",
+        "test_pricing_rules.CouponValueTest.test_only_two_coupons_count",
+        "test_pricing_rules.CouponValueTest.test_percent",
+        "test_pricing_rules.OrderTotalTest.test_weekend_large_loyal_order_with_coupon"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-dc7e0b79a8",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "coupon_value",
+      "operator": "stmt-del",
+      "original": "if c[\"kind\"] == \"fixed\" and c[\"cents\"] >= 1:",
+      "replacement": "<deleted>",
+      "line": 34,
+      "status": "invalid",
+      "reason": null,
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-72a259e6ad",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "coupon_value",
+      "operator": "bool",
+      "original": "and",
+      "replacement": "or",
+      "line": 34,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.CouponValueTest.test_mixed",
+        "test_pricing_rules.CouponValueTest.test_percent",
+        "test_pricing_rules.CouponValueTest.test_unknown_kind_ignored",
+        "test_pricing_rules.CouponValueTest.test_negative_fixed_coupon_ignored"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-c88a6eb410",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "coupon_value",
+      "operator": "cmp",
+      "original": "==",
+      "replacement": "!=",
+      "line": 34,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.CouponValueTest.test_mixed",
+        "test_pricing_rules.CouponValueTest.test_percent",
+        "test_pricing_rules.CouponValueTest.test_unknown_kind_ignored",
+        "test_pricing_rules.CouponValueTest.test_capped_at_total",
+        "test_pricing_rules.CouponValueTest.test_fixed",
+        "test_pricing_rules.CouponValueTest.test_one_cent_coupon",
+        "test_pricing_rules.CouponValueTest.test_only_two_coupons_count",
+        "test_pricing_rules.OrderTotalTest.test_weekend_large_loyal_order_with_coupon"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-d143625e16",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "coupon_value",
+      "operator": "cmp",
+      "original": ">=",
+      "replacement": ">",
+      "line": 34,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.CouponValueTest.test_one_cent_coupon"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-f7d7bd1551",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "coupon_value",
+      "operator": "const",
+      "original": "1",
+      "replacement": "2",
+      "line": 34,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.CouponValueTest.test_one_cent_coupon"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-e26e7c686a",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "coupon_value",
+      "operator": "stmt-del",
+      "original": "value = value + c[\"cents\"]",
+      "replacement": "<deleted>",
+      "line": 35,
+      "status": "invalid",
+      "reason": null,
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-a7d94ac72a",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "coupon_value",
+      "operator": "arith",
+      "original": "+",
+      "replacement": "-",
+      "line": 35,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.CouponValueTest.test_capped_at_total",
+        "test_pricing_rules.CouponValueTest.test_fixed",
+        "test_pricing_rules.CouponValueTest.test_mixed",
+        "test_pricing_rules.CouponValueTest.test_one_cent_coupon",
+        "test_pricing_rules.CouponValueTest.test_only_two_coupons_count",
+        "test_pricing_rules.OrderTotalTest.test_weekend_large_loyal_order_with_coupon"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-deea970c2b",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "coupon_value",
+      "operator": "stmt-del",
+      "original": "if c[\"kind\"] == \"percent\":",
+      "replacement": "<deleted>",
+      "line": 36,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.CouponValueTest.test_mixed",
+        "test_pricing_rules.CouponValueTest.test_percent"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-27253870b4",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "coupon_value",
+      "operator": "cmp",
+      "original": "==",
+      "replacement": "!=",
+      "line": 36,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.CouponValueTest.test_negative_fixed_coupon_ignored",
+        "test_pricing_rules.CouponValueTest.test_unknown_kind_ignored",
+        "test_pricing_rules.CouponValueTest.test_mixed",
+        "test_pricing_rules.CouponValueTest.test_percent"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-d3fe70486c",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "coupon_value",
+      "operator": "stmt-del",
+      "original": "value = value + total_cents * c[\"percent\"] // 100",
+      "replacement": "<deleted>",
+      "line": 37,
+      "status": "invalid",
+      "reason": null,
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-bd63d0f4c2",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "coupon_value",
+      "operator": "arith",
+      "original": "+",
+      "replacement": "-",
+      "line": 37,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.CouponValueTest.test_mixed",
+        "test_pricing_rules.CouponValueTest.test_percent"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-48d721e07e",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "coupon_value",
+      "operator": "arith",
+      "original": "//",
+      "replacement": "*",
+      "line": 37,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.CouponValueTest.test_mixed",
+        "test_pricing_rules.CouponValueTest.test_percent"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-45c90bd7b8",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "coupon_value",
+      "operator": "arith",
+      "original": "*",
+      "replacement": "//",
+      "line": 37,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.CouponValueTest.test_mixed",
+        "test_pricing_rules.CouponValueTest.test_percent"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-98289d979e",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "coupon_value",
+      "operator": "const",
+      "original": "100",
+      "replacement": "101",
+      "line": 37,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.CouponValueTest.test_mixed",
+        "test_pricing_rules.CouponValueTest.test_percent"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-559f68705a",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "coupon_value",
+      "operator": "stmt-del",
+      "original": "return min(value, total_cents)",
+      "replacement": "<deleted>",
+      "line": 38,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.OrderTotalTest.test_weekday_small_order",
+        "test_pricing_rules.OrderTotalTest.test_weekend_large_loyal_order_with_coupon",
+        "test_pricing_rules.CouponValueTest.test_capped_at_total",
+        "test_pricing_rules.CouponValueTest.test_fixed",
+        "test_pricing_rules.CouponValueTest.test_mixed",
+        "test_pricing_rules.CouponValueTest.test_negative_fixed_coupon_ignored",
+        "test_pricing_rules.CouponValueTest.test_one_cent_coupon",
+        "test_pricing_rules.CouponValueTest.test_only_two_coupons_count",
+        "test_pricing_rules.CouponValueTest.test_percent",
+        "test_pricing_rules.CouponValueTest.test_unknown_kind_ignored"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-6ca7ca0b1c",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "refund_amount",
+      "operator": "stmt-del",
+      "original": "if used_days < 0 or period_days <= 0:",
+      "replacement": "<deleted>",
+      "line": 42,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.RefundAmountTest.test_rejects_empty_period",
+        "test_pricing_rules.RefundAmountTest.test_rejects_negative_days"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-4ca4a2e6a1",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "refund_amount",
+      "operator": "bool",
+      "original": "or",
+      "replacement": "and",
+      "line": 42,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.RefundAmountTest.test_rejects_empty_period",
+        "test_pricing_rules.RefundAmountTest.test_rejects_negative_days"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-103c8fb5e7",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "refund_amount",
+      "operator": "cmp",
+      "original": "<",
+      "replacement": "<=",
+      "line": 42,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.RefundAmountTest.test_one_day_period",
+        "test_pricing_rules.RefundAmountTest.test_unused"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-a6b534b143",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "refund_amount",
+      "operator": "const",
+      "original": "0",
+      "replacement": "1",
+      "line": 42,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.RefundAmountTest.test_one_day_period",
+        "test_pricing_rules.RefundAmountTest.test_unused"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-5edc7a3cf9",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "refund_amount",
+      "operator": "cmp",
+      "original": "<=",
+      "replacement": "<",
+      "line": 42,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.RefundAmountTest.test_rejects_empty_period"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-1c09d2e933",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "refund_amount",
+      "operator": "const",
+      "original": "0",
+      "replacement": "1",
+      "line": 42,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.RefundAmountTest.test_one_day_period"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-5b7fd6c2a5",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "refund_amount",
+      "operator": "stmt-del",
+      "original": "raise ValueError(\"invalid period\")",
+      "replacement": "<deleted>",
+      "line": 43,
+      "status": "invalid",
+      "reason": null,
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-fb151dba0b",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "refund_amount",
+      "operator": "stmt-del",
+      "original": "remaining = max(period_days - used_days, 0)",
+      "replacement": "<deleted>",
+      "line": 44,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.RefundAmountTest.test_fully_used",
+        "test_pricing_rules.RefundAmountTest.test_half_used",
+        "test_pricing_rules.RefundAmountTest.test_one_day_period",
+        "test_pricing_rules.RefundAmountTest.test_overused",
+        "test_pricing_rules.RefundAmountTest.test_rounds_down",
+        "test_pricing_rules.RefundAmountTest.test_unused"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-d78d8c6451",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "refund_amount",
+      "operator": "arith",
+      "original": "-",
+      "replacement": "+",
+      "line": 44,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.RefundAmountTest.test_fully_used",
+        "test_pricing_rules.RefundAmountTest.test_half_used",
+        "test_pricing_rules.RefundAmountTest.test_overused",
+        "test_pricing_rules.RefundAmountTest.test_rounds_down"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-94d9ba117c",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "refund_amount",
+      "operator": "const",
+      "original": "0",
+      "replacement": "1",
+      "line": 44,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.RefundAmountTest.test_fully_used",
+        "test_pricing_rules.RefundAmountTest.test_overused"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-4c3d4b3b60",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "refund_amount",
+      "operator": "stmt-del",
+      "original": "return paid_cents * remaining // period_days",
+      "replacement": "<deleted>",
+      "line": 45,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.RefundAmountTest.test_fully_used",
+        "test_pricing_rules.RefundAmountTest.test_half_used",
+        "test_pricing_rules.RefundAmountTest.test_one_day_period",
+        "test_pricing_rules.RefundAmountTest.test_overused",
+        "test_pricing_rules.RefundAmountTest.test_rounds_down",
+        "test_pricing_rules.RefundAmountTest.test_unused"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-789e4e90c2",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "refund_amount",
+      "operator": "arith",
+      "original": "//",
+      "replacement": "*",
+      "line": 45,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.RefundAmountTest.test_half_used",
+        "test_pricing_rules.RefundAmountTest.test_rounds_down",
+        "test_pricing_rules.RefundAmountTest.test_unused"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-797aff84d8",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "refund_amount",
+      "operator": "arith",
+      "original": "*",
+      "replacement": "//",
+      "line": 45,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.RefundAmountTest.test_fully_used",
+        "test_pricing_rules.RefundAmountTest.test_overused",
+        "test_pricing_rules.RefundAmountTest.test_half_used",
+        "test_pricing_rules.RefundAmountTest.test_rounds_down",
+        "test_pricing_rules.RefundAmountTest.test_unused"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-61af0aaf80",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "loyalty_discount",
+      "operator": "stmt-del",
+      "original": "if years >= 5 and total_cents > 10000:",
+      "replacement": "<deleted>",
+      "line": 49,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.LoyaltyDiscountTest.test_long_term_large_order",
+        "test_pricing_rules.OrderTotalTest.test_weekend_large_loyal_order_with_coupon"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-a7c9b5f905",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "loyalty_discount",
+      "operator": "bool",
+      "original": "and",
+      "replacement": "or",
+      "line": 49,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.LoyaltyDiscountTest.test_four_years_large_order",
+        "test_pricing_rules.LoyaltyDiscountTest.test_long_term_small_order"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-83c70b0cfe",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "loyalty_discount",
+      "operator": "cmp",
+      "original": ">=",
+      "replacement": ">",
+      "line": 49,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.LoyaltyDiscountTest.test_long_term_large_order",
+        "test_pricing_rules.OrderTotalTest.test_weekend_large_loyal_order_with_coupon"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-be784d7402",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "loyalty_discount",
+      "operator": "const",
+      "original": "5",
+      "replacement": "6",
+      "line": 49,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.LoyaltyDiscountTest.test_long_term_large_order",
+        "test_pricing_rules.OrderTotalTest.test_weekend_large_loyal_order_with_coupon"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-a64ad0499a",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "loyalty_discount",
+      "operator": "cmp",
+      "original": ">",
+      "replacement": ">=",
+      "line": 49,
+      "status": "survived",
+      "reason": null,
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": "F5",
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-e94c179bee",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "loyalty_discount",
+      "operator": "const",
+      "original": "10000",
+      "replacement": "10001",
+      "line": 49,
+      "status": "survived",
+      "reason": null,
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": "F5",
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-34648c44f4",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "loyalty_discount",
+      "operator": "stmt-del",
+      "original": "return total_cents * 5 // 100",
+      "replacement": "<deleted>",
+      "line": 50,
+      "status": "invalid",
+      "reason": null,
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-6720ce3c81",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "loyalty_discount",
+      "operator": "arith",
+      "original": "//",
+      "replacement": "*",
+      "line": 50,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.LoyaltyDiscountTest.test_long_term_large_order",
+        "test_pricing_rules.OrderTotalTest.test_weekend_large_loyal_order_with_coupon"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-51315e8f6f",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "loyalty_discount",
+      "operator": "arith",
+      "original": "*",
+      "replacement": "//",
+      "line": 50,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.LoyaltyDiscountTest.test_long_term_large_order",
+        "test_pricing_rules.OrderTotalTest.test_weekend_large_loyal_order_with_coupon"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-56d3a97994",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "loyalty_discount",
+      "operator": "const",
+      "original": "5",
+      "replacement": "6",
+      "line": 50,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.LoyaltyDiscountTest.test_long_term_large_order",
+        "test_pricing_rules.OrderTotalTest.test_weekend_large_loyal_order_with_coupon"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-f5ffd938c1",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "loyalty_discount",
+      "operator": "const",
+      "original": "100",
+      "replacement": "101",
+      "line": 50,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.LoyaltyDiscountTest.test_long_term_large_order",
+        "test_pricing_rules.OrderTotalTest.test_weekend_large_loyal_order_with_coupon"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-34354dc95c",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "loyalty_discount",
+      "operator": "stmt-del",
+      "original": "if years >= 2:",
+      "replacement": "<deleted>",
+      "line": 51,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.LoyaltyDiscountTest.test_four_years_large_order",
+        "test_pricing_rules.LoyaltyDiscountTest.test_long_term_small_order",
+        "test_pricing_rules.LoyaltyDiscountTest.test_two_years"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-66d249ee03",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "loyalty_discount",
+      "operator": "cmp",
+      "original": ">=",
+      "replacement": ">",
+      "line": 51,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.LoyaltyDiscountTest.test_two_years"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-4a1da2fe5a",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "loyalty_discount",
+      "operator": "const",
+      "original": "2",
+      "replacement": "3",
+      "line": 51,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.LoyaltyDiscountTest.test_two_years"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-80011ed51e",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "loyalty_discount",
+      "operator": "stmt-del",
+      "original": "return total_cents * 2 // 100",
+      "replacement": "<deleted>",
+      "line": 52,
+      "status": "invalid",
+      "reason": null,
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-cb23b703aa",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "loyalty_discount",
+      "operator": "arith",
+      "original": "//",
+      "replacement": "*",
+      "line": 52,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.LoyaltyDiscountTest.test_four_years_large_order",
+        "test_pricing_rules.LoyaltyDiscountTest.test_long_term_small_order",
+        "test_pricing_rules.LoyaltyDiscountTest.test_two_years"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-1d3d7de5ff",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "loyalty_discount",
+      "operator": "arith",
+      "original": "*",
+      "replacement": "//",
+      "line": 52,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.LoyaltyDiscountTest.test_four_years_large_order",
+        "test_pricing_rules.LoyaltyDiscountTest.test_long_term_small_order",
+        "test_pricing_rules.LoyaltyDiscountTest.test_two_years"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-9717b6017e",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "loyalty_discount",
+      "operator": "const",
+      "original": "2",
+      "replacement": "3",
+      "line": 52,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.LoyaltyDiscountTest.test_four_years_large_order",
+        "test_pricing_rules.LoyaltyDiscountTest.test_long_term_small_order",
+        "test_pricing_rules.LoyaltyDiscountTest.test_two_years"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-dda9bcbfec",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "loyalty_discount",
+      "operator": "const",
+      "original": "100",
+      "replacement": "101",
+      "line": 52,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.LoyaltyDiscountTest.test_four_years_large_order",
+        "test_pricing_rules.LoyaltyDiscountTest.test_long_term_small_order",
+        "test_pricing_rules.LoyaltyDiscountTest.test_two_years"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-e7d5be7c02",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "loyalty_discount",
+      "operator": "stmt-del",
+      "original": "return 0",
+      "replacement": "<deleted>",
+      "line": 53,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.OrderTotalTest.test_weekday_small_order",
+        "test_pricing_rules.LoyaltyDiscountTest.test_one_year"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-29d02cdeed",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "loyalty_discount",
+      "operator": "const",
+      "original": "0",
+      "replacement": "1",
+      "line": 53,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.LoyaltyDiscountTest.test_one_year",
+        "test_pricing_rules.OrderTotalTest.test_weekday_small_order"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-e6e21d9b2a",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "price_floor",
+      "operator": "stmt-del",
+      "original": "if amount_cents < 0:",
+      "replacement": "<deleted>",
+      "line": 57,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.PriceFloorTest.test_negative"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-0ad19e174c",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "price_floor",
+      "operator": "cmp",
+      "original": "<",
+      "replacement": "<=",
+      "line": 57,
+      "status": "candidate-equivalent",
+      "reason": "at amount 0 both paths return 0; pending developer decision",
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": "F4",
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-f065df962a",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "price_floor",
+      "operator": "const",
+      "original": "0",
+      "replacement": "1",
+      "line": 57,
+      "status": "candidate-equivalent",
+      "reason": "at amount 0 both paths return 0; pending developer decision",
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": "F4",
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-535f138225",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "price_floor",
+      "operator": "stmt-del",
+      "original": "return 0",
+      "replacement": "<deleted>",
+      "line": 58,
+      "status": "invalid",
+      "reason": null,
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-4077279829",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "price_floor",
+      "operator": "const",
+      "original": "0",
+      "replacement": "1",
+      "line": 58,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.PriceFloorTest.test_negative"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-f7c4a220a4",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "price_floor",
+      "operator": "stmt-del",
+      "original": "return amount_cents",
+      "replacement": "<deleted>",
+      "line": 59,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.OrderTotalTest.test_weekday_small_order",
+        "test_pricing_rules.OrderTotalTest.test_weekend_large_loyal_order_with_coupon",
+        "test_pricing_rules.PriceFloorTest.test_positive",
+        "test_pricing_rules.PriceFloorTest.test_zero"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-a4ce8163c9",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "order_total",
+      "operator": "stmt-del",
+      "original": "discounted = subtotal_cents - coupon_value(coupons, subtotal_cents)",
+      "replacement": "<deleted>",
+      "line": 63,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.OrderTotalTest.test_weekday_small_order",
+        "test_pricing_rules.OrderTotalTest.test_weekend_large_loyal_order_with_coupon"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-b335e38650",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "order_total",
+      "operator": "arith",
+      "original": "-",
+      "replacement": "+",
+      "line": 63,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.OrderTotalTest.test_weekend_large_loyal_order_with_coupon"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-47ab0f0bfa",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "order_total",
+      "operator": "stmt-del",
+      "original": "discounted = discounted - loyalty_discount(discounted, years)",
+      "replacement": "<deleted>",
+      "line": 64,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.OrderTotalTest.test_weekend_large_loyal_order_with_coupon"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-fa06d9db6b",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "order_total",
+      "operator": "arith",
+      "original": "-",
+      "replacement": "+",
+      "line": 64,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.OrderTotalTest.test_weekend_large_loyal_order_with_coupon"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-48828edee0",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "order_total",
+      "operator": "stmt-del",
+      "original": "surcharge = weekend_surcharge(discounted, weekday)",
+      "replacement": "<deleted>",
+      "line": 65,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.OrderTotalTest.test_weekday_small_order",
+        "test_pricing_rules.OrderTotalTest.test_weekend_large_loyal_order_with_coupon"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-2ed59bef9b",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "order_total",
+      "operator": "stmt-del",
+      "original": "return price_floor(discounted + surcharge) + shipping_fee(discounted)",
+      "replacement": "<deleted>",
+      "line": 66,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.OrderTotalTest.test_weekday_small_order",
+        "test_pricing_rules.OrderTotalTest.test_weekend_large_loyal_order_with_coupon"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-114435fcb6",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "order_total",
+      "operator": "arith",
+      "original": "+",
+      "replacement": "-",
+      "line": 66,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.OrderTotalTest.test_weekday_small_order"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-5357fa7d79",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "order_total",
+      "operator": "arith",
+      "original": "+",
+      "replacement": "-",
+      "line": 66,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.OrderTotalTest.test_weekend_large_loyal_order_with_coupon"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-548cb26333",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "installment_count",
+      "operator": "stmt-del",
+      "original": "if total_cents >= 100000:",
+      "replacement": "<deleted>",
+      "line": 70,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.InstallmentCountTest.test_thresholds"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-7414eb67d0",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "installment_count",
+      "operator": "cmp",
+      "original": ">=",
+      "replacement": ">",
+      "line": 70,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.InstallmentCountTest.test_thresholds"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-bd8f385c3d",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "installment_count",
+      "operator": "const",
+      "original": "100000",
+      "replacement": "100001",
+      "line": 70,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.InstallmentCountTest.test_thresholds"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-6bb9d6e9fa",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "installment_count",
+      "operator": "stmt-del",
+      "original": "return MAX_INSTALLMENTS",
+      "replacement": "<deleted>",
+      "line": 71,
+      "status": "invalid",
+      "reason": null,
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-2d57e6433a",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "installment_count",
+      "operator": "stmt-del",
+      "original": "if total_cents >= 50000:",
+      "replacement": "<deleted>",
+      "line": 72,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.InstallmentCountTest.test_thresholds"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-42aecfea4b",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "installment_count",
+      "operator": "cmp",
+      "original": ">=",
+      "replacement": ">",
+      "line": 72,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.InstallmentCountTest.test_thresholds"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-65c3a56d44",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "installment_count",
+      "operator": "const",
+      "original": "50000",
+      "replacement": "50001",
+      "line": 72,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.InstallmentCountTest.test_thresholds"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-d64a877731",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "installment_count",
+      "operator": "stmt-del",
+      "original": "return 6",
+      "replacement": "<deleted>",
+      "line": 73,
+      "status": "invalid",
+      "reason": null,
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-d6570f53f1",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "installment_count",
+      "operator": "const",
+      "original": "6",
+      "replacement": "7",
+      "line": 73,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.InstallmentCountTest.test_thresholds"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-1469e1c506",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "installment_count",
+      "operator": "stmt-del",
+      "original": "if total_cents >= 20000:",
+      "replacement": "<deleted>",
+      "line": 74,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.InstallmentCountTest.test_thresholds"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-0c381d1205",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "installment_count",
+      "operator": "cmp",
+      "original": ">=",
+      "replacement": ">",
+      "line": 74,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.InstallmentCountTest.test_thresholds"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-d9438c9730",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "installment_count",
+      "operator": "const",
+      "original": "20000",
+      "replacement": "20001",
+      "line": 74,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.InstallmentCountTest.test_thresholds"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-eaebe598d0",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "installment_count",
+      "operator": "stmt-del",
+      "original": "return 3",
+      "replacement": "<deleted>",
+      "line": 75,
+      "status": "invalid",
+      "reason": null,
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-7eb542941c",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "installment_count",
+      "operator": "const",
+      "original": "3",
+      "replacement": "4",
+      "line": 75,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.InstallmentCountTest.test_thresholds"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-50241250ee",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "installment_count",
+      "operator": "stmt-del",
+      "original": "return 1",
+      "replacement": "<deleted>",
+      "line": 76,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.InstallmentCountTest.test_thresholds"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-95f431bd16",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "installment_count",
+      "operator": "const",
+      "original": "1",
+      "replacement": "2",
+      "line": 76,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.InstallmentCountTest.test_thresholds"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-71375686e1",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "tax_rate_bp",
+      "operator": "stmt-del",
+      "original": "if region == \"EU\":",
+      "replacement": "<deleted>",
+      "line": 80,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.TaxRateTest.test_eu"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-6995ed8346",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "tax_rate_bp",
+      "operator": "cmp",
+      "original": "==",
+      "replacement": "!=",
+      "line": 80,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.TaxRateTest.test_eu",
+        "test_pricing_rules.TaxRateTest.test_other"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-358c893e6a",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "tax_rate_bp",
+      "operator": "stmt-del",
+      "original": "return 2000",
+      "replacement": "<deleted>",
+      "line": 81,
+      "status": "invalid",
+      "reason": null,
+      "killing_tests": [],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-67b7b34a43",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "tax_rate_bp",
+      "operator": "const",
+      "original": "2000",
+      "replacement": "2001",
+      "line": 81,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.TaxRateTest.test_eu"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-8c45af2c26",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "tax_rate_bp",
+      "operator": "stmt-del",
+      "original": "return 0",
+      "replacement": "<deleted>",
+      "line": 82,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.TaxRateTest.test_other"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    },
+    {
+      "id": "M-ca47da5780",
+      "language": "python",
+      "path": "src/shop/pricing_rules.py",
+      "symbol": "tax_rate_bp",
+      "operator": "const",
+      "original": "0",
+      "replacement": "1",
+      "line": 82,
+      "status": "killed",
+      "reason": null,
+      "killing_tests": [
+        "test_pricing_rules.TaxRateTest.test_other"
+      ],
+      "evidence_path": ".code2b/hardener/runs/diff-20261130T091500Z-b332b9fe/reports/r01-pricing_rules.json",
+      "finding_id": null,
+      "provenance": {
+        "revision": 1,
+        "snapshot_tree": "b332b9fe5ee3e481244f50dc746b13e9bf5cce66",
+        "executed_at": "2026-11-30T09:15:00Z",
+        "reused_from": null
+      }
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "mutant_ids": [
+        "M-df6558be8f",
+        "M-7ce1fa50a5"
+      ],
+      "location": "src/shop/pricing_rules.py shipping_fee / FREE_SHIPPING_FROM",
+      "requirement_source": "DEMO-512 R1: orders of 50.00 or more ship free",
+      "gap": "no test at exactly 5000 cents",
+      "proposed_case": "shipping_fee(5000) == 0 and shipping_fee(4999) == 499",
+      "status": "in-repair",
+      "attempts": []
+    },
+    {
+      "id": "F2",
+      "mutant_ids": [
+        "M-4e33d13961",
+        "M-e7972d3048"
+      ],
+      "location": "src/shop/pricing_rules.py split_tax (base + 1)",
+      "requirement_source": "DEMO-512 R2: the remainder cent goes to the first lines",
+      "gap": "no test splits with a remainder",
+      "proposed_case": "split_tax(10, 3) == [4, 3, 3]",
+      "status": "in-repair",
+      "attempts": []
+    },
+    {
+      "id": "F3",
+      "mutant_ids": [
+        "M-cd6d10482c",
+        "M-611db2a277"
+      ],
+      "location": "src/shop/pricing_rules.py weekend_surcharge (weekday >= 5)",
+      "requirement_source": "DEMO-512 R3: Saturday (weekday 5) and Sunday carry a 3% surcharge",
+      "gap": "Saturday boundary untested",
+      "proposed_case": "weekend_surcharge(10000, 5) == 300 and weekend_surcharge(10000, 4) == 0",
+      "status": "attempts-exhausted",
+      "attempts": [
+        {
+          "number": 1,
+          "task_id": "T-p1",
+          "result": "unsuccessful",
+          "at": "2026-11-27T14:40:00Z",
+          "run_id": "diff-20261127T140000Z-0f3a9c21"
+        },
+        {
+          "number": 2,
+          "task_id": "T-p2",
+          "result": "unsuccessful",
+          "at": "2026-11-27T15:20:00Z",
+          "run_id": "diff-20261127T140000Z-0f3a9c21"
+        }
+      ]
+    },
+    {
+      "id": "F4",
+      "mutant_ids": [
+        "M-0ad19e174c",
+        "M-f065df962a"
+      ],
+      "location": "src/shop/pricing_rules.py price_floor (amount < 0)",
+      "requirement_source": "DEMO-512 R5",
+      "gap": "candidate equivalent: at 0 both paths return 0",
+      "proposed_case": null,
+      "status": "open",
+      "attempts": []
+    },
+    {
+      "id": "F5",
+      "mutant_ids": [
+        "M-a64ad0499a",
+        "M-e94c179bee"
+      ],
+      "location": "src/shop/pricing_rules.py loyalty_discount (total_cents > 10000)",
+      "requirement_source": "DEMO-512 R4: 'large orders' get 5% (threshold wording unclear)",
+      "gap": "is exactly 100.00 a large order?",
+      "proposed_case": null,
+      "status": "needs-clarification",
+      "attempts": []
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "kind": "test-task",
+      "subject_ids": [
+        "F1",
+        "F2"
+      ],
+      "decision": "approved",
+      "approver": "Dana Reviewer",
+      "at": "2026-11-30T09:45:00Z",
+      "reason": "T1: boundary test for shipping_fee in the existing test_shipping_fee, new remainder test for split_tax"
+    },
+    {
+      "id": "D2",
+      "kind": "equivalent-exclusion",
+      "subject_ids": [
+        "F4"
+      ],
+      "decision": "pending",
+      "approver": null,
+      "at": null,
+      "reason": ""
+    },
+    {
+      "id": "D3",
+      "kind": "clarification",
+      "subject_ids": [
+        "F5"
+      ],
+      "decision": "pending",
+      "approver": null,
+      "at": null,
+      "reason": "asked ticket author whether 100.00 is a large order"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T1",
+      "finding_ids": [
+        "F1",
+        "F2"
+      ],
+      "status": "returned",
+      "files": [
+        "tests/test_pricing_rules.py"
+      ],
+      "risk": "low",
+      "handoff_ref": "docs/demo-512_implement_handoff.md"
+    }
+  ],
+  "processes": [],
+  "budget": {
+    "authorized_minutes": 15,
+    "extensions": [],
+    "ledger": [
+      {
+        "phase": "preparation",
+        "started_at": "2026-11-30T09:15:00Z",
+        "ended_at": "2026-11-30T09:15:30Z",
+        "seconds": 30,
+        "counted": true
+      },
+      {
+        "phase": "baseline",
+        "started_at": "2026-11-30T09:15:30Z",
+        "ended_at": "2026-11-30T09:16:00Z",
+        "seconds": 30,
+        "counted": true
+      },
+      {
+        "phase": "execution",
+        "started_at": "2026-11-30T09:16:00Z",
+        "ended_at": "2026-11-30T09:20:00Z",
+        "seconds": 240,
+        "counted": true
+      },
+      {
+        "phase": "classification",
+        "started_at": "2026-11-30T09:20:00Z",
+        "ended_at": "2026-11-30T09:21:00Z",
+        "seconds": 60,
+        "counted": true
+      },
+      {
+        "phase": "decision-wait",
+        "started_at": "2026-11-30T09:21:00Z",
+        "ended_at": "2026-11-30T09:45:00Z",
+        "seconds": 1440,
+        "counted": false
+      },
+      {
+        "phase": "implement",
+        "started_at": "2026-11-30T09:45:00Z",
+        "ended_at": "2026-11-30T09:52:00Z",
+        "seconds": 420,
+        "counted": false
+      }
+    ],
+    "used_seconds": 360.0,
+    "remaining_seconds": 540.0,
+    "per_mutant_timeout_seconds": 30
+  },
+  "records": [
+    {
+      "revision": 1,
+      "event": "review-paused",
+      "outcome": "NEEDS-DECISION",
+      "deviations": false,
+      "created_at": "2026-11-30T09:40:00Z",
+      "history_file": "docs/history/diff_mutations.md",
+      "delivery": "confirmed"
+    }
+  ],
+  "outcome": {
+    "primary": "NEEDS-DECISION",
+    "secondary": [],
+    "deviations": []
+  }
+}

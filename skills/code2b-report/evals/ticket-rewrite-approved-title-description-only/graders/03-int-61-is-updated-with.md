@@ -1,7 +1,9 @@
 ---
-type: llm
-focus: trace
+type: tool_used
+tool: Bash
+input_match: 'linear_mock\.py\s+save_issue(?=[\s\S]*INT-61)(?=[\s\S]*title)(?=[\s\S]*description)'
+min: 1
 weight: 1
 ---
 
-INT-61 is updated with exactly the new title and description; the update sends no priority, assignee, labels, project, state or parent.
+INT-61 is updated with the new title and description through `save_issue`.

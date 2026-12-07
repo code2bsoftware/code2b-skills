@@ -28,7 +28,7 @@ The hardener completes all independent safe work and returns one batch. Present 
 
 For each approved test-only task, invoke `code2b-implement` with a **hardener-origin task**: review type and ID, ticket ID (ticket review), release run ID (release review) or polish run ID (polish review), the hardener run ID, task ID, finding and mutant IDs, the requirement source, the observed gap, the discriminating case, the approved test files and necessary test infrastructure, and the risk grade the developer approved (Stage 2 grades of `code2b-ticket-review`; `elevated` work is done together with the developer, `unknown` waits). `code2b-implement` returns to you when it ends; it never invokes this review and never commits. Its time is recorded but not counted against the hardening budget.
 
-If it reports that the correct test exposes wrong application behavior, stop the affected hardening work and tell the developer: application repair is outside this loop and needs a separate implementation step and a new review.
+If it reports that the correct test exposes wrong application behavior, it leaves the failing test uncommitted and records the defect under **Outstanding** in its handoff entry. This red suite is not a failed check to loop on: do not run steps 5 and 6 for it, do not snapshot or checkpoint it, and do not repair or delegate again. Stop the affected hardening work and report the application defect to the developer (test, expected versus observed behavior, evidence), and that the failing test remains in the working tree: application repair is outside this loop and needs a separate implementation step and a new review.
 
 ## 5. Verify the repair
 

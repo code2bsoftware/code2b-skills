@@ -85,7 +85,7 @@ An earlier baseline result (for example the coordinator's check run) may be inhe
 ### 4. Plan scope, candidates and cost
 
 1. Derive the target scope for the mode using [scope.md](references/scope.md). Record each target with its reason, and each excluded or skipped region with its reason.
-2. Resolve one profile per language in scope ([profiles.md](references/profiles.md)). A language without an approved profile, or whose approved tool is unavailable or incompatible, is not executed: propose a concrete compatible profile, or report the unavailable tool, and request approval before any installation, dependency change, configuration change or substitution.
+2. Resolve one profile per language in scope ([profiles.md](references/profiles.md)). A language without an approved profile, or whose approved tool is unavailable or incompatible, is not executed: propose a concrete compatible profile (an uninstalled tool is proposed with its version marked unverified, plus the version-check command, run command and result format, per [profiles.md](references/profiles.md)), or report the unavailable tool, and request approval before any installation, dependency change, configuration change or substitution.
 3. Declare, per language, the planned operators and the candidate list (stable mutant identities). Process the configured operator set. Sampling, operator suppression, threshold changes and score-based early stopping are reductions: each needs developer approval, and the reduced part stays visible as unprocessed or excluded.
 4. Estimate cost from the actual candidate count and the measured `T`, divided by safe parallelism, plus preparation. If the estimate exceeds the remaining budget, disclose it and request an adjustment before executing; a bounded calibration pilot inside the budget is allowed when the estimate is uncertain. Budget policy: [run-state.md](references/run-state.md#budget-ledger).
 5. In `diff-and-impact`, unchanged connected code beyond the ticket's direct impact is a **proposed expansion**: list the exact additions, the causal reason, a qualitative confidence with its evidence, and the expected extra time, and wait for approval. Never switch to `full` or follow imports into custom libraries on your own.
@@ -130,6 +130,7 @@ Determine exactly one primary outcome with [outcomes.md](references/outcomes.md#
 - the primary outcome, secondary causes, and the deviation flag with each approved deviation (scope, reason, approver, time);
 - the decision batch and test-task proposals;
 - the budget ledger and the remaining budget;
+- a certification note: the results certify only the snapshot tree (content identity) they were produced on; uncommitted or later changes are not covered. When the working tree differs from the snapshot, the result says so;
 - raw evidence paths;
 - the **history payload** for `code2b-report` (fields in [run-state.md](references/run-state.md#history-payload)).
 

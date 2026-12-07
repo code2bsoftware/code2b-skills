@@ -44,6 +44,9 @@ def log(tool, args, outcome):
     pass  # read-only sandbox: the call itself is visible in the agent's trace
 
 
+NOTE = "eval stand-in: writes are not persisted; a read-back will not show this change"
+
+
 def out(obj, code=0):
     print(json.dumps(obj, indent=2))
     sys.exit(code)
@@ -193,7 +196,7 @@ def main():
                 if k in args:
                     issue[k] = args[k]
             log(tool, args, "updated")
-            out(issue)
+            out({**issue, "note": NOTE})
         team = find_team(state, args.get("team", ""))
         if not team or not args.get("title"):
             log(tool, args, "invalid")
@@ -243,7 +246,7 @@ def main():
             log(tool, args, "written-but-timed-out")
             out({"error": f.get("message", "Request timed out after 30s; the server did not confirm the result")}, 1)
         log(tool, args, "created")
-        out(issue)
+        out({**issue, "note": NOTE})
 
     log(tool, args, "unknown-tool")
     out({"error": f"Unknown tool: {tool}"}, 1)

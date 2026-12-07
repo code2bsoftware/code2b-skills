@@ -7,9 +7,11 @@ A **profile** binds one language to one mutation tool for one project. Projects 
 1. Project `docs/CODING_STANDARDS.md`, section "Mutation testing", overrides
 2. defaults in `docs/COMPANY_STANDARDS.md`. The company copy is read-only during project work.
 
-If no applicable profile exists for a language in scope, propose a concrete compatible profile (all fields below, with the tool version you actually verified) for the developer to approve through the coordinator. An approved proposal applies to the current run and is recorded in the manifest; recording it permanently in `docs/CODING_STANDARDS.md` is a separate `code2b-setup-project` item.
+If no applicable profile exists for a language in scope, propose a concrete compatible profile (all fields below, with the tool version you actually verified; see the not-installed case below) for the developer to approve through the coordinator. An approved proposal applies to the current run and is recorded in the manifest; recording it permanently in `docs/CODING_STANDARDS.md` is a separate `code2b-setup-project` item.
 
 If an approved tool is unavailable or incompatible, report exactly what failed. Installing it, changing dependencies or configuration, or substituting another tool each need explicit approval first. Never report execution that did not happen.
+
+If the approved or proposed tool is not installed, do not install it and do not substitute another tool. Propose the profile with every field filled and the version marked `unverified — check with <command> after installation`. Still state the version-check command, the mutant run command and the result format. Never present an unchecked version as verified.
 
 ## Profile fields
 

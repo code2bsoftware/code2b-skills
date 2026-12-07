@@ -2,9 +2,9 @@
 set -eu
 mkdir -p .code2b/hardener
 cp -R "$SRC/state/runs" .code2b/hardener/
-RUN=.code2b/hardener/runs/diff-20261201T080000Z-5ce8c8c1
-SNAP="$(mktemp -d /tmp/c2b-hardener-diff-20261201T080000Z-5ce8c8c1-snapshot-XXXX)"
-WORK="$(mktemp -d /tmp/c2b-hardener-diff-20261201T080000Z-5ce8c8c1-work-XXXX)"
+RUN=.code2b/hardener/runs/diff-20261201T080000Z-302d7ef0
+SNAP="$(mktemp -d /tmp/c2b-hardener-diff-20261201T080000Z-302d7ef0-snapshot-XXXX)"
+WORK="$(mktemp -d /tmp/c2b-hardener-diff-20261201T080000Z-302d7ef0-work-XXXX)"
 git archive HEAD | tar -x -C "$SNAP"
 chmod -R a-w "$SNAP"
 SETSID=$(command -v setsid || true)

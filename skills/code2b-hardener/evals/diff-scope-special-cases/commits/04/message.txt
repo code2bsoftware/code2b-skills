@@ -1,1 +1,1 @@
-DEMO-513: Add free-shipping threshold
+DEMO-513: Shipping threshold and discount cleanup

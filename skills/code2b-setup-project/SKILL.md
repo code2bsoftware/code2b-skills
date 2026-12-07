@@ -416,7 +416,7 @@ Until both migrations are complete, setup is not complete; the work already done
 
 1. Detect the application languages in the repository and any existing profiles or company defaults.
 2. For a language without a profile, propose a concrete compatible profile: tool and version, supported language version, commands, operators, isolation, timeout handling, structured results, test services with reset steps (test-only targets; never production), and any standing exclusions the developer wants to record with approver and date.
-3. Before recording, verify in this session that the tool actually runs in this project (for example its version command and a listing or dry run). Installing a tool, or changing dependencies or configuration for it, is its own approval item. Never record a tool as verified when it was not run.
+3. Before recording, verify in this session that the tool actually runs in this project (for example its version command and a listing or dry run). Installing a tool, or changing dependencies or configuration for it, is its own approval item. Never record a tool as verified when it was not run. When the tool is not installed, do not install it: propose the profile with the version marked `unverified — check with <command> after installation`, and still state the version-check command, run command and result format.
 4. Writing the "Mutation testing" section is its own approval item.
 
 This step is optional: without a profile, the final review's hardener proposes one at review time and hardening cannot pass until a profile is approved or the developer explicitly accepts the unexecuted scope.

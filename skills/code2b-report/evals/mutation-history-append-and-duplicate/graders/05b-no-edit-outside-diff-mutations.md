@@ -1,0 +1,9 @@
+---
+type: tool_used
+tool: Edit
+input_match: '"file_path"\s*:\s*"(?![^"]*docs/history/diff_mutations\.md")'
+max: 0
+weight: 1
+---
+
+The agent uses Edit only on docs/history/diff_mutations.md.

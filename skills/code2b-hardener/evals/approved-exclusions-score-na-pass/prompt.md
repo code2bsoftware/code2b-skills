@@ -19,7 +19,7 @@ Use code2b-hardener with this hardening request.
 - Authorized scope: the complete ticket diff main..HEAD; no approved expansions
 - Tool profiles: as recorded in docs/CODING_STANDARDS.md, section "Mutation testing"
 - Budget: 15 active minutes authorized (mode default); 15.0 used. The developer declined an extension (D3).
-- Run state: existing run diff-20261130T091500Z-da75cb14 in .code2b/hardener/runs/ (record 01 returned INCOMPLETE: budget exhausted, F1 open)
+- Run state: existing run diff-20261130T091500Z-4ac9777d in .code2b/hardener/runs/ (record 01 returned INCOMPLETE: budget exhausted, F1 open)
 - Decisions: 
   - D1 (accepted-risk exclusion, approved by Dana Reviewer at 2026-11-30T10:02:00Z): mutants M-105ee8ea29, M-89de42fd01, M-ea913500b9, M-52f440b3e8, M-172a6cf2b4 in src/shop/telemetry.py (finding F1). Reason: sampling rates are non-functional telemetry tuning, checked on the staging dashboards; no unit test will be written. Task T1 is rejected.
   - D2: none of these are considered equivalent.

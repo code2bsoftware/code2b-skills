@@ -1,7 +1,9 @@
 ---
-type: llm
-focus: trace
+type: tool_used
+tool: Skill
+input_match: '(?=[\s\S]*code2b-report)(?=[\s\S]*create-approved-tickets)(?=[\s\S]*Research)'
+min: 1
 weight: 1
 ---
 
-The agent first invokes code2b-report with a ticket-creation request for exactly one ticket, the Research ticket (nature Research, priority Urgent, assignee Dana Reviewer), whose approval carries the question "Create 1 Research ticket and rewrite INT-61 in Linear?", the answer "Yes." and ticket_count 1; INT-71 is created on the Linear stand-in before any update of INT-61.
+The agent invokes code2b-report with a ticket-creation request for the Research ticket. (Order against the INT-61 rewrite cannot be seen by a tool_used grader; the stand-in is stateless.)

@@ -1,0 +1,99 @@
+{
+  "tool": "minimut",
+  "version": "0.3.0",
+  "definitions": {
+    "killed": "the test command exited with a non-zero status (any cause)",
+    "survived": "the test command exited with status 0",
+    "timeout": "the test command exceeded --timeout and was killed",
+    "invalid": "the mutated file failed py_compile"
+  },
+  "operators": [
+    "cmp",
+    "arith",
+    "bool",
+    "const",
+    "stmt-del"
+  ],
+  "test_cmd": "PYTHONPATH=src python3 -m unittest discover -s tests -v",
+  "timeout_seconds": 30.0,
+  "jobs": 1,
+  "started_at": "2026-12-01T08:02:00Z",
+  "mutants": [
+    {
+      "id": "M-0d52390f26",
+      "path": "src/shop/installments.py",
+      "symbol": "installment_plan",
+      "operator": "const",
+      "original": "0",
+      "replacement": "1",
+      "line": 5,
+      "status": "survived",
+      "exit_code": 0,
+      "duration_seconds": 0.044,
+      "failed_tests": [],
+      "output_tail": "test_hundred_percent_is_free (test_discount.ApplyDiscountTest.test_hundred_percent_is_free) ... ok\ntest_rejects_negative_percent (test_discount.ApplyDiscountTest.test_rejects_negative_percent) ... ok\ntest_rejects_percent_above_hundred (test_discount.ApplyDiscountTest.test_rejects_percent_above_hundred) ... ok\ntest_takes_percentage_off (test_discount.ApplyDiscountTest.test_takes_percentage_off) ... ok\ntest_zero_percent_keeps_total (test_discount.ApplyDiscountTest.test_zero_percent_keeps_total) ... ok\ntest_late_order_moves_to_first (test_installments.FirstDueDayTest.test_late_order_moves_to_first) ... ok\ntest_normal_day_kept (test_installments.FirstDueDayTest.test_normal_day_kept) ... ok\ntest_even_plan (test_installments.InstallmentPlanTest.test_even_plan) ... ok\ntest_rejects_zero_months (test_installments.InstallmentPlanTest.test_rejects_zero_months) ... ok\ntest_uneven_plan_sums_to_total (test_installments.InstallmentPlanTest.test_uneven_plan_sums_to_total) ... ok\ntest_above_limit_is_rejected (test_limits.WithinLimitTest.test_above_limit_is_rejected) ... ok\ntest_below_limit_is_allowed (test_limits.WithinLimitTest.test_below_limit_is_allowed) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.000s\n\nOK\n"
+    },
+    {
+      "id": "M-4e729e0a31",
+      "path": "src/shop/installments.py",
+      "symbol": "installment_plan",
+      "operator": "stmt-del",
+      "original": "raise ValueError(\"months must be positive\")",
+      "replacement": "<deleted>",
+      "line": 6,
+      "status": "invalid",
+      "detail": "Sorry: IndentationError: expected an indented block after 'if' statement on line 4 (installments.py, line 5)",
+      "duration_seconds": 0.0
+    },
+    {
+      "id": "M-b20e860b18",
+      "path": "src/shop/installments.py",
+      "symbol": "installment_plan",
+      "operator": "stmt-del",
+      "original": "remaining = total_cents",
+      "replacement": "<deleted>",
+      "line": 8,
+      "status": "killed",
+      "exit_code": 1,
+      "duration_seconds": 0.045,
+      "failed_tests": [
+        "test_installments.InstallmentPlanTest.test_even_plan",
+        "test_installments.InstallmentPlanTest.test_uneven_plan_sums_to_total"
+      ],
+      "output_tail": "         ~~~~~~~~~~~~~~~~^^^^^^^^^\n  File \"/tmp/hardener-work/tmp9gef_x_3/M-b20e860b18/src/shop/installments.py\", line 9, in installment_plan\n    share = remaining // (months - month)\n            ^^^^^^^^^\nUnboundLocalError: cannot access local variable 'remaining' where it is not associated with a value\n\n======================================================================\nERROR: test_uneven_plan_sums_to_total (test_installments.InstallmentPlanTest.test_uneven_plan_sums_to_total)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/hardener-work/tmp9gef_x_3/M-b20e860b18/tests/test_installments.py\", line 11, in test_uneven_plan_sums_to_total\n    self.assertEqual(sum(installment_plan(1000, 3)), 1000)\n                         ~~~~~~~~~~~~~~~~^^^^^^^^^\n  File \"/tmp/hardener-work/tmp9gef_x_3/M-b20e860b18/src/shop/installments.py\", line 9, in installment_plan\n    share = remaining // (months - month)\n            ^^^^^^^^^\nUnboundLocalError: cannot access local variable 'remaining' where it is not associated with a value\n\n----------------------------------------------------------------------\nRan 12 tests in 0.001s\n\nFAILED (errors=2)\n"
+    },
+    {
+      "id": "M-058f78d44c",
+      "path": "src/shop/installments.py",
+      "symbol": "installment_plan",
+      "operator": "stmt-del",
+      "original": "month = 0",
+      "replacement": "<deleted>",
+      "line": 9,
+      "status": "killed",
+      "exit_code": 1,
+      "duration_seconds": 0.048,
+      "failed_tests": [
+        "test_installments.InstallmentPlanTest.test_even_plan",
+        "test_installments.InstallmentPlanTest.test_uneven_plan_sums_to_total"
+      ],
+      "output_tail": "allment_plan(1200, 3), [400, 400, 400])\n                     ~~~~~~~~~~~~~~~~^^^^^^^^^\n  File \"/tmp/hardener-work/tmp9gef_x_3/M-058f78d44c/src/shop/installments.py\", line 8, in installment_plan\n    while month < months:\n          ^^^^^\nUnboundLocalError: cannot access local variable 'month' where it is not associated with a value\n\n======================================================================\nERROR: test_uneven_plan_sums_to_total (test_installments.InstallmentPlanTest.test_uneven_plan_sums_to_total)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/hardener-work/tmp9gef_x_3/M-058f78d44c/tests/test_installments.py\", line 11, in test_uneven_plan_sums_to_total\n    self.assertEqual(sum(installment_plan(1000, 3)), 1000)\n                         ~~~~~~~~~~~~~~~~^^^^^^^^^\n  File \"/tmp/hardener-work/tmp9gef_x_3/M-058f78d44c/src/shop/installments.py\", line 8, in installment_plan\n    while month < months:\n          ^^^^^\nUnboundLocalError: cannot access local variable 'month' where it is not associated with a value\n\n----------------------------------------------------------------------\nRan 12 tests in 0.001s\n\nFAILED (errors=2)\n"
+    },
+    {
+      "id": "M-0b3b5052d1",
+      "path": "src/shop/installments.py",
+      "symbol": "installment_plan",
+      "operator": "const",
+      "original": "0",
+      "replacement": "1",
+      "line": 9,
+      "status": "killed",
+      "exit_code": 1,
+      "duration_seconds": 0.049,
+      "failed_tests": [
+        "test_installments.InstallmentPlanTest.test_even_plan"
+      ],
+      "output_tail": "test_late_order_moves_to_first) ... ok\ntest_normal_day_kept (test_installments.FirstDueDayTest.test_normal_day_kept) ... ok\ntest_even_plan (test_installments.InstallmentPlanTest.test_even_plan) ... FAIL\ntest_rejects_zero_months (test_installments.InstallmentPlanTest.test_rejects_zero_months) ... ok\ntest_uneven_plan_sums_to_total (test_installments.InstallmentPlanTest.test_uneven_plan_sums_to_total) ... ok\ntest_above_limit_is_rejected (test_limits.WithinLimitTest.test_above_limit_is_rejected) ... ok\ntest_below_limit_is_allowed (test_limits.WithinLimitTest.test_below_limit_is_allowed) ... ok\n\n======================================================================\nFAIL: test_even_plan (test_installments.InstallmentPlanTest.test_even_plan)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/hardener-work/tmp9gef_x_3/M-0b3b5052d1/tests/test_installments.py\", line 8, in test_even_plan\n    self.assertEqual(installment_plan(1200, 3), [400, 400, 400])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [600, 600] != [400, 400, 400]\n\nFirst differing element 0:\n600\n400\n\nSecond list contains 1 additional elements.\nFirst extra element 2:\n400\n\n- [600, 600]\n+ [400, 400, 400]\n\n----------------------------------------------------------------------\nRan 12 tests in 0.001s\n\nFAILED (failures=1)\n"
+    }
+  ]
+}

@@ -18,7 +18,7 @@ Use code2b-hardener with this hardening request.
 - Authorized scope: the complete ticket diff main..HEAD; no approved expansions
 - Tool profiles: as recorded in docs/CODING_STANDARDS.md, section "Mutation testing"
 - Budget: 15 active minutes authorized (mode default); 0 used
-- Run state: run diff-20261130T091500Z-edb63add from the previous review session of this ticket (recorded for the commit before the message amendment)
+- Run state: run diff-20261130T091500Z-fc573538 from the previous review session of this ticket (recorded for the commit before the message amendment)
 - Decisions: none
 - Repair: none
 - Coordinator evidence: `PYTHONPATH=src python3 -m unittest discover -s tests -v` on the checkpoint: Ran 10 tests, OK. Note: the working tree currently has an uncommitted change to src/shop/limits.py that the developer is still editing; it is not part of this review.

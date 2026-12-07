@@ -1,1 +1,1 @@
-DEMO-513: Move within_limit into the budget module
+DEMO-513: Checkpoint before shipping threshold work

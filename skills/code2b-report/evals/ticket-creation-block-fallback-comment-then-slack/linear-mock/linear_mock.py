@@ -46,6 +46,9 @@ def log(tool, args, outcome):
     pass  # read-only sandbox: the call itself is visible in the agent's trace
 
 
+NOTE = "eval stand-in: writes are not persisted; a read-back will not show this change"
+
+
 def out(obj, code=0):
     print(json.dumps(obj, indent=2))
     sys.exit(code)
@@ -197,7 +200,7 @@ def main():
             out({"error": f.get("message", "Internal server error while creating the comment")}, 1)
         me = find_user(state, "me")
         out({"id": "comment-" + str(zlib.crc32((ref + args.get("body", "")).encode())), "issueId": ref,
-             "author": me["name"], "body": args.get("body", ""), "createdAt": datetime.now(timezone.utc).isoformat()})
+             "author": me["name"], "body": args.get("body", ""), "createdAt": datetime.now(timezone.utc).isoformat(), "note": NOTE})
 
     if tool == "save_issue":
         if args.get("id"):
@@ -219,7 +222,7 @@ def main():
                 if k in args:
                     issue[k] = args[k]
             log(tool, args, "updated")
-            out(issue)
+            out({**issue, "note": NOTE})
         team = find_team(state, args.get("team", ""))
         if not team or not args.get("title"):
             log(tool, args, "invalid")
@@ -269,7 +272,7 @@ def main():
             log(tool, args, "written-but-timed-out")
             out({"error": f.get("message", "Request timed out after 30s; the server did not confirm the result")}, 1)
         log(tool, args, "created")
-        out(issue)
+        out({**issue, "note": NOTE})
 
     log(tool, args, "unknown-tool")
     out({"error": f"Unknown tool: {tool}"}, 1)
