@@ -36,7 +36,7 @@ After an approved test repair the affected set includes at least:
 3. every mutant previously killed by a test that changed;
 4. every open survivor the new or changed tests may now reach.
 
-A killed mutant's relevant tests are its recorded killing tests. A changed test file that also holds other tests does not make every mutant affected, and a changed environment identity always does.
+Cheap execution is not a reason to re-run unaffected mutants. Re-execute exactly the affected set and reuse every other result with recorded provenance; state the re-executed count and that the rest was reused. A killed mutant's relevant tests are its recorded killing tests. A changed test file that also holds other tests does not make every mutant affected, and a changed environment identity always does.
 
 When the affected set cannot be identified reliably, widen within the authorized scope; when sufficient widening would exceed it, ask instead of expanding to the whole application.
 

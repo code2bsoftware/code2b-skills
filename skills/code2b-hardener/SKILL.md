@@ -130,7 +130,7 @@ Determine exactly one primary outcome with [outcomes.md](references/outcomes.md#
 - the primary outcome, secondary causes, and the deviation flag with each approved deviation (scope, reason, approver, time);
 - the decision batch and test-task proposals;
 - the budget ledger and the remaining budget;
-- a certification note: the results certify only the snapshot tree (content identity) they were produced on; uncommitted or later changes are not covered. Always include this note. When the working tree differs from the snapshot, name the changed paths and say that the change is not covered and needs its own review if it becomes part of the ticket;
+- a certification note under its own heading `## Certification`, placed before the budget: the results certify only the snapshot tree (content identity) they were produced on; uncommitted or later changes are not covered. Always include this note, also on a clean tree and on a resume. Check `git status --porcelain` and the request for uncommitted changes. When the working tree differs from the snapshot, or the request mentions an uncommitted change, name the changed paths and say that the change is not covered, was not mutated, and needs its own review if it becomes part of the ticket;
 - raw evidence paths;
 - the **history payload** for `code2b-report` (fields in [run-state.md](references/run-state.md#history-payload)).
 
@@ -142,7 +142,7 @@ The coordinator returns with the `Repair` field filled: it has already confirmed
 
 1. Re-run steps 2 and 3 for the new snapshot (inherit the coordinator's full-suite result only when step 3's provenance rule holds). The budget continues; repairs do not reset it.
 2. Determine the **affected set** ([run-state.md](references/run-state.md#reuse-and-revalidation)): the target mutants of the repaired findings, every mutant whose relevant tests, fixtures, shared helpers, configuration or environment changed, mutants previously killed by a changed test, and survivors the new tests may now kill. If the affected set cannot be identified reliably, widen within the authorized scope; if that is insufficient, ask before going further.
-3. Re-execute the affected set. Reuse every other result only with recorded provenance.
+3. Re-execute the affected set only. Reuse every other result with recorded provenance, even when a full re-run would be cheap, and report the re-executed count and the reused count.
 4. A finding is **resolved** only when its repaired or new test passes on the unmutated snapshot and fails on the target mutant for the intended reason (the assertion the task described). More coverage or an extra test alone is not resolution. Otherwise record an unsuccessful attempt.
 5. Continue with steps 6 to 8.
 
