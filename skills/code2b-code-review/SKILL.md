@@ -255,7 +255,7 @@ A local review pass is not a claim that an external reviewer such as CodeRabbit 
 
 ## Reporting
 
-Delegate every log write and every Linear/Slack MCP write to `code2b-report`. Do not perform such writes directly.
+Delegate every log write and every Linear/Slack MCP write to `code2b-report`. Do not perform such writes directly. Invoke it with the Skill tool; call it unavailable only after that call fails, never from the skill list or assumption.
 
 **Mutation history.** Whenever this review returns a result to the developer after `code2b-hardener` ran (success, failure, incomplete, stopped or cancelled), invoke `code2b-report` with the hardener's history payload to append one record to `docs/history/diff_mutations.md` (ticket and polish review) or `docs/history/full_mutations.md` (release review). A decision answered within the same live session is not a separate record. Mutation history is separate from the code-changes log and never replaces it. If delivery fails, the review outcome stays what it is, but the review handoff is incomplete: show the unresolved delivery and the exact Markdown `code2b-report` prepared for manual appending, and never claim delivery. Retry only the report, never the mutations.
 
