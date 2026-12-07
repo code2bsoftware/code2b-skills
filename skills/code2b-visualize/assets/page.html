@@ -14,12 +14,25 @@
   </div>
   <div class="bar-side">
     <p id="gate" class="dim" aria-live="polite"></p>
-    <button id="approve" type="button" disabled>Approve</button>
+    <a id="go-approve" class="go" href="#finish">Go to Approve</a>
+    <a id="show-result" class="go" href="#result" hidden>Show result</a>
   </div>
   <p id="status" class="status" role="status" aria-live="polite"></p>
 </header>
 <p id="drift" class="banner" hidden></p>
+<section id="result" class="result" hidden aria-live="polite">
+  <p id="result-label" class="dim"></p>
+  <h2 id="result-heading" tabindex="-1"></h2>
+  <p id="result-detail"></p>
+  <p id="result-step" class="dim"></p>
+  <p><a id="back-to-review" href="#main">Back to the review (read-only)</a></p>
+</section>
 <main id="main"></main>
+<section id="finish" class="finish" aria-labelledby="finish-title">
+  <h2 id="finish-title" tabindex="-1">Approve</h2>
+  <ul id="reasons" class="reasons"></ul>
+  <button id="approve" class="big" type="button" disabled>Approve</button>
+</section>
 <script src="/assets/review-core.js"></script>
 <script src="/assets/page.js"></script>
 </body>

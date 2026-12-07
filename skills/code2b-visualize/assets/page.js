@@ -12,7 +12,8 @@
   let review, state, adds, cacheKey;
   let dirty = false, saveTimer = null, saving = null, editing = null, lastRev = -1;
   const slots = new Map(); // "fileId:line" -> [slot elements in every place the line is shown]
-  const fileNodes = new Map();
+  const fileSections = new Map(); // file id -> its <details> in the list of all changes
+  let view = "review", lastStatus = null, chosenReview = false;
 
   function h(tag, attrs, ...kids) {
     const e = document.createElement(tag);
@@ -76,19 +77,24 @@
   const isPolish = () => review && review.mode === "polish";
   function renderGate() {
     const g = C.approveState(review, state);
-    $("approve").disabled = !g.enabled;
-    if (isPolish()) {
-      $("approve").textContent = "Finish visual review";
-      $("gate").textContent = "Optional: comment on new or modified lines to request a change";
-    } else $("gate").textContent = g.total ? "Elevated sections opened: " + g.opened + " of " + g.total : "No elevated sections";
-    $("approve").title = g.reasons.join("\n");
+    const btn = $("approve");
+    btn.disabled = !g.enabled;
+    btn.textContent = isPolish() ? "Finish visual review" : "Approve";
+    $("finish-title").textContent = isPolish() ? "Finish the visual review" : "Approve";
+    $("go-approve").textContent = isPolish() ? "Go to Finish" : "Go to Approve";
+    $("go-approve").hidden = g.submitted;
+    if (isPolish()) $("gate").textContent = "Optional: comment on new or modified lines to request a change";
+    else $("gate").textContent = g.total ? "Elevated sections opened: " + g.opened + " of " + g.total : "No elevated sections";
+    btn.title = g.reasons.join("\n");
+    $("reasons").replaceChildren(...(g.submitted ? [h("li", {}, isPolish() ? "Finished. This page is read-only now." : "Approved. This page is read-only now.")]
+      : g.reasons.map((r) => h("li", {}, r))));
     document.body.classList.toggle("submitted", g.submitted);
     for (const b of review.blocks) {
       const tag = document.querySelector('[data-open-tag="' + b.id + '"]');
       if (tag) tag.textContent = state.opened[b.id] ? "opened" : "not opened";
     }
   }
-  function renderStatus(st) {
+  function renderDrift(st) {
     const d = st.drift || {};
     const moved = (d.committed || []).concat(d.upstream || []);
     const banner = $("drift");
@@ -103,35 +109,33 @@
       banner.hidden = false;
       banner.textContent = "Uncommitted local changes (not part of this review): " + d.uncommitted.join(", ");
     } else banner.hidden = true;
-    const sub = st.submission;
-    if (!sub) {
-      const g = C.approveState(review, state);
-      if (!g.enabled && g.reasons.length && !$("status").classList.contains("err")) showStatus(g.reasons[0]);
-      else if (g.enabled && !$("status").classList.contains("err")) showStatus("");
-      return;
-    }
-    const n = sub.comments === 1 ? "1 comment" : sub.comments + " comments";
-    if (isPolish()) {
-      if (sub.status === "done") return showStatus("Visual review finished. Claude Code continues with the polish commit; you push it yourself.", "ok");
-      if (sub.status === "superseded") return showStatus("This snapshot was replaced by a newer reviewed snapshot. Open the page Claude Code shows next.", "err");
-      if (sub.status === "failed") return showStatus("Processing failed: " + (sub.error || "unknown error") + ". Your " + n + " are kept; Claude Code will resolve this with you.", "err");
-      if (sub.status === "processing") return showStatus("Finished (" + n + "). Claude Code is going through your comments with you in the chat.");
-      const pn = sub.notify || {};
-      if (pn.status === "sent") return showStatus("Finished (" + n + "). Sent to the Claude Code session that opened this page.");
-      return showStatus("Finished (" + n + ") and saved, but Claude Code was not notified: " + (pn.detail || "notification pending") +
-        ". Tell Claude Code in the chat that you finished the visual review.", "err");
-    }
-    if (sub.status === "done") return showStatus("Ready to merge", "ok");
-    if (sub.status === "failed") return showStatus("Processing failed: " + (sub.error || "unknown error") + ". Your " + n + " are kept; Claude Code will resolve this with you.", "err");
-    if (sub.status === "processing") {
-      const steps = sub.steps || {};
-      const step = steps.pushed ? "finishing" : steps.committed ? "pushing the comments log" : steps.summaries ? "writing and committing the comments log" : sub.comments ? "summarizing comments" : "finishing";
-      return showStatus("Approved (" + n + "). Claude Code is processing: " + step + "…");
-    }
-    const nt = sub.notify || {};
-    if (nt.status === "sent") return showStatus("Approved (" + n + "). Sent to the Claude Code session that opened this review; waiting for it to start processing.");
-    return showStatus("Approved (" + n + ") and saved, but Claude Code was not notified: " + (nt.detail || "notification pending") +
-      ". Tell Claude Code in the review chat to process the pending visualize approval.", "err");
+  }
+  // The result screen replaces the review once a submission exists; the review stays reachable read-only.
+  function renderResult(st) {
+    lastStatus = st;
+    const r = C.resultView(review.mode, st.submission);
+    if (!r) { setView("review"); return; }
+    const sec = $("result");
+    sec.dataset.state = r.state;
+    sec.className = "result" + (r.kind ? " " + r.kind : "");
+    $("result-label").textContent = isPolish() ? "Polish " + review.run + " · visual review" : review.ticket + " · final human review";
+    $("result-heading").textContent = r.heading;
+    $("result-detail").textContent = r.detail;
+    $("result-step").textContent = r.step;
+    setView(chosenReview ? "review" : "result");
+  }
+  function setView(v) {
+    view = v;
+    const hasResult = !!(lastStatus && lastStatus.submission);
+    $("result").hidden = v !== "result";
+    $("main").hidden = v === "result";
+    $("finish").hidden = v === "result";
+    $("show-result").hidden = !(hasResult && v === "review");
+    document.body.classList.toggle("view-result", v === "result");
+  }
+  function renderStatus(st) {
+    renderDrift(st);
+    renderResult(st);
   }
 
   // ---------- diagrams
@@ -173,7 +177,7 @@
         s("text", { x: p.x + 8, y: p.y + 19 }, label),
         s("text", { x: p.x + 8, y: p.y + 36, class: "st" }, st ? st.toUpperCase() : (n.kind || "")));
       if (n.file) {
-        const go = () => { const f = fileNodes.get(n.file); if (f) { f.open = true; f.scrollIntoView({ block: "start" }); } };
+        const go = () => goToCode(n, side);
         g.addEventListener("click", go);
         g.addEventListener("keydown", (ev) => { if (ev.key === "Enter") go(); });
       }
@@ -182,12 +186,52 @@
     return h("figure", {}, h("figcaption", {}, side === "before" ? "Before: original ticket base " + review.base.slice(0, 8) : "After: reviewed head " + review.head.slice(0, 8)), svg);
   }
 
+  // ---------- click a diagram node to see its code
+  function navNote(text) { const el = $("nav-note"); if (el) el.textContent = text; }
+  function clearFrame() {
+    document.querySelectorAll(".row.fr").forEach((r) => r.classList.remove("fr", "fr-first", "fr-last"));
+    document.querySelectorAll(".frame-note").forEach((e) => e.remove());
+  }
+  function openSection(d) {
+    if (!d.open) d.open = true; // the toggle event saves the expanded state
+    d.fill(); // hunks are rendered lazily; render them now so rows exist
+  }
+  // Frames the visible rows of the span: per hunk box, every row from the first to the last row in the span.
+  function frameRows(d, t) {
+    const key = t.side === "old" ? "o" : "n";
+    const framed = [];
+    for (const box of d.querySelectorAll(".diff")) {
+      const rows = Array.from(box.querySelectorAll('.row[data-file="' + t.file + '"]'));
+      const inSpan = rows.map((r) => { const v = r.dataset[key]; return v != null && v !== "" && Number(v) >= t.start && Number(v) <= t.end; });
+      const a = inSpan.indexOf(true), b = inSpan.lastIndexOf(true);
+      if (a < 0) continue;
+      for (let i = a; i <= b; i++) { rows[i].classList.add("fr"); framed.push(rows[i]); }
+      rows[a].classList.add("fr-first");
+      rows[b].classList.add("fr-last");
+    }
+    if (framed.length && t.partial) framed[0].before(h("div", { class: "frame-note" }, "Partly outside the diff: only the changed part of this code is shown."));
+    return framed;
+  }
+  function goToCode(n, side) {
+    clearFrame();
+    const t = C.nodeTarget(review, n, side);
+    if (t.kind === "none") return;
+    const d = t.kind === "not-in-diff" ? null : fileSections.get(t.file);
+    if (!d) { navNote(n.label + ": not changed in this ticket."); return; }
+    navNote("");
+    openSection(d);
+    requestAnimationFrame(() => {
+      const rows = t.kind === "frame" ? frameRows(d, t) : [];
+      (rows[0] || d).scrollIntoView({ block: rows.length ? "center" : "start" });
+    });
+  }
+
   // ---------- diffs and comments
   function lineRow(f, ln, place) {
     const sign = ln.t === "add" ? "+" : ln.t === "del" ? "−" : " ";
     let btn = "";
     if (ln.t === "add") btn = h("button", { type: "button", class: "cbtn", "aria-label": "Comment on " + f.path + " line " + ln.n, title: "Comment (Shift+click to extend a range)", onclick: (ev) => startComment(f, ln.n, place, ev.shiftKey) }, "+");
-    return h("div", { class: "row " + ln.t, "data-file": f.id, "data-n": ln.t === "del" ? null : ln.n },
+    return h("div", { class: "row " + ln.t, "data-file": f.id, "data-n": ln.t === "del" ? null : ln.n, "data-o": ln.t === "add" ? null : ln.o },
       h("span", { class: "no" }, ln.o != null ? ln.o : ""), h("span", { class: "no" }, ln.n != null && ln.t !== "del" ? ln.n : ""),
       h("span", {}, btn), h("span", { class: "sg" }, sign), h("span", { class: "code" }, ln.s));
   }
@@ -274,6 +318,7 @@
     const d = h("details", { class: cls, "data-anchor": key, "data-place": key, open: ex ? ex.v : defaultOpen }, h("summary", {}, summary));
     let filled = false;
     const fill = () => { if (!filled) { filled = true; d.append(h("div", { class: "inner" }, body())); renderComments(); } };
+    d.fill = fill;
     if (d.open) fill();
     d.addEventListener("toggle", () => {
       if (d.open) { fill(); if (onOpen) onOpen(); }
@@ -309,7 +354,8 @@
     main.append(h("h2", { "data-anchor": "deps" }, "Dependencies before and after"));
     main.append(h("div", { class: "diagrams" }, diagram("before"), diagram("after")));
     main.append(h("p", { class: "legend" }, h("span", { class: "tag t-added" }, "ADDED"), h("span", { class: "tag t-removed" }, "REMOVED"),
-      h("span", { class: "tag t-changed" }, "CHANGED"), h("span", {}, "Dotted line or “(uncertain)”: relation not verified in the code. Empty dotted box: not present on that side. Click a box to see its diff.")));
+      h("span", { class: "tag t-changed" }, "CHANGED"), h("span", {}, "Dotted line or “(uncertain)”: relation not verified in the code. Empty dotted box: not present on that side. Click a box to see its code: Before shows the old side, After the new side.")));
+    main.append(h("p", { id: "nav-note", class: "nav-note", "aria-live": "polite" }));
     }
     const cons = review.diagram.consequences || [];
     if (cons.length) {
@@ -359,8 +405,7 @@
       const key = "file:" + f.id;
       const d = details(key, "file", !many, [h("span", { class: "tag " + st[1] }, st[0]), h("span", { class: "path" }, name), h("span", { class: "dim" }, "  +" + f.added + " −" + f.removed)],
         () => renderHunks(f, null, key));
-      fileNodes.set(f.path, d);
-      if (f.old_path !== f.path) fileNodes.set(f.old_path, d);
+      fileSections.set(f.id, d);
       main.append(d);
     }
     renderComments();
@@ -373,6 +418,7 @@
     addEventListener("scroll", () => {
       clearTimeout(t);
       t = setTimeout(() => {
+        if (view !== "review") return; // the result screen has no review position to keep
         const top = document.querySelector(".bar").offsetHeight;
         const anchors = Array.from(document.querySelectorAll("[data-anchor]"));
         const a = anchors.find((el) => el.getBoundingClientRect().bottom > top + 4);
@@ -401,13 +447,41 @@
       if (dirty) await save();
       const res = await api("/api/approve", { method: "POST", body: JSON.stringify({ rev: state.rev }) });
       state.submission = { id: res.submission_id };
+      showStatus("");
+      chosenReview = false;
       renderGate();
       renderStatus(res.status);
+      scrollTo(0, 0);
+      $("result-heading").focus({ preventScroll: true });
     } catch (e) {
       const reasons = (e.body && (e.body.reasons || (e.body.comments || []).map((c) => c.reason))) || [];
       showStatus((isPolish() ? "Finishing was not accepted: " : "Approve was not accepted: ") + e.message + (reasons.length ? " — " + reasons.join("; ") : ""), "err");
       renderGate();
     }
+  });
+
+  $("go-approve").addEventListener("click", (ev) => {
+    ev.preventDefault();
+    $("finish").scrollIntoView({ block: "center" });
+    const btn = $("approve");
+    (btn.disabled ? $("finish-title") : btn).focus({ preventScroll: true });
+  });
+  $("show-result").addEventListener("click", (ev) => {
+    ev.preventDefault();
+    chosenReview = false;
+    setView("result");
+    scrollTo(0, 0);
+    $("result-heading").focus({ preventScroll: true });
+  });
+  $("back-to-review").addEventListener("click", (ev) => {
+    ev.preventDefault();
+    chosenReview = true;
+    setView("review");
+    requestAnimationFrame(restoreScroll);
+  });
+  // A click anywhere in the diff list removes the frame drawn by a node click.
+  $("main").addEventListener("click", (ev) => {
+    if (ev.target.closest && ev.target.closest("details.file, details.block")) clearFrame();
   });
 
   async function poll() {

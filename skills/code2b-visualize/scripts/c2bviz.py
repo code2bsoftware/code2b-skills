@@ -406,37 +406,102 @@ def indent_of(line):
     return len(line) - len(line.lstrip(" \t"))
 
 
+def block_span(lines, i, start, end):
+    """0-based inclusive (first, last) of the block whose definition line is i, decorators included."""
+    base_indent = indent_of(lines[i])
+    j, last = i + 1, i
+    while j < end:
+        ln = lines[j]
+        if ln.strip():
+            if indent_of(ln) <= base_indent:
+                if re.match(r"^\s*[\]})]+[;,]?\s*$", ln) and indent_of(ln) == base_indent:
+                    last = j
+                break
+            last = j
+        j += 1
+    s = i
+    while s > start and lines[s - 1].strip().startswith("@") and indent_of(lines[s - 1]) == base_indent:
+        s -= 1
+    return s, last
+
+
 def find_symbol_span(lines, symbol, start=0, end=None):
-    """1-based inclusive span of a (dotted) symbol definition, or None."""
+    """1-based inclusive span of a (dotted) symbol definition, or None. The first definition wins."""
     end = len(lines) if end is None else end
     first, _, rest = symbol.partition(".")
     pats = [re.compile(p.format(s=re.escape(first))) for p in DEF_PATTERNS]
     for i in range(start, end):
         if any(p.match(lines[i]) for p in pats):
-            base_indent = indent_of(lines[i])
-            j = i + 1
-            last = i
-            while j < end:
-                ln = lines[j]
-                if ln.strip():
-                    if indent_of(ln) <= base_indent:
-                        if re.match(r"^\s*[\]})]+[;,]?\s*$", ln) and indent_of(ln) == base_indent:
-                            last = j
-                        break
-                    last = j
-                j += 1
-            s = i
-            while s > start and lines[s - 1].strip().startswith("@") and indent_of(lines[s - 1]) == base_indent:
-                s -= 1
+            s, last = block_span(lines, i, start, end)
             if rest:
-                return find_symbol_span(lines, rest, i + 1, last + 1)
+                found = find_symbol_span(lines, rest, i + 1, last + 1)
+                if found:
+                    return found
+                break
             return (s + 1, last + 1)
+    return method_span(lines, first, rest, start, end) if rest else None
+
+
+def method_span(lines, owner, rest, start, end):
+    """Methods defined outside their type's block: Go receivers, Rust impl blocks."""
+    name, _, deeper = rest.partition(".")
+    if not deeper:
+        go = re.compile(r"^\s*func\s+\(\s*(?:\w+\s+)?\*?\s*%s(?:\[[^\]]*\])?\s*\)\s*%s\b" % (re.escape(owner), re.escape(name)))
+        for i in range(start, end):
+            if go.match(lines[i]):
+                s, last = block_span(lines, i, start, end)
+                return (s + 1, last + 1)
+    rust = re.compile(r"^\s*impl(?:\s*<[^{]*?>)?\s+(?:[\w:<>, ]+\s+for\s+)?%s\b" % re.escape(owner))
+    for i in range(start, end):
+        if rust.match(lines[i]):
+            s, last = block_span(lines, i, start, end)
+            found = find_symbol_span(lines, rest, i + 1, last + 1)
+            if found:
+                return found
     return None
 
 
 def file_lines(repo, commit, path):
     rc, out, _ = git(repo, "show", "%s:%s" % (commit, path), check=False)
     return out.splitlines() if rc == 0 else None
+
+
+def hunks_in_span(f, span, side):
+    """Hunks with changed lines inside the span: removed lines on the old side, added on the new."""
+    key, kind = ("o", "del") if side == "old" else ("n", "add")
+    return [h["id"] for h in f["hunks"]
+            if any(ln["t"] == kind and span[0] <= ln[key] <= span[1] for ln in h["lines"])]
+
+
+def side_target(f, span, side):
+    """Where a diagram node points on one side: its file in the diff, its span and the hunks that touch it."""
+    if f is None:
+        return {"file": None, "span": None, "hunks": [], "partial": False}
+    hunks = hunks_in_span(f, span, side) if span else []
+    partial = False
+    if hunks:
+        key = "o" if side == "old" else "n"
+        shown = {ln[key] for h in f["hunks"] for ln in h["lines"]
+                 if ln.get(key) is not None and (side == "old" or ln["t"] != "del")}
+        partial = any(x not in shown for x in range(span[0], span[1] + 1))
+    return {"file": f["id"], "span": list(span) if span else None, "hunks": hunks, "partial": partial}
+
+
+def node_targets(repo, base, head, files, node):
+    """Per diagram side, the code a click on the node shows. Before frames the old side, after the new side."""
+    path, _, symbol = node["file"].partition("::")
+    out = {}
+    for name, side, commit in (("before", "old", base), ("after", "new", head)):
+        if not node.get(name):
+            out[name] = None
+            continue
+        f = next((x for x in files if (x["old_path"] if side == "old" else x["path"]) == path
+                  and not (side == "old" and x["status"] == "A") and not (side == "new" and x["status"] == "D")), None)
+        span = None
+        if f is not None and symbol:
+            span = find_symbol_span(file_lines(repo, commit, path) or [], symbol)
+        out[name] = side_target(f, span, side)
+    return out
 
 
 def map_block(repo, base, head, files, item):
@@ -459,12 +524,7 @@ def map_block(repo, base, head, files, item):
                 problems.append("%s::%s: symbol not found at %s" % (t["path"], t["symbol"],
                                                                      "base" if side == "old" else "head"))
                 continue
-            hunks = []
-            for h in f["hunks"]:
-                nums = [ln["o" if side == "old" else "n"] for ln in h["lines"]
-                        if ln["t"] == ("del" if side == "old" else "add")]
-                if any(span[0] <= x <= span[1] for x in nums):
-                    hunks.append(h["id"])
+            hunks = hunks_in_span(f, span, side)
         if not hunks and not f["binary"]:
             problems.append("%s::%s: no %s lines inside the symbol" % (
                 t["path"], t["symbol"], "removed" if side == "old" else "added or changed"))
@@ -706,6 +766,8 @@ def cmd_build(args):
     errors = validate_diagram(root, base, head, diagram)
     if errors:
         raise Fail("diagram is not grounded in the code", problems=errors)
+    nodes = [dict(n, target=node_targets(root, base, head, files, n)) if n.get("file") else dict(n)
+             for n in diagram.get("nodes", [])]
     # Polish has no elevated items and no ordinary merge gates: nothing must be opened.
     blocks = [] if mode == "polish" else [map_block(root, base, head, files, it) for it in collect_elevated(root, ticket)]
     key = session_key(root, ("polish:" + ident) if mode == "polish" else ticket, base, head)
@@ -719,7 +781,7 @@ def cmd_build(args):
         "built_at": now_iso(), "clearance": clearance, "summary": inp.get("summary", ""),
         "commits": [{"sha": c[0], "subject": c[1] if len(c) > 1 else ""} for c in commits],
         "files": files, "blocks": blocks,
-        "diagram": {"nodes": diagram.get("nodes", []), "edges": diagram.get("edges", []),
+        "diagram": {"nodes": nodes, "edges": diagram.get("edges", []),
                     "consequences": diagram.get("consequences", []), "layout": layout(diagram)},
         "coverage": {"files_in_diff": sorted({f["path"] for f in files}),
                      "files_touched_by_commits": sorted(covered)},

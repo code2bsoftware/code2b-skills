@@ -124,6 +124,9 @@ DIAGRAM = {
          "before": False, "after": True},
         {"id": "legacy", "label": "legacy.old_rounding", "file": "src/shop/legacy.py::old_rounding",
          "before": True, "after": False},
+        {"id": "describe", "label": "discount.describe", "file": "src/shop/discount.py::describe",
+         "before": True, "after": True},
+        {"id": "readme", "label": "README", "file": "README.md", "before": True, "after": True},
     ],
     "edges": [
         {"from": "discount", "to": "legacy", "label": "rounds via", "before": True, "after": False,
@@ -725,6 +728,86 @@ class Security(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NodeTargets(Base):
+    """build stores, per diagram node and side, the code a click on the node shows."""
+
+    def test_build_stores_a_target_per_node_and_side(self):
+        sdir, srv, review, out = self.ready()
+        nodes = {n["id"]: n for n in review["diagram"]["nodes"]}
+        disc = self.file_id(review, "src/shop/discount.py")
+        # A changed symbol: its span and the hunks with changed lines inside it, on both sides.
+        after = nodes["discount"]["target"]["after"]
+        self.assertEqual((after["file"], after["span"], after["partial"]), (disc, [4, 8], False))
+        self.assertTrue(after["hunks"])
+        before = nodes["discount"]["target"]["before"]
+        self.assertEqual((before["file"], before["span"]), (disc, [4, 6]))
+        self.assertTrue(before["hunks"])
+        # An unchanged neighbor in a changed file: its file, no hunks, so no frame.
+        nb = nodes["describe"]["target"]["after"]
+        self.assertEqual((nb["file"], nb["hunks"]), (disc, []))
+        # A file that is not in the diff.
+        self.assertEqual(nodes["readme"]["target"]["after"], {"file": None, "span": None, "hunks": [], "partial": False})
+        # A REMOVED node exists on the old side only.
+        rm = nodes["legacy"]["target"]
+        self.assertIsNone(rm["after"])
+        self.assertEqual(rm["before"]["file"], self.file_id(review, "src/shop/legacy.py"))
+        self.assertEqual(rm["before"]["span"], [1, 2])
+        self.assertTrue(rm["before"]["hunks"])
+        self.assertNotIn("target", next(n for n in DIAGRAM["nodes"]))  # the input stays as written
+
+    def test_partly_visible_span_is_partial(self):
+        f = {"id": "f0", "hunks": [{"id": "f0-h0", "lines": [
+            {"t": "ctx", "o": 10, "n": 10, "s": "x"}, {"t": "del", "o": 11, "s": "y"},
+            {"t": "add", "n": 11, "s": "Y"}, {"t": "ctx", "o": 12, "n": 12, "s": "z"}]}]}
+        self.assertEqual(cv.side_target(f, (10, 12), "new"),
+                         {"file": "f0", "span": [10, 12], "hunks": ["f0-h0"], "partial": False})
+        self.assertTrue(cv.side_target(f, (2, 20), "new")["partial"])
+        self.assertEqual(cv.side_target(f, (11, 11), "old")["hunks"], ["f0-h0"])
+        self.assertEqual(cv.side_target(f, (12, 30), "new")["hunks"], [])  # no changed line inside
+
+    def test_go_method_is_found_through_its_receiver(self):
+        lines = textwrap.dedent("""\
+            package handler
+
+            type Handler struct {
+            \tstore Store
+            }
+
+            func (h *Handler) Health(w http.ResponseWriter) {
+            \tw.WriteHeader(200)
+            }
+
+            func (h MyHandler) Ready() {
+            }
+
+            func (s Server) Ready() {
+            \treturn
+            }
+            """).splitlines()
+        self.assertEqual(cv.find_symbol_span(lines, "Handler.Health"), (7, 9))
+        self.assertEqual(cv.find_symbol_span(lines, "Server.Ready"), (14, 16))
+        self.assertIsNone(cv.find_symbol_span(lines, "Handler.Ready"))  # MyHandler is another type
+        self.assertEqual(cv.find_symbol_span(lines, "Handler"), (3, 5))
+
+    def test_rust_impl_method(self):
+        lines = textwrap.dedent("""\
+            pub struct Cart {
+                items: Vec<Item>,
+            }
+
+            impl Cart {
+                pub fn total(&self) -> u64 {
+                    0
+                }
+            }
+            """).splitlines()
+        self.assertEqual(cv.find_symbol_span(lines, "Cart.total"), (6, 8))
+
+    def test_same_name_definition_resolves_to_the_first(self):
+        lines = ["def check():", "    return 1", "", "def check():", "    return 2"]
+        self.assertEqual(cv.find_symbol_span(lines, "check"), (1, 2))  # documented limit
 
 
 class LegacyLayout(Base):
