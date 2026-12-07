@@ -1,6 +1,6 @@
 # Linear comment format: template for CODING_STANDARDS
 
-The canonical text of the "Linear comment format" section of a project's `docs/CODING_STANDARDS.md` (SKILL.md Step 9a). Skills never read this file to write a comment: they read the section in the project, and only once the lead applied it (shared contract item 11).
+The canonical text of the "Linear comment format" section of a project's `docs/CODING_STANDARDS.md` (SKILL.md Step 9a). Skills never read this file to write a comment: they read the section in the project, and only once a verified lead applied it (shared contract item 11).
 
 ## Comparing a project's section with the template
 

@@ -35,7 +35,7 @@
       }
     },
     "lead": {
-      "description": "The lead developer from the CLAUDE.md \"Code2b workflow\" section, tagged by the blocking fallback. Omitted when no lead is recorded.",
+      "description": "The primary lead (the first lead developer recorded in the CLAUDE.md \"Code2b workflow\" section), tagged by the blocking fallback. Omitted when no lead is recorded.",
       "type": "object",
       "additionalProperties": false,
       "required": ["name"],

@@ -1,0 +1,256 @@
+{
+  "projects": [
+    {
+      "id": "0d6f2a8e-orders-service-test",
+      "slug": "orders-service-0d6f2a8e",
+      "name": "Orders Service",
+      "url": "https://linear.app/example-test/project/orders-service-0d6f2a8e",
+      "teams": [
+        "ORD"
+      ],
+      "lead": "Dana Reviewer",
+      "status": "In Progress"
+    },
+    {
+      "id": "7a1c44d0-billing-platform-test",
+      "slug": "billing-platform-7a1c44d0",
+      "name": "Billing Platform",
+      "url": "https://linear.app/example-test/project/billing-platform-7a1c44d0",
+      "teams": [
+        "BIL"
+      ],
+      "lead": "Priya Shah",
+      "status": "Planned"
+    },
+    {
+      "id": "93be1f72-mobile-app-test",
+      "slug": "mobile-app-93be1f72",
+      "name": "Mobile App",
+      "url": "https://linear.app/example-test/project/mobile-app-93be1f72",
+      "teams": [
+        "MOB"
+      ],
+      "lead": "Mia Chen",
+      "status": "In Progress"
+    }
+  ],
+  "teams": [
+    {
+      "id": "team-ord",
+      "key": "ORD",
+      "name": "Orders",
+      "statuses": [
+        {
+          "name": "Backlog",
+          "type": "backlog",
+          "default": true
+        },
+        {
+          "name": "Todo",
+          "type": "unstarted"
+        },
+        {
+          "name": "In Progress",
+          "type": "started"
+        },
+        {
+          "name": "In Review",
+          "type": "started"
+        },
+        {
+          "name": "Done",
+          "type": "completed"
+        },
+        {
+          "name": "Canceled",
+          "type": "canceled"
+        }
+      ]
+    },
+    {
+      "id": "team-bil",
+      "key": "BIL",
+      "name": "Billing",
+      "statuses": [
+        {
+          "name": "Backlog",
+          "type": "backlog",
+          "default": true
+        },
+        {
+          "name": "Todo",
+          "type": "unstarted"
+        },
+        {
+          "name": "In Progress",
+          "type": "started"
+        },
+        {
+          "name": "In Review",
+          "type": "started"
+        },
+        {
+          "name": "Done",
+          "type": "completed"
+        },
+        {
+          "name": "Canceled",
+          "type": "canceled"
+        }
+      ]
+    },
+    {
+      "id": "team-mob",
+      "key": "MOB",
+      "name": "Mobile",
+      "statuses": [
+        {
+          "name": "Backlog",
+          "type": "backlog",
+          "default": true
+        },
+        {
+          "name": "Todo",
+          "type": "unstarted"
+        },
+        {
+          "name": "In Progress",
+          "type": "started"
+        },
+        {
+          "name": "In Review",
+          "type": "started"
+        },
+        {
+          "name": "Done",
+          "type": "completed"
+        },
+        {
+          "name": "Canceled",
+          "type": "canceled"
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": "user-dana",
+      "name": "Dana Reviewer",
+      "displayName": "dana",
+      "email": "dana.reviewer@example.invalid",
+      "teams": [
+        "ORD",
+        "BIL"
+      ],
+      "me": false
+    },
+    {
+      "id": "user-sam",
+      "name": "Sam Ortiz",
+      "displayName": "sam",
+      "email": "sam.ortiz@example.invalid",
+      "teams": [
+        "ORD"
+      ],
+      "me": false
+    },
+    {
+      "id": "user-mia",
+      "name": "Mia Chen",
+      "displayName": "mia",
+      "email": "mia.chen@example.invalid",
+      "teams": [
+        "ORD",
+        "MOB"
+      ],
+      "me": true
+    },
+    {
+      "id": "user-alex-kim",
+      "name": "Alex Kim",
+      "displayName": "alexk",
+      "email": "alex.kim@example.invalid",
+      "teams": [
+        "ORD"
+      ],
+      "me": false
+    },
+    {
+      "id": "user-alex-kowalski",
+      "name": "Alex Kowalski",
+      "displayName": "akowalski",
+      "email": "alex.kowalski@example.invalid",
+      "teams": [
+        "ORD"
+      ],
+      "me": false
+    },
+    {
+      "id": "user-priya",
+      "name": "Priya Shah",
+      "displayName": "priya",
+      "email": "priya.shah@example.invalid",
+      "teams": [
+        "BIL"
+      ],
+      "me": false
+    }
+  ],
+  "issues": [
+    {
+      "identifier": "ORD-38",
+      "id": "issue-ord-38",
+      "url": "https://linear.app/example-test/issue/ORD-38",
+      "title": "Spike: CSV export of orders",
+      "description": "Old spike, closed.",
+      "team": "ORD",
+      "project": "Orders Service",
+      "projectId": "0d6f2a8e-orders-service-test",
+      "priority": 0,
+      "assignee": "Mia Chen",
+      "state": "Done",
+      "labels": [],
+      "blockedBy": [],
+      "blocks": []
+    },
+    {
+      "identifier": "ORD-39",
+      "id": "issue-ord-39",
+      "url": "https://linear.app/example-test/issue/ORD-39",
+      "title": "Fix rounding in order totals",
+      "description": "",
+      "team": "ORD",
+      "project": "Orders Service",
+      "projectId": "0d6f2a8e-orders-service-test",
+      "priority": 3,
+      "assignee": "Sam Ortiz",
+      "state": "Todo",
+      "labels": [],
+      "blockedBy": [],
+      "blocks": []
+    },
+    {
+      "identifier": "ORD-40",
+      "id": "issue-ord-40",
+      "url": "https://linear.app/example-test/issue/ORD-40",
+      "title": "Order cancellation (draft)",
+      "description": "",
+      "team": "ORD",
+      "project": "Orders Service",
+      "projectId": "0d6f2a8e-orders-service-test",
+      "priority": 0,
+      "assignee": null,
+      "state": "Backlog",
+      "labels": [],
+      "blockedBy": [],
+      "blocks": []
+    }
+  ],
+  "faults": [],
+  "planned": {},
+  "workspace": {
+    "id": "ws-example-test",
+    "urlKey": "example-test",
+    "name": "Example Test"
+  }
+}

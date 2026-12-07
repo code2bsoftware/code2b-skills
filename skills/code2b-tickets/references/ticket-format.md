@@ -76,7 +76,7 @@ Research tickets require no implementation and do not state or imply the expecte
 
 ### Rule-conflict Research ticket
 
-The Research ticket for the lead when a non-lead's request conflicts with an ADR, CODING_STANDARDS or GLOSSARY ([rule-conflicts.md](rule-conflicts.md), option B). Urgent and assigned to the lead.
+The Research ticket for the primary lead when the request of someone who is not a verified lead conflicts with an ADR, CODING_STANDARDS or GLOSSARY ([rule-conflicts.md](rule-conflicts.md), option B). Urgent and assigned to the primary lead.
 
 ```markdown
 ## Research

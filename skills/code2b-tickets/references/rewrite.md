@@ -16,7 +16,7 @@ Allowed: **Backlog**, **Todo**, **Blocked**. Refuse In Progress, In Review, Done
 
 ## 3. Who may rewrite
 
-The ticket's creator, its assignee, or the verified lead. Find the user the connector is authenticated as (Linear `whoami`, or `get_user` with `me`) and compare its user ID with the ticket's creator and assignee, and with the CLAUDE.md `Lead identity:` line ([rule-conflicts.md](rule-conflicts.md) describes the lead check). When none matches, or the authenticated user cannot be established, refuse and stop. A statement such as "I created it" never verifies anyone.
+The ticket's creator, its assignee, or a verified lead (a recorded lead or a company rule owner). Find the user the connector is authenticated as (Linear `whoami`, or `get_user` with `me`) and compare its user ID with the ticket's creator and assignee, with each CLAUDE.md `Lead identity:` line and with the company rule owners ([rule-conflicts.md](rule-conflicts.md) describes the lead check). When none matches, or the authenticated user cannot be established, refuse and stop. A statement such as "I created it" never verifies anyone.
 
 ## 4. Does it already meet the standard?
 
@@ -29,7 +29,7 @@ The ticket meets the standard when all four hold:
 
 The word count is not part of this check.
 
-- **Meets it, developer is not the lead:** answer exactly "DEV-1023 already meets the ticket standard; only the lead developer can rewrite it." and stop.
+- **Meets it, developer is not a verified lead:** answer exactly "DEV-1023 already meets the ticket standard; only the lead developer can rewrite it." and stop.
 - **Meets it, verified lead:** continue.
 - **Does not meet it:** continue, and say in one line which of the four failed.
 
@@ -43,11 +43,11 @@ When the new description would pass 700 words, propose moving part of the scope 
 
 ## 6. Docs gate and dependency scan
 
-Run SKILL.md Step 6 on the new text. Rule conflicts follow the options in [rule-conflicts.md](rule-conflicts.md), with one difference for a developer who is not the lead and chooses option B:
+Run SKILL.md Step 6 on the new text. Rule conflicts follow the options in [rule-conflicts.md](rule-conflicts.md), with one difference for a developer who is not a verified lead and chooses option B:
 
 1. Remove the conflicting requirement from the rewritten ticket.
-2. Prepare the rule-conflict Research ticket for the lead (Urgent, assigned to the lead) and record the documentation issue, as in Step 6.
-3. Show the Research ticket in the approval below, after the rewritten ticket: its full title and description, Urgent, assigned to the lead. Priority and assignee are fixed; nothing else is asked about it.
+2. Prepare the rule-conflict Research ticket for the primary lead (Urgent, assigned to the primary lead) and record the documentation issue, as in Step 6.
+3. Show the Research ticket in the approval below, after the rewritten ticket: its full title and description, Urgent, assigned to the primary lead. Priority and assignee are fixed; nothing else is asked about it.
 4. The rewritten ticket becomes blocked by that Research ticket; this relationship is part of the approval below.
 
 ## 7. Approval
@@ -70,7 +70,7 @@ A material change after approval (title, description, relationships) needs the q
 
 After a clear yes to the combined question, first create the Research ticket: call the Skill tool with skill `code2b-report` and a ticket-creation request (SKILL.md Step 11) for that one ticket, with the combined question and the developer's answer as its approval and `ticket_count` 1. Continue only when it is confirmed created; otherwise report as in SKILL.md Step 11 and send no rewrite. Then send the rewrite below, with the created identifier in its `conflict-research` relationship and the same approval.
 
-After a clear yes (or once the Research ticket exists), call the Skill tool with skill `code2b-report` and a ticket-rewrite request that matches `schemas/ticket-rewrite-request.schema.json` in the `code2b-report` skill directory (read it first; action `rewrite-approved-ticket`, caller `code2b-tickets`): the ticket's identifier, the new title and description, its type, the new "blocked by" relationships with their source (`dependency-scan`, or `conflict-research` for the Research ticket of step 6), the lead from CLAUDE.md for the blocking fallback, and the approval (the question asked and the developer's verbatim answer). `code2b-report` runs its action 10.
+After a clear yes (or once the Research ticket exists), call the Skill tool with skill `code2b-report` and a ticket-rewrite request that matches `schemas/ticket-rewrite-request.schema.json` in the `code2b-report` skill directory (read it first; action `rewrite-approved-ticket`, caller `code2b-tickets`): the ticket's identifier, the new title and description, its type, the new "blocked by" relationships with their source (`dependency-scan`, or `conflict-research` for the Research ticket of step 6), the primary lead from CLAUDE.md for the blocking fallback, and the approval (the question asked and the developer's verbatim answer). `code2b-report` runs its action 10.
 
 **Success** (title, description and every new relationship confirmed): your entire reply is the ticket link (with a Research ticket, its link on the line before) and, on the next line, "Re-run code2b-ticket-review DEV-1023 before moving it." The status stays as it was: a rewrite never unblocks a ticket.
 

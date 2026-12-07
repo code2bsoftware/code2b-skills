@@ -14,7 +14,7 @@ Before implementation:
 - Final human review: after CodeRabbit reports zero findings on the pushed head, code2b-code-review shows the review page (code2b-visualize). Approve logs comment summaries to docs/retrospective/human-review-comments.md and ends with "Ready to merge"; the developer merges.
 - New tickets: code2b-tickets drafts them with the developer; code2b-report creates them only after the developer's final approval. No other skill creates tickets.
 - Project logs: docs/history/ (code changes, mutation histories) and docs/retrospective/ (documentation issues, human-review comments). Every write goes through code2b-report.
-- Retrospective: only the lead developer starts code2b-polish; it needs the verified lead identity below.
+- Retrospective: only a verified lead starts code2b-polish: a lead below or a Code2b company rule owner, verified as the authenticated user (code2b-setup-project, "Lead identity").
 - The default Linear project is recorded only in docs/CODING_STANDARDS.md (Integrations).
 
 Lead developer: Dana Reviewer

@@ -19,7 +19,7 @@ Fields as Markdown list items; sections in this order. Update it after every app
 ```markdown
 # <run-id>
 
-- **Lead:** <name>; verified this session as <provider> user <ID> in workspace <workspace> (<how>), or "not verified: <reason>"
+- **Lead:** <name>; verified this session as <provider> user <ID> in workspace <workspace> (<how>), <recorded lead | company rule owner>, or "not verified: <reason>"
 - **Base:** <commit SHA> on branch <branch>
 - **Pre-existing changes:** <paths with uncommitted changes at the start, excluded from polish>, or None
 - **Sources:** sources.json, captured <MM-DD-YYYY HH:MM>

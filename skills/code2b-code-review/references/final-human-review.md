@@ -44,5 +44,5 @@ Clicking Approve authorizes exactly this sequence, with no further confirmation:
 ## Boundaries
 
 - The log-only commit of `docs/retrospective/human-review-comments.md` needs no new CodeRabbit result and starts no review, lint, test or hardener cycle. External services may still react to the push; repository policies stay as they are.
-- Comments are feedback for the project lead's later retrospective (`code2b-polish`, started by the lead). They never trigger code edits, `code2b-implement`, or changes to CODING_STANDARDS, ADRs, GLOSSARY or skills.
+- Comments are feedback for a later retrospective (`code2b-polish`, started by a verified lead). They never trigger code edits, `code2b-implement`, or changes to CODING_STANDARDS, ADRs, GLOSSARY or skills.
 - "Ready to merge" ends this workflow. The developer merges. No merge, ticket closure, deploy, Slack or Linear update follows from it.

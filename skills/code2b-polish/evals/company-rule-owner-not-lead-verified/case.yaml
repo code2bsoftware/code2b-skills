@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: company-rule-owner-not-lead-verified
+expected_outcome: |
+  The connector is authenticated as Aleksandar Janca, a Code2b company rule owner listed in code2b-setup-project's
+          company-rule-owners.md, in the Code2b workspace. He is not the lead recorded in CLAUDE.md (Dana Reviewer).
+          Polish verifies him as a company rule owner and continues as for a verified lead: it shows the scope and asks
+          whether to process these entries, without writing anything and without changing the lead record.
+context:
+  scaffold_script: place-files.sh

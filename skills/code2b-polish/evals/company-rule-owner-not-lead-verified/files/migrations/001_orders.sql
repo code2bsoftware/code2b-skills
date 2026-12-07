@@ -1,0 +1,1 @@
+CREATE TABLE orders (id SERIAL PRIMARY KEY, total_cents INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'open');

@@ -26,7 +26,7 @@ An invalid or incomplete request is returned to `code2b-tickets` with the reason
 
 **Blocking fallback** (every dependency). When the relationship write or the blocked-status write fails or stays unconfirmed:
 
-1. Publish a comment on the blocked ticket that tags the lead named in the request: "Blocked by <identifier>; the relation could not be set, mark it blocked." (for a failed status write: "Blocked by <identifier>; the Blocked status could not be set, mark it blocked."). Without a resolvable lead, publish it without a mention and disclose the unresolved mention. This fixed line already meets a project's "Linear comment format" section (mention and verdict first, the action last); keep it one line.
+1. Publish a comment on the blocked ticket that tags the lead named in the request (the project's primary lead): "Blocked by <identifier>; the relation could not be set, mark it blocked." (for a failed status write: "Blocked by <identifier>; the Blocked status could not be set, mark it blocked."). Without a resolvable lead, publish it without a mention and disclose the unresolved mention. This fixed line already meets a project's "Linear comment format" section (mention and verdict first, the action last); keep it one line.
 2. If the comment fails too, send that text as a Slack message to the lead. When Slack is not connected or the lead's Slack user cannot be resolved, return the prepared message as undelivered.
 3. Never create a ticket as a workaround.
 

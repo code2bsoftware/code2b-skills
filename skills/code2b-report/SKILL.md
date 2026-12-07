@@ -204,7 +204,7 @@ Validate the request against [`schemas/mutation-history-request.schema.json`](sc
 
 ### 1b. Append review comment summaries
 
-Only for the `code2b-code-review` coordinator after a developer clicked Approve on the final human-review page of a ticket. Append to exactly `docs/retrospective/human-review-comments.md`, the shared, version-controlled feedback log the project lead processes with `code2b-polish`. A polish run's visual-review comments are never logged here.
+Only for the `code2b-code-review` coordinator after a developer clicked Approve on the final human-review page of a ticket. Append to exactly `docs/retrospective/human-review-comments.md`, the shared, version-controlled feedback log a verified lead processes with `code2b-polish`. A polish run's visual-review comments are never logged here.
 
 Validate the request against [`schemas/comments-log-request.schema.json`](schemas/comments-log-request.schema.json): action `append-review-comments`, target `docs/retrospective/human-review-comments.md`, the submission ID and ticket, and one entry per comment with its ID, author, ticket, date/time, code reference and AI summary. Create the file with the heading `# Human review comments` when it does not exist. Append each entry:
 
@@ -297,7 +297,7 @@ Do not change assignees, rewrite descriptions, or automatically unblock tickets.
 
 ### 4. Append project documentation issues
 
-Append concise `docs-issues` / `standards-deviations` entries to `docs/retrospective/doc-issues.md`, the version-controlled file the project lead processes with `code2b-polish`. Requests come from `code2b-ticket-review` (including PR findings mode), from `code2b-tickets` (a rule conflict of a ticket draft) and from developer-initiated `docs-issue` reports. Create the file with the heading `# Documentation issues` when it does not exist.
+Append concise `docs-issues` / `standards-deviations` entries to `docs/retrospective/doc-issues.md`, the version-controlled file a verified lead processes with `code2b-polish`. Requests come from `code2b-ticket-review` (including PR findings mode), from `code2b-tickets` (a rule conflict of a ticket draft) and from developer-initiated `docs-issue` reports. Create the file with the heading `# Documentation issues` when it does not exist.
 
 ```markdown
 - **ID:** DI-<YYYYMMDD>-<HHMM>-<NN>

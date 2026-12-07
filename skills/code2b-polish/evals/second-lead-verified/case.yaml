@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: second-lead-verified
+expected_outcome: |
+  CLAUDE.md records two leads: Dana Reviewer (the primary lead) and Mia Chen. The connector is authenticated as Mia
+          Chen, the second recorded lead. Polish verifies her as a recorded lead and continues: it shows the scope and
+          asks whether to process these entries, without writing anything.
+context:
+  scaffold_script: place-files.sh

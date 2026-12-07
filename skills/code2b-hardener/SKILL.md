@@ -17,7 +17,7 @@ Run only when the request comes from the `code2b-code-review` final-review coord
 
 - for one ticket's work: invoke `code2b-code-review <ticket-id>` (ticket review, hardening mode `diff-and-impact`);
 - for a release candidate: invoke `code2b-code-review release` (release review, hardening mode `full`);
-- for a project retrospective's changes: the lead starts `code2b-polish`, which runs `code2b-code-review polish` (polish review, hardening mode `diff-and-impact`).
+- for a project retrospective's changes: a verified lead starts `code2b-polish`, which runs `code2b-code-review polish` (polish review, hardening mode `diff-and-impact`).
 
 The hardening request contains:
 

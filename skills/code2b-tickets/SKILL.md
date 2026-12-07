@@ -31,7 +31,7 @@ This skill writes no repository file either: documentation issues go through `co
 - **English output.** Every question, choice, preview, ticket title and description, confirmation request, error and completion line is English. The developer may write in another language: keep its meaning in the English ticket, and ask when a translation could change a consequential meaning.
 - **One project per batch.** Every ticket in the batch goes to the single confirmed project. There is no per-ticket project.
 - **Dependency scan, never a duplicate scan.** Once the project is confirmed, read the title and description of every unfinished ticket of that project: every state that is neither completed nor canceled (Backlog, Todo, In Progress, In Review, Blocked and the like), following pagination to the last page; filter by state in the query when the connector supports it. Use them only to find dependencies (Step 6). Never look for duplicates or overlap, never comment on what you read, and never scan another project. This overrides any connector guidance to check for matching issues before creating one. Read any other existing ticket only when the developer supplies it as context.
-- **Project docs are read-only.** Never edit an ADR, `CODING_STANDARDS.md`, `COMPANY_STANDARDS.md` or `GLOSSARY.md`. Only the verified lead changes ADRs, CODING_STANDARDS and GLOSSARY, and only through `code2b-polish`; nobody in the workflow changes COMPANY_STANDARDS (shared contract item 10 in `code2b-setup-project`).
+- **Project docs are read-only.** Never edit an ADR, `CODING_STANDARDS.md`, `COMPANY_STANDARDS.md` or `GLOSSARY.md`. Only a verified lead (a recorded lead or a Code2b company rule owner) changes ADRs, CODING_STANDARDS and GLOSSARY, and only through `code2b-polish`; nobody in the workflow changes COMPANY_STANDARDS (shared contract item 10 in `code2b-setup-project`).
 - **Type and areas are not labels.** No Linear labels for the type (Technical, Research) or the areas, no `ready-for-agent`, no type prefix in titles. The type is the description's first heading.
 - **No parent/sub-issue links, no local ticket or spec files, no `to-spec` deliverable.**
 - **Finished means created.** After creation, the job is done: no ticket review, no implementation, no follow-up offer.
@@ -72,7 +72,7 @@ Setup and polish handoffs: the repository and project documents come with the ha
 Standalone:
 
 1. If the session's working directory is a repository, use it and name it. Otherwise ask: "Where is the repository located?" and wait for the answer before Step 2: the repository may hold the default project. The developer may answer that none is available.
-2. Read what exists and is relevant: `CLAUDE.md` (its "Code2b workflow" section holds the `Lead developer:` and `Lead identity:` lines), `docs/CODING_STANDARDS.md` (its "Integrations" section holds the default Linear project), `docs/COMPANY_STANDARDS.md`, the glossary, relevant ADRs, READMEs and code in the affected area. Read-only.
+2. Read what exists and is relevant: `CLAUDE.md` (its "Code2b workflow" section holds one `Lead developer:` and `Lead identity:` pair per lead; the first is the primary lead), `docs/CODING_STANDARDS.md` (its "Integrations" section holds the default Linear project), `docs/COMPANY_STANDARDS.md`, the glossary, relevant ADRs, READMEs and code in the affected area. Read-only.
 3. Missing documents are fine for discovery. Do not create them and do not suggest running setup as a precondition.
 
 **Without readable project docs** (no repository, or no readable `docs/`), only Research tickets may be created: refuse every Technical ticket, say that the docs gate (Step 6) cannot run without the project documents, and offer a Research ticket for the work instead.
@@ -191,7 +191,7 @@ Every draft passes this gate before it first appears in the preview, and again w
 1. **Scan.** Use the project's unfinished tickets, read once the project was confirmed and before grilling (Boundaries, "Dependency scan").
 2. **Check with an independent subagent.** Start one fresh subagent (Agent tool). Its prompt is the full text of [references/docs-gate.md](references/docs-gate.md), followed by the complete drafts (title, type, areas, description), the repository path, and the scanned tickets (identifier, title, description, state). Give it nothing from the conversation: it judges the drafts against `docs/` only. It returns, per draft, the rule conflicts (direct and through consequences) and the dependencies on scanned tickets.
 3. **Verify its output.** Every conflict quotes a rule that exists in the named document, and every dependency names a scanned ticket. Re-run the check when a finding fails this; never drop a valid finding because you see it differently.
-4. **Conflicts:** handle each one as [references/rule-conflicts.md](references/rule-conflicts.md) describes: show it, check whether the developer is the verified lead, and offer option A (change the ticket) and option B (change the rule: the lead through `code2b-polish`, anyone else through an Urgent Research ticket for the lead). A COMPANY_STANDARDS conflict has only option A. Then continue with the changed or remaining drafts.
+4. **Conflicts:** handle each one as [references/rule-conflicts.md](references/rule-conflicts.md) describes: show it, check whether the developer is a verified lead, and offer option A (change the ticket) and option B (change the rule: a verified lead through `code2b-polish`, anyone else through an Urgent Research ticket for the primary lead). A COMPANY_STANDARDS conflict has only option A. Then continue with the changed or remaining drafts.
 5. **Dependencies:** each found dependency becomes a "blocked by" relationship automatically, without a confirmation question. Show it in the preview (Step 7). The developer may remove one only by stating a reason; when they ask to remove one without a reason, ask for it.
 
 ## Step 7: Preview and breakdown review
@@ -217,7 +217,7 @@ Dependencies
 ```
 
 - Total count, the warning line exactly as shown, then one numbered entry per ticket: title, type with its areas (`Technical · Backend, Data`) or `Research`, and a one-sentence summary with just enough to understand the task and pick an assignee. No implementation detail: no routes, status codes, file or function names. Those belong in the description.
-- A rule-conflict Research ticket shows its fixed priority and its assignee, the lead.
+- A rule-conflict Research ticket shows its fixed priority and its assignee, the primary lead.
 - Dependencies in plain words below the list: every "blocked by" within the batch and from the dependency scan (with the open ticket's identifier), each with its reason. They were added automatically; the developer may remove one only by stating a reason.
 - The developer may see any full description on request ("show 3").
 
@@ -239,7 +239,7 @@ Ask for the assignee after priority.
 - Ambiguous name: show distinguishing details (full name, display name, email) and ask.
 - Offer **Leave unassigned**.
 - One answer applies to the whole batch by default; accept per-ticket exceptions.
-- Never assign anyone the developer did not choose. The single exception is a rule-conflict Research ticket: it goes to the lead and is not part of the question.
+- Never assign anyone the developer did not choose. The single exception is a rule-conflict Research ticket: it goes to the primary lead and is not part of the question.
 
 ## Step 10: Final confirmation
 
@@ -262,9 +262,9 @@ After a clear yes:
 
 If `code2b-report` is unavailable, show the prepared request, say nothing was created, and stop.
 
-The request is the ticket-creation request that `code2b-report` validates (action `create-approved-tickets`, caller `code2b-tickets`): the confirmed project and team, every ticket's complete English title and description, its nature, priority and assignee (explicit "No priority" and "unassigned" included), the dependencies (each with its source: `batch` for another ticket of this batch, `dependency-scan` for an open ticket the scan found, `developer-supplied` for an existing ticket the developer supplied), the lead from CLAUDE.md (name and Linear user ID, when recorded) for the blocking fallback, and the approval (the question asked and the developer's verbatim answer). Use the preview numbering as the ticket order.
+The request is the ticket-creation request that `code2b-report` validates (action `create-approved-tickets`, caller `code2b-tickets`): the confirmed project and team, every ticket's complete English title and description, its nature, priority and assignee (explicit "No priority" and "unassigned" included), the dependencies (each with its source: `batch` for another ticket of this batch, `dependency-scan` for an open ticket the scan found, `developer-supplied` for an existing ticket the developer supplied), the primary lead from CLAUDE.md (name and Linear user ID, when recorded) for the blocking fallback, and the approval (the question asked and the developer's verbatim answer). Use the preview numbering as the ticket order.
 
-`code2b-report` returns a result per ticket, per relationship and per status change, and for every failed relationship or Blocked status the fallback it delivered: a comment tagging the lead on the blocked ticket, or a Slack message to the lead when the comment failed too.
+`code2b-report` returns a result per ticket, per relationship and per status change, and for every failed relationship or Blocked status the fallback it delivered: a comment tagging the primary lead on the blocked ticket, or a Slack message to the primary lead when the comment failed too.
 
 **Full success** (every ticket confirmed created with the approved attributes, every relationship and Blocked status confirmed): your entire reply is the links to the created tickets, one per line, in preview order (a polish handoff adds its one return line). Nothing else: no intro line, no recap of attributes, statuses or relationships from `code2b-report`'s result, no offer, no next step.
 

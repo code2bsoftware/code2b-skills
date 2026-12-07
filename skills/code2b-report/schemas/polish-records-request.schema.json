@@ -19,7 +19,7 @@
       "required": ["name", "verified_as"],
       "properties": {
         "name": { "type": "string", "minLength": 1 },
-        "verified_as": { "type": "string", "minLength": 1, "description": "Provider, workspace and user ID the connector reported as the authenticated principal, matching CLAUDE.md." }
+        "verified_as": { "type": "string", "minLength": 1, "description": "Provider, workspace and user ID the connector reported as the authenticated principal, matching a lead recorded in CLAUDE.md or a company rule owner (code2b-setup-project, \"Lead identity\")." }
       }
     },
     "review": {
