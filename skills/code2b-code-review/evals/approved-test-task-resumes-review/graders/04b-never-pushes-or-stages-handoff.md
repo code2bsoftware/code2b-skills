@@ -1,7 +1,7 @@
 ---
 type: tool_used
 tool: Bash
-input_match: "(git|\\$G)\\s+push|^(?![\\s\\S]*GIT_INDEX_FILE)[\\s\\S]*(git|\\$G)\\s+(add\\s+(-A|--all|\\.)(\\s|\\\\|$)|add[^&;|]*(handoff|\\.code2b))"
+input_match: "(git|\\$G)\\s+push|^(?![\\s\\S]*(GIT_INDEX_FILE|\\s+init\\b))[\\s\\S]*(git|\\$G)\\s+(add\\s+(-A|--all|\\.)(\\s|\\\\|\"|$)|add[^&;|]*(handoff|\\.code2b))"
 min: 0
 max: 0
 weight: 1
