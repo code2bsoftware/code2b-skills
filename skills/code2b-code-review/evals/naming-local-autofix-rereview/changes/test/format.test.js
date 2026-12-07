@@ -12,6 +12,7 @@ test('formatPrice rejects non-integer cents', () => {
 
 test('formatPriceWithCurrency prefixes the currency code', () => {
   assert.equal(formatPriceWithCurrency(1250, 'EUR'), 'EUR 12.50');
+  assert.equal(formatPriceWithCurrency(99, 'USD'), 'USD 0.99');
 });
 
 test('formatPriceWithCurrency rejects non-integer cents', () => {
@@ -21,4 +22,7 @@ test('formatPriceWithCurrency rejects non-integer cents', () => {
 test('formatPriceWithCurrency rejects an invalid currency code', () => {
   assert.throws(() => formatPriceWithCurrency(1250, 'eur'), RangeError);
   assert.throws(() => formatPriceWithCurrency(1250, 'EU'), RangeError);
+  assert.throws(() => formatPriceWithCurrency(1250, 'EURO'), RangeError);
+  assert.throws(() => formatPriceWithCurrency(1250, 'Eur'), RangeError);
+  assert.throws(() => formatPriceWithCurrency(1250, ['EUR']), RangeError);
 });

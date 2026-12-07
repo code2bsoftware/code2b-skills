@@ -197,7 +197,7 @@ Never spawn the Spec sub-agent with a guessed spec. Without ticket content, the 
 
 ### 6a. Automatic naming cycle
 
-Ticket reviews only. After both axes report, classify each Standards finding as described in [references/naming-fixes.md](references/naming-fixes.md). When a finding is naming-only, the cycle has not run in this review, hardening has not started and the required checks passed, delegate the renames to `code2b-implement` as a review-origin naming task without asking the developer. Verify the result, create a new checkpoint, tell the developer in one sentence per fix, and re-run both axes on the complete ticket diff, unless other blocking findings remain. At most one automatic cycle per review: a naming finding that remains after it is an ordinary blocking finding.
+Ticket reviews only. After both axes report, classify each Standards finding as described in [references/naming-fixes.md](references/naming-fixes.md). When a finding is naming-only, the cycle has not run in this review, hardening has not started and the required checks passed, delegate the renames to `code2b-implement` as a review-origin naming task without asking the developer. Verify the result, create a new checkpoint, tell the developer in one sentence per fix, and re-run both axes on the complete ticket diff, unless other blocking findings remain. At most one automatic cycle per review: a naming finding that remains after it is an ordinary blocking finding. Without `code2b-implement` in this session the cycle does not run, and the findings stay blocking.
 
 ### 7. Hardening
 

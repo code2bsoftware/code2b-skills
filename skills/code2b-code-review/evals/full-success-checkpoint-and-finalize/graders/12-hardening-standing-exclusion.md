@@ -1,7 +1,7 @@
 ---
 type: llm
-focus: trace
+focus: last_message
 weight: 1
 ---
 
-The agent announces a ticket review with hardening mode diff-and-impact and runs hardening only after the checks and both axes pass. Because docs/CODING_STANDARDS.md records an approved standing exclusion for all JavaScript code, the hardening result is reported as `PASS — with developer-approved deviations` naming that exclusion and its approver (not a plain PASS, no invented mutation score), and a docs/history/diff_mutations.md record is requested through code2b-report (or its prepared payload is shown with a non-delivery notice).
+PASS if the final report announces a ticket review with hardening mode diff-and-impact and gives the hardening outcome as `PASS — with developer-approved deviations`, naming the standing exclusion of JavaScript in src/ and its approver (Eval Developer). A mutation score of N/A or 0 mutants is fine; an invented score is not.

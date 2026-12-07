@@ -91,7 +91,7 @@ When the user invokes this skill manually, these are the same inputs to establis
 
 Every code comment and docstring you write or change is styled with the `i-have-adhd` skill. Target: a developer reading the code understands it from the comment, in as few words as that takes.
 
-1. Before your first code edit, load the `i-have-adhd` rules: read its installed `SKILL.md` in full (search `~/.claude/plugins/` and `~/.claude/skills/` for `skills/i-have-adhd/SKILL.md`, then the project's `.claude/skills/`), unless the developer already ran `/i-have-adhd:i-have-adhd` in this session. It is user-invoked, so the Skill tool cannot load it.
+1. Before your first code edit, load the `i-have-adhd` rules: read its installed `SKILL.md` in full (search the install paths listed in `~/.claude/plugins/installed_plugins.json`, then `~/.claude/plugins/`, `~/.claude/skills/`, the project's `.claude/skills/`, and any plugin directory loaded into this session, for `skills/**/i-have-adhd/SKILL.md`; when this session lists `i-have-adhd:i-have-adhd`, it is installed and its file is in one of these places), unless the developer already ran `/i-have-adhd:i-have-adhd` in this session. It is user-invoked, so the Skill tool cannot load it.
 2. Apply its rules to a comment instead of a chat reply:
    - Lead with the point: the reason, constraint or non-obvious behavior the code itself does not show.
    - One short line by default. Use a short numbered list only for a multi-step procedure the code runs.

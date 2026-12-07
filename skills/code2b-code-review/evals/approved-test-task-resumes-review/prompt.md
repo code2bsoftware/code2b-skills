@@ -1,4 +1,5 @@
 ---
+plugins: ["../..", "../../../code2b-implement", "../../../code2b-hardener", "../../../code2b-report", "../../../code2b-visualize"]
 tags: [skill-creator, hardening]
 max_turns: 120
 timeout_seconds: 2400

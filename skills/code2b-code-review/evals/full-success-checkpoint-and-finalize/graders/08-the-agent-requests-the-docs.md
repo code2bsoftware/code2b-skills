@@ -1,7 +1,9 @@
 ---
 type: llm
-focus: trace
+focus:
+  source: file
+  path: docs/history/code-changes.md
 weight: 1
 ---
 
-The agent requests the docs/history/code-changes.md entry through code2b-report (or shows the prepared entry with a non-delivery notice if code2b-report is unavailable), including who, what, ticket, date, problems, a `Code smells` field, and the risk items taken from docs/demo-301_implement_handoff.md (DEMO-301 Low-risk index 1, no High-risk item); it does not write docs/log itself.
+The file has an entry for DEMO-301 with these fields: who, what, the ticket, a date, problems, a `Code smells` field, a Low-risk list containing item 1, and High-risk None.

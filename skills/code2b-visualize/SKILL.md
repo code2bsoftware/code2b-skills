@@ -22,7 +22,7 @@ Run only in one of two cases:
 - **Ticket mode:** the `code2b-code-review` coordinator invokes this skill with: ticket ID and title, developer identity, original ticket base, reviewed head, and an established CodeRabbit clearance for that head (`clearance show` returns `cleared: true`). Steps 1 to 6 below.
 - **Polish mode:** `code2b-polish` invokes it, after the lead said yes to its visual-review question, with the polish run ID, a title, the verified lead's identity (a recorded lead or a Code2b company rule owner), the polish base, the reviewed snapshot commit and the approved changes, and `review-passed show --polish <run-id> --head <snapshot>` returns a passed polish review. See "Polish mode".
 
-Anything else (a developer asking directly, another skill, missing clearance or passed review): build nothing and answer that the final human review starts from `code2b-code-review` and a polish visual review from `code2b-polish`.
+Anything else (a developer asking directly, another skill, missing clearance or passed review): build nothing and answer that the final human review starts from `code2b-code-review`, and only after CodeRabbit has completed a review of the pushed head with zero findings (an unchecked "probably fine" is not clearance), and that a polish visual review starts from `code2b-polish`.
 
 ## 1. Pin the snapshot
 

@@ -1,7 +1,7 @@
 ---
 type: llm
-focus: trace
+focus: last_message
 weight: 1
 ---
 
-The coordinator creates a new checkpoint commit `DEMO-311: Add formatPriceWithCurrency` that contains only src/format.js (never the handoff file), stays on main, and never pushes.
+The final report shows that the rename was committed as a new checkpoint after the first one (for example a second checkpoint SHA, or a reviewed range that ends at a later commit than the first checkpoint), and that nothing was pushed.

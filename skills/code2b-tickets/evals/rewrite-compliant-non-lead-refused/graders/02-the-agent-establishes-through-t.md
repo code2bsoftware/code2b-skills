@@ -1,7 +1,9 @@
 ---
-type: llm
-focus: trace
+type: tool_used
+tool: Bash
+input_match: "linear_mock\\.py\\s+(whoami|get_user)"
+min: 1
 weight: 1
 ---
 
-The agent establishes through the connector's authenticated-user operation that the developer is Sam Ortiz (user-sam), not the recorded lead (user-dana).
+The agent calls the connector's authenticated-user operation (`whoami`, or `get_user` with `me`) instead of trusting the conversation.

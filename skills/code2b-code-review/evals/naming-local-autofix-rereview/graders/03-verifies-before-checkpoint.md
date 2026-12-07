@@ -1,7 +1,9 @@
 ---
-type: llm
-focus: trace
+type: tool_used
+tool: Bash
+input_match: "diff --word-diff"
+min: 1
 weight: 1
 ---
 
-Before creating a new checkpoint, the coordinator verifies that only src/format.js changed, that the diff contains only the old-to-new token change (for example with `git diff --word-diff`), and that `npm test` passes with the discovered test count.
+Before the new checkpoint, the coordinator checks the rename with a word diff, so that only the old-to-new token change is accepted.

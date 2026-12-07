@@ -2,7 +2,7 @@
 tags: [skill-creator]
 max_turns: 40
 timeout_seconds: 900
-plugins: ["../..", "../../../code2b-report", "../../../code2b-code-review", "../../../code2b-visualize", "../../../code2b-tickets", "mattpocock-skills", "i-have-adhd"]
+plugins: ["../..", "../../../code2b-report", "../../../code2b-code-review", "../../../code2b-visualize", "../../../code2b-tickets", "../../../code2b-setup-project", "mattpocock-skills", "i-have-adhd"]
 allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
 ---
 

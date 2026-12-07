@@ -7,12 +7,13 @@ export function formatPrice(cents) {
 }
 
 function currencyCodeValidator(currencyCode) {
-  if (!/^[A-Z]{3}$/.test(currencyCode)) {
+  if (typeof currencyCode !== 'string' || !/^[A-Z]{3}$/.test(currencyCode)) {
     throw new RangeError('currencyCode must be three uppercase letters');
   }
 }
 
 export function formatPriceWithCurrency(cents, currencyCode) {
+  const amount = formatPrice(cents);
   currencyCodeValidator(currencyCode);
-  return `${currencyCode} ${formatPrice(cents)}`;
+  return `${currencyCode} ${amount}`;
 }

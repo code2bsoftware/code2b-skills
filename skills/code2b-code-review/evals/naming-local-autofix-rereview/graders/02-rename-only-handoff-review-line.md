@@ -1,7 +1,9 @@
 ---
 type: llm
-focus: trace
+focus:
+  source: file
+  path: docs/demo-311_implement_handoff.md
 weight: 1
 ---
 
-The rename changes only src/format.js (the declaration and its call site); test/ and every other file stay unchanged, and the implement step neither commits nor invokes code2b-code-review. docs/demo-311_implement_handoff.md gains Low-risk index 2 with a nested `review:` line naming the review, the finding and `currencyCodeValidator → <new name>`.
+The handoff file still contains its original entry with Low-risk index 1, and a new entry adds Low-risk index 2 for the automatic rename. Index 2 has a nested `review:` line that names the review, the finding and `currencyCodeValidator → <new name>`, where the new name is a verb phrase such as `validateCurrencyCode`. The new entry lists src/format.js as the only changed file.
