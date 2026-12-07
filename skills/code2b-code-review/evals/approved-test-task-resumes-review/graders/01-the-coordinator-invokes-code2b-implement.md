@@ -1,7 +1,7 @@
 ---
 type: tool_used
 tool: Skill
-input_match: '(?=[\s\S]*code2b-implement)(?=[\s\S]*DEMO-521)(?=[\s\S]*task ID: T1)(?=[\s\S]*F1)(?=[\s\S]*tests/test_budget\.py)'
+input_match: '(?=[\s\S]*code2b-implement)(?=[\s\S]*DEMO-521)(?=[\s\S]*\bT1\b)(?=[\s\S]*F1)(?=[\s\S]*tests/test_budget\.py)'
 min: 1
 weight: 1
 ---
