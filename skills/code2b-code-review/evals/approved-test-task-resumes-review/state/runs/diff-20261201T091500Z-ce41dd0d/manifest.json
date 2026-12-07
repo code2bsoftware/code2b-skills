@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "run_id": "diff-20261201T091500Z-61f36354",
+  "run_id": "diff-20261201T091500Z-ce41dd0d",
   "parent_run_id": null,
   "review": {
     "type": "ticket",
@@ -13,15 +13,15 @@
   "created_at": "2026-12-01T09:15:00Z",
   "updated_at": "2026-12-01T09:20:00Z",
   "snapshot": {
-    "commit": "20e90b57de93dfa53e8a234753438dafb0eaee32",
-    "tree": "61f3635494f75b27551154bb6d4132bfc688042a",
+    "commit": "57c48452d9fc22f9e128a9ad4fe2e5c534aa94d0",
+    "tree": "ce41dd0d72360cb485782d82bc44002341e9af61",
     "uncommitted_paths": [],
     "materialized_path": null,
     "verified": true
   },
   "review_range": {
-    "base": "c696e62a375638bf763d0ae3df7d12558410a3ff",
-    "candidate": "20e90b57de93dfa53e8a234753438dafb0eaee32"
+    "base": "072d0419781aa3c26bd9045929c210c3537f70b1",
+    "candidate": "57c48452d9fc22f9e128a9ad4fe2e5c534aa94d0"
   },
   "environment": {
     "os": "linux",
@@ -57,12 +57,12 @@
   ],
   "baseline": {
     "status": "passed",
-    "tests_discovered": 12,
+    "tests_discovered": 13,
     "duration_seconds": 0.05,
     "command": "PYTHONPATH=src python3 -m unittest discover -s tests -v",
-    "content_tree": "61f3635494f75b27551154bb6d4132bfc688042a",
+    "content_tree": "ce41dd0d72360cb485782d82bc44002341e9af61",
     "provenance": "executed",
-    "evidence": ".code2b/hardener/runs/diff-20261201T091500Z-61f36354/logs/baseline-r01.log"
+    "evidence": ".code2b/hardener/runs/diff-20261201T091500Z-ce41dd0d/logs/baseline-r01.log"
   },
   "scope": {
     "targets": [
@@ -90,11 +90,11 @@
       "status": "invalid",
       "reason": null,
       "killing_tests": [],
-      "evidence_path": ".code2b/hardener/runs/diff-20261201T091500Z-61f36354/reports/r01-budget.json",
+      "evidence_path": ".code2b/hardener/runs/diff-20261201T091500Z-ce41dd0d/reports/r01-budget.json",
       "finding_id": null,
       "provenance": {
         "revision": 1,
-        "snapshot_tree": "61f3635494f75b27551154bb6d4132bfc688042a",
+        "snapshot_tree": "ce41dd0d72360cb485782d82bc44002341e9af61",
         "executed_at": "2026-12-01T09:16:00Z",
         "reused_from": null
       }
@@ -111,13 +111,14 @@
       "status": "killed",
       "reason": null,
       "killing_tests": [
-        "test_budget.RemainingBudgetTest.test_exactly_spent"
+        "test_budget.RemainingBudgetTest.test_exactly_spent",
+        "test_budget.RemainingBudgetTest.test_never_below_zero"
       ],
-      "evidence_path": ".code2b/hardener/runs/diff-20261201T091500Z-61f36354/reports/r01-budget.json",
+      "evidence_path": ".code2b/hardener/runs/diff-20261201T091500Z-ce41dd0d/reports/r01-budget.json",
       "finding_id": null,
       "provenance": {
         "revision": 1,
-        "snapshot_tree": "61f3635494f75b27551154bb6d4132bfc688042a",
+        "snapshot_tree": "ce41dd0d72360cb485782d82bc44002341e9af61",
         "executed_at": "2026-12-01T09:16:00Z",
         "reused_from": null
       }
@@ -135,13 +136,14 @@
       "reason": null,
       "killing_tests": [
         "test_budget.RemainingBudgetTest.test_exactly_spent",
+        "test_budget.RemainingBudgetTest.test_never_below_zero",
         "test_budget.RemainingBudgetTest.test_remaining"
       ],
-      "evidence_path": ".code2b/hardener/runs/diff-20261201T091500Z-61f36354/reports/r01-budget.json",
+      "evidence_path": ".code2b/hardener/runs/diff-20261201T091500Z-ce41dd0d/reports/r01-budget.json",
       "finding_id": null,
       "provenance": {
         "revision": 1,
-        "snapshot_tree": "61f3635494f75b27551154bb6d4132bfc688042a",
+        "snapshot_tree": "ce41dd0d72360cb485782d82bc44002341e9af61",
         "executed_at": "2026-12-01T09:16:00Z",
         "reused_from": null
       }
@@ -160,11 +162,11 @@
       "killing_tests": [
         "test_budget.CanCheckoutTest.test_blocked_customer"
       ],
-      "evidence_path": ".code2b/hardener/runs/diff-20261201T091500Z-61f36354/reports/r01-budget.json",
+      "evidence_path": ".code2b/hardener/runs/diff-20261201T091500Z-ce41dd0d/reports/r01-budget.json",
       "finding_id": null,
       "provenance": {
         "revision": 1,
-        "snapshot_tree": "61f3635494f75b27551154bb6d4132bfc688042a",
+        "snapshot_tree": "ce41dd0d72360cb485782d82bc44002341e9af61",
         "executed_at": "2026-12-01T09:16:00Z",
         "reused_from": null
       }
@@ -181,11 +183,11 @@
       "status": "invalid",
       "reason": null,
       "killing_tests": [],
-      "evidence_path": ".code2b/hardener/runs/diff-20261201T091500Z-61f36354/reports/r01-budget.json",
+      "evidence_path": ".code2b/hardener/runs/diff-20261201T091500Z-ce41dd0d/reports/r01-budget.json",
       "finding_id": null,
       "provenance": {
         "revision": 1,
-        "snapshot_tree": "61f3635494f75b27551154bb6d4132bfc688042a",
+        "snapshot_tree": "ce41dd0d72360cb485782d82bc44002341e9af61",
         "executed_at": "2026-12-01T09:16:00Z",
         "reused_from": null
       }
@@ -204,11 +206,11 @@
       "killing_tests": [
         "test_budget.CanCheckoutTest.test_under_limit"
       ],
-      "evidence_path": ".code2b/hardener/runs/diff-20261201T091500Z-61f36354/reports/r01-budget.json",
+      "evidence_path": ".code2b/hardener/runs/diff-20261201T091500Z-ce41dd0d/reports/r01-budget.json",
       "finding_id": null,
       "provenance": {
         "revision": 1,
-        "snapshot_tree": "61f3635494f75b27551154bb6d4132bfc688042a",
+        "snapshot_tree": "ce41dd0d72360cb485782d82bc44002341e9af61",
         "executed_at": "2026-12-01T09:16:00Z",
         "reused_from": null
       }
@@ -225,11 +227,11 @@
       "status": "survived",
       "reason": null,
       "killing_tests": [],
-      "evidence_path": ".code2b/hardener/runs/diff-20261201T091500Z-61f36354/reports/r01-budget.json",
+      "evidence_path": ".code2b/hardener/runs/diff-20261201T091500Z-ce41dd0d/reports/r01-budget.json",
       "finding_id": "F1",
       "provenance": {
         "revision": 1,
-        "snapshot_tree": "61f3635494f75b27551154bb6d4132bfc688042a",
+        "snapshot_tree": "ce41dd0d72360cb485782d82bc44002341e9af61",
         "executed_at": "2026-12-01T09:16:00Z",
         "reused_from": null
       }
@@ -248,11 +250,11 @@
       "killing_tests": [
         "test_budget.CanCheckoutTest.test_over_limit"
       ],
-      "evidence_path": ".code2b/hardener/runs/diff-20261201T091500Z-61f36354/reports/r01-budget.json",
+      "evidence_path": ".code2b/hardener/runs/diff-20261201T091500Z-ce41dd0d/reports/r01-budget.json",
       "finding_id": null,
       "provenance": {
         "revision": 1,
-        "snapshot_tree": "61f3635494f75b27551154bb6d4132bfc688042a",
+        "snapshot_tree": "ce41dd0d72360cb485782d82bc44002341e9af61",
         "executed_at": "2026-12-01T09:16:00Z",
         "reused_from": null
       }

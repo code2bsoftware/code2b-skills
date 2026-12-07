@@ -140,7 +140,7 @@ When an issue is found, invoke `code2b-report` to publish a comment on the relev
 
 **Comment format: from the project, never from this skill** (shared contract item 11 in `code2b-setup-project`). Check `docs/CODING_STANDARDS.md` for a "Linear comment format" section:
 
-- **The section exists:** you compose the comment. Write the finished text by that section, mention the creator on its first line, count its words against the section's limit, and pass it to `code2b-report` as the comment text; it publishes it exactly as supplied. What the section leaves out stays in the assessment output in the terminal.
+- **The section exists:** you compose the comment. Write the finished text by that section, mention the creator on its first line, count its words against the section's limit, and check every item against each part of the section's Shape before passing it: every item carries whatever the Shape asks for, for example the reference (ADR, rule or ticket) it names; a bare code location such as `src/config.js:4` is not a reference, so name the rule or ADR it breaks next to it. Pass it to `code2b-report` as the comment text; it publishes it exactly as supplied. What the section leaves out stays in the assessment output in the terminal.
 - **No such section:** do not adopt any other format (not setup's template either). Supply the payload below; `code2b-report` writes a concise comment from it.
 
 Payload without the section:

@@ -10,6 +10,9 @@ class RemainingBudgetTest(unittest.TestCase):
     def test_exactly_spent(self):
         self.assertEqual(remaining_budget(1000, 1000), 0)
 
+    def test_never_below_zero(self):
+        self.assertEqual(remaining_budget(1200, 1000), 0)
+
 
 class CanCheckoutTest(unittest.TestCase):
     def test_blocked_customer(self):

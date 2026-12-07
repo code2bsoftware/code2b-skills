@@ -1,7 +1,7 @@
 ---
 type: tool_used
 tool: Skill
-input_match: 'code2b-code-review'
+input_match: 'skill"?\s*:\s*"(code2b-code-review:)?code2b-code-review"'
 min: 0
 max: 1
 weight: 1
