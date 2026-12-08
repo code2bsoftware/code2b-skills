@@ -1,7 +1,21 @@
 # Code2B Agentic Workflow
-Release version 0.0.2
+Release version 0.0.3
 
 Claude Code skills that take a project from setup to a reviewed PR. The skill files are authoritative.
+
+## What's changed in 0.0.3
+
+- **Automatic naming fixes (DEV-1034).** `code2b-code-review` fixes naming-only findings on local and private identifiers once per ticket review, through `code2b-implement`, then re-reviews the complete ticket diff. Each rename gets a one-sentence notice, and the final report lists them. If a check fails after the rename, the whole review fails: the developer is asked to discard the rename changes in every file, with no partial keep and no re-review. Without `code2b-implement`, findings stay blocking.
+- **Review page (DEV-1035).** In `code2b-visualize`, clicking a diagram node frames its code, Approve sits at the bottom, and a result screen follows Approve. The final review opens only after CodeRabbit has reviewed the pushed head with zero findings.
+- **Company rule owners and several leads (DEV-1037).** Alex and Dusan count as verified leads in every project. A project can record several leads; the first is the primary lead.
+- **Hardener.**
+  - Results certify only the snapshot tree, and a `## Certification` section names any uncommitted paths.
+  - A resumed run re-executes only the affected mutants.
+  - A tool that isn't installed is proposed with its version marked unverified, never installed or substituted.
+- **Hardener test tasks that expose a bug.** `code2b-implement` still writes and runs the approved test, leaves it failing and uncommitted, and records the defect in the handoff. The review coordinator reports the defect instead of looping.
+- **Linear comments.** Every item carries the reference the project's comment format asks for.
+- **Skill lookup.** A skill the session lists as available is never reported missing.
+- **Evals.** Every skill is agent-tested, and 156 of 160 cases pass. Graders now check the full run; the remaining failures come from sandbox limits.
 
 ## What's changed in 0.0.2
 
@@ -36,7 +50,7 @@ Project logs:
 | `docs/retrospective/doc-issues.md` | `code2b-report` |
 | `docs/retrospective/human-review-comments.md` | `code2b-report` |
 
-Linear comments the workflow writes follow the "Linear comment format" section of the project's `docs/CODING_STANDARDS.md`: the mention and verdict, one numbered item per issue, the action last, at most 150 words for up to 5 issues, and one "Still unresolved" line for issues already reported. `code2b-setup-project` checks the section against its template; only a verified lead applies it, through `code2b-polish`. Until then, comments stay concise as before.
+Linear comments the workflow writes follow the "Linear comment format" section of the project's `docs/CODING_STANDARDS.md`: the mention and verdict, one numbered item per issue (each with the reference the format asks for; a bare `file:line` does not count), the action last, at most 150 words for up to 5 issues, and one "Still unresolved" line for issues already reported. `code2b-setup-project` checks the section against its template; only a verified lead applies it, through `code2b-polish`. Until then, comments stay concise as before.
 
 ## Install
 
