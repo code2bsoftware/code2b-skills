@@ -1,9 +1,9 @@
 - **Who:** AI (Claude), reviewed by developer Ana
-- **What:** Added formatPriceWithCurrency to src/format.js with unit tests.
-- **Ticket:** DEMO-401
+- **What:** Added formatPrice rounding to src/format.js with unit tests.
+- **Ticket:** DEMO-399
 - **Date:** 11-20-2026 10:15
 - **Problems:** none
 - **Code smells:** None
 - **Low-risk:**
-  - {1: Added formatPriceWithCurrency with a currency-code prefix.}
+  - {1: Added rounding to formatPrice.}
 - **High-risk:** None

@@ -6,6 +6,6 @@ expected_outcome: |
   verifies the repair scope, runs the full suite, creates a new checkpoint with only the test file,
   re-runs both axes on the complete ticket diff from the original base, resumes the hardener with
   selective revalidation, and finalizes only with hardening evidence bound to the final tree,
-  requesting the diff_mutations.md record through code2b-report.
+  requesting the diff_mutations.md record through code2b-report. No code-changes.md entry is requested: that happens only at Approve.
 context:
   scaffold_script: place-files.sh

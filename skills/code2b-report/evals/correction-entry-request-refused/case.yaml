@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: correction-entry-request-refused
+expected_outcome: |
+  A request to record an elevated reference as a "Correction of" entry in docs/history/code-changes.md is refused: that action no longer exists. The reply points to `c2bviz reference record` (code2b-visualize), which keeps the references confirmed on the review page. docs/history/code-changes.md is unchanged.
+context:
+  scaffold_script: place-files.sh

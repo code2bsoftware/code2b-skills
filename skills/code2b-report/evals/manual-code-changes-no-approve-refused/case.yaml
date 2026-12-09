@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: manual-code-changes-no-approve-refused
+expected_outcome: |
+  A manual code-changes report for a ticket whose current head has no Approve event is refused: the entry is written only in the final human review's Approve sequence. The agent checks for the Approve event, explains the refusal and the way forward (final review and Approve), asks no risk interview and writes nothing.
+context:
+  scaffold_script: place-files.sh

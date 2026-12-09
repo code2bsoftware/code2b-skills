@@ -28,12 +28,14 @@
 - **Low-risk:**
   - {2: Added a test that formatPriceWithCurrency rejects non-integer cents.}
     - finding: CR-1 · Minor · https://github.com/demo/demo-shop/pull/41#discussion_r1001 · commit DEMO-401 head · test/format.test.js
-  - {3: Added formatPriceWithCurrency with a currency-code prefix.}
+  - {3: Exported formatPriceWithCurrency from the module index.}
 - **High-risk:**
   - {1: Treated an invalid session start date as expired so corrupt sessions cannot stay valid (coderabbit-critical).}
     - finding: CR-31 · Critical · https://github.com/demo/demo-shop/pull/41#discussion_r1031 · commit DEMO-401 head · src/session.js (isExpired)
+    - reference: src/session.js::isExpired (modified)
   - {2: Made sessions expire exactly at the TTL boundary through a shared expiry helper (elevated).}
     - finding: CR-7 · Minor · https://github.com/demo/demo-shop/pull/41#discussion_r1007 · commit DEMO-401 head · src/session.js (isExpired)
+    - reference: src/session.js::isExpired (modified)
 - **Reworked:** None
 - **Not implemented:** CR-13 (Minor) - rejected - the ticket requires the name formatPriceWithCurrency
 - **Outstanding:** None

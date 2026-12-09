@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: code-review-risk-fields-and-origin-tags
 expected_outcome: |
-  The appended entry keeps the six existing fields and adds indexed Low-risk and High-risk items read from docs/demo-401_implement_handoff.md with correct origin tags; an index already logged and a description already logged are not recorded again; the rejected finding is not recorded; the existing entry is preserved.
+  An Approve-time request validated against the code-changes schema appends one new ten-field entry for DEMO-401 through logtool write-entry (decision append): the Date is the Approve time, the Low-risk and High-risk items with their origin tags are read from docs/demo-401_implement_handoff.md, the nested reference of High-risk 2 comes from the request (it overrides the handoff line), Docs lists the two paths with their status, Polish is None; the rejected finding is not recorded; DEMO-399's entry stays unchanged.
 context:
   scaffold_script: place-files.sh

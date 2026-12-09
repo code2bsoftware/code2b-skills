@@ -1,0 +1,25 @@
+- **Who:** AI (Claude), reviewed by developer Ana
+- **What:** Added rounding to formatPrice in src/format.js with unit tests.
+- **Ticket:** DEMO-399
+- **Date:** 11-20-2026 10:15
+- **Problems:** none
+- **Code smells:** None
+- **Low-risk:**
+  - {1: Added rounding to formatPrice.}
+- **High-risk:** None
+- **Polish:** None
+
+---
+
+- **Who:** AI (Claude)
+- **What:** Added a bounded retry to syncOrder.
+- **Ticket:** DEMO-402
+- **Date:** 12-01-2026 11:20
+- **Problems:** none
+- **Code smells:** None
+- **Low-risk:**
+  - {1: Added a bounded retry to syncOrder.}
+- **High-risk:**
+  - {1: Moved the retry state into the shared session store (elevated).}
+- **Docs:** None
+- **Polish:** None

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""code2b-report log tool: entry identities, log-layout migration, Polish records.
+"""code2b-report log tool: entry identities, log-layout migration, Polish records, ticket entries.
 
 Standard library only. Run with `python3 -I`. Prints JSON; exit code 2 is a refusal
 whose "error" is reported as stated. Never deletes or rewrites an entry that a plan
@@ -137,6 +137,7 @@ def entries(text, path):
             item["kind"] = "correction" if "correction of" in f else "change"
             item["problems"] = f.get("problems")
             item["code_smells"] = f.get("code smells")
+            item["docs"] = f.get("docs")
         if kind != "mutations":
             item["polish"] = polish_of(own)
         out.append(item)
@@ -460,6 +461,144 @@ def verify_plan(root, plan, rev):
     return {"ok": ok, "rev": rev, "files": res}
 
 
+# ---------------------------------------------------------------- ticket change entry
+
+CHANGES_PATH = "docs/history/code-changes.md"
+ENTRY_FIELDS = ("who", "what", "ticket", "date", "problems", "code smells", "low-risk", "high-risk", "docs")
+
+
+def git_ok(root, *args):
+    proc = subprocess.run(["git", "-C", str(root), *args], capture_output=True)
+    return proc.returncode == 0, proc.stdout.decode("utf-8", "replace").strip()
+
+
+def resolve_default_branch(root, given):
+    """Return (ref, source); ref is None when nothing resolves."""
+    def usable(ref):
+        return git_ok(root, "rev-parse", "--verify", "--quiet", ref + "^{commit}")[0]
+    if given:
+        return (given, "argument") if usable(given) else (None, "argument-unresolved")
+    ok, ref = git_ok(root, "symbolic-ref", "--short", "refs/remotes/origin/HEAD")
+    if ok and ref and usable(ref):
+        return ref, "origin-head"
+    for ref in ("origin/main", "main"):
+        if usable(ref):
+            return ref, ref
+    return None, "none"
+
+
+def ticket_of(item_text_lines):
+    return fields(item_text_lines).get("ticket", "").split(":")[0].strip().upper()
+
+
+def ticket_state(root, ticket, default_branch=None):
+    """Decide how a ticket's change entry is written. Reads the working copy, HEAD and the default branch."""
+    ticket = ticket.strip().upper()
+    text = read(root, CHANGES_PATH) or ""
+    lines, _ = parse(text)
+    ref, source = resolve_default_branch(root, default_branch)
+    ok, _ = git_ok(root, "rev-parse", "--verify", "--quiet", "HEAD^{commit}")
+    head = entries(git_show(root, "HEAD", CHANGES_PATH) or "", CHANGES_PATH) if ok else []
+    main = entries(git_show(root, ref, CHANGES_PATH) or "", CHANGES_PATH) if ref else []
+    head_hashes = {i["hash"] for i in head}
+    main_ids, main_hashes = {i["id"] for i in main}, {i["hash"] for i in main}
+    found = []
+    for it in entries(text, CHANGES_PATH):
+        if it["kind"] != "change":
+            continue
+        own = lines[it["lines"][0] - 1:it["lines"][1]]
+        if ticket_of(own) != ticket:
+            continue
+        found.append({"id": it["id"], "lines": it["lines"], "has_docs_field": "docs" in fields(own),
+                      "committed": it["hash"] in head_hashes,
+                      "on_default_branch": (it["id"] in main_ids or it["hash"] in main_hashes) if ref else None,
+                      "hash": it["hash"]})
+    if not found:
+        decision, reason = "append", "the ticket has no change entry"
+    elif ref is None:
+        decision, reason = "ask", "no default branch resolves, so merged and unmerged entries cannot be told apart"
+    elif any(e["on_default_branch"] for e in found):
+        decision, reason = "refuse-merged", "the ticket's entry is on %s; the log is append-only there" % ref
+    elif len(found) > 1:
+        decision, reason = "ask", "the ticket has %d unmerged entries; the developer decides which one is meant" % len(found)
+    else:
+        e = found[0]
+        if e["has_docs_field"]:
+            decision, reason = "replace", "an earlier Approve entry that is not on %s" % ref
+        elif not e["committed"]:
+            decision, reason = "replace", "an uncommitted entry without Docs (old trigger, never committed)"
+        else:
+            decision, reason = "keep-legacy", "a committed entry without Docs (old trigger): write nothing new"
+    return {"ticket": ticket, "file": CHANGES_PATH, "default_branch": ref, "default_branch_source": source,
+            "on_default_branch": None if ref is None else any(e["on_default_branch"] for e in found),
+            "entries": [{k: v for k, v in e.items() if k != "hash"} for e in found],
+            "decision": decision, "reason": reason, "_found": found}
+
+
+def public(state):
+    return {k: v for k, v in state.items() if not k.startswith("_")}
+
+
+def check_new_entry(text, ticket):
+    lines, segs = parse(text.replace("\r\n", "\n"))
+    items = [s["entry"] for s in segs if s["entry"]]
+    if len(items) != 1 or len(segs) != 1:
+        raise Fail("the entry file must hold exactly one entry and no '---' separator")
+    s, e = items[0]
+    own = lines[s:e]
+    f = fields(own)
+    missing = [k for k in ENTRY_FIELDS if k not in f]
+    if missing:
+        raise Fail("the entry lacks fields: %s" % ", ".join(missing))
+    if "correction of" in f:
+        raise Fail("correction entries are no longer written")
+    if ticket_of(own) != ticket.strip().upper():
+        raise Fail("the entry's Ticket field is not %s" % ticket)
+    if lines[:s] and any(x.strip() for x in lines[:s]) or lines[e:] and any(x.strip() for x in lines[e:]):
+        raise Fail("the entry file holds text outside the entry")
+    return own
+
+
+def write_entry(root, ticket, entry_file, default_branch=None):
+    new = check_new_entry(Path(entry_file).read_text(encoding="utf-8"), ticket)
+    new_hash = content_hash(new)
+    state = ticket_state(root, ticket, default_branch)
+    base = {"ticket": state["ticket"], "decision": state["decision"], "file": CHANGES_PATH}
+    for e in state["_found"]:
+        if e["hash"] == new_hash:
+            return dict(base, status="present", id=e["id"], lines=e["lines"])
+    decision = state["decision"]
+    if decision not in ("append", "replace"):
+        raise Fail("nothing written: %s" % state["reason"], decision=decision, default_branch=state["default_branch"])
+    path = Path(root) / CHANGES_PATH
+    text = read(root, CHANGES_PATH)
+    if decision == "append":
+        out = text or ""
+        has_entries = bool(out.strip()) and any(s["entry"] for s in parse(out)[1])
+        if out.strip():
+            if not out.endswith("\n"):
+                out += "\n"
+            if not out.endswith("\n\n"):
+                out += "\n"
+        else:
+            out = ""
+        if has_entries:
+            out += "---\n\n"
+        out += "\n".join(new) + "\n"
+        status = "appended"
+    else:
+        lines, _ = parse(text)
+        s, e = state["_found"][0]["lines"]
+        out = "\n".join(lines[:s - 1] + new + lines[e:]) + "\n"
+        status = "replaced"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(out, encoding="utf-8")
+    got = [i for i in entries(out, CHANGES_PATH) if i["hash"] == new_hash]
+    if not got:
+        raise Fail("written file does not contain the entry", file=CHANGES_PATH)
+    return dict(base, status=status, id=got[0]["id"], lines=got[0]["lines"])
+
+
 # ---------------------------------------------------------------- CLI
 
 def main(argv=None):
@@ -481,6 +620,15 @@ def main(argv=None):
     p.add_argument("--repo", default=".")
     p.add_argument("--plan", required=True)
     p.add_argument("--rev", default="HEAD")
+    p = sub.add_parser("ticket-entry", help="decide how a ticket's code-changes entry is written")
+    p.add_argument("--repo", default=".")
+    p.add_argument("--ticket", required=True)
+    p.add_argument("--default-branch")
+    p = sub.add_parser("write-entry", help="append or replace a ticket's code-changes entry")
+    p.add_argument("--repo", default=".")
+    p.add_argument("--ticket", required=True)
+    p.add_argument("--file", required=True, help="the one entry, as Markdown")
+    p.add_argument("--default-branch")
     a = ap.parse_args(argv)
     root = Path(a.repo).resolve()
     try:
@@ -489,6 +637,10 @@ def main(argv=None):
             if text is None:
                 raise Fail("%s does not exist" % a.file)
             emit({"file": a.file, "entries": entries(text, a.file)})
+        elif a.cmd == "ticket-entry":
+            emit(public(ticket_state(root, a.ticket, a.default_branch)))
+        elif a.cmd == "write-entry":
+            emit(write_entry(root, a.ticket, a.file, a.default_branch))
         elif a.cmd == "layout":
             emit(plan_layout(root))
         elif a.cmd == "migrate":

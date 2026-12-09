@@ -3,6 +3,14 @@ Release version 0.0.3
 
 Claude Code skills that take a project from setup to a reviewed PR. The skill files are authoritative.
 
+## Unreleased
+
+- **Change log written at Approve (DEV-1063).** The ticket's `docs/history/code-changes.md` entry is no longer requested after the local final review. `code2b-code-review` requests it in the final human review, after Approve, and the Approve time is the entry's date. `event publish` then commits it together with the review comments in one commit (the entry alone when there are no comments) and pushes it.
+- **Docs field.** New entries have 10 fields: a `Docs` field lists the `docs/` paths the ticket added, modified or deleted. Old 9-field entries stay valid.
+- **Replace while unmerged.** A later Approve replaces the ticket's entry while it is not on the default branch. A changed head (application files differ from the approved head) needs a new final review, CodeRabbit clearance and Approve. A rebase with an identical ticket diff does not.
+- **References.** References confirmed on the review page are recorded with `c2bviz reference record`, not as `Correction of` entries. Old `Correction of` entries are still read; no new ones are written.
+- **Manual report.** The manual `code-changes` report is a fallback only for an approved head without an entry.
+
 ## What's changed in 0.0.3
 
 - **Automatic naming fixes (DEV-1034).** `code2b-code-review` fixes naming-only findings on local and private identifiers once per ticket review, through `code2b-implement`, then re-reviews the complete ticket diff. Each rename gets a one-sentence notice, and the final report lists them. If a check fails after the rename, the whole review fails: the developer is asked to discard the rename changes in every file, with no partial keep and no re-review. Without `code2b-implement`, findings stay blocking.

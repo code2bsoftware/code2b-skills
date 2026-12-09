@@ -31,7 +31,7 @@ Write every question, approval request or choice addressed to the developer as a
 
 | File | Content | Written by this skill for |
 | --- | --- | --- |
-| `docs/history/code-changes.md` | implementation change history | actions 1, 1c; `Polish` field only through action 9 |
+| `docs/history/code-changes.md` | implementation change history | action 1; `Polish` field only through action 9 |
 | `docs/history/diff_mutations.md`, `docs/history/full_mutations.md` | mutation histories | action 1a |
 | `docs/retrospective/doc-issues.md` | documentation issues and standards deviations | action 4; cleanup only through action 9 |
 | `docs/retrospective/human-review-comments.md` | summaries of final human-review comments | action 1b; cleanup only through action 9 |
@@ -61,9 +61,9 @@ Another skill has already decided what happened and which action is authorized. 
 
 `code2b-tickets` supplies a complete `docs-issues` entry when a ticket draft conflicts with an ADR, CODING_STANDARDS or GLOSSARY and the developer chose to resolve it through the rule (its Step 6, option B). Append it (action 4); it carries no block request.
 
-`code2b-code-review` supplies all information for the `docs/history/code-changes.md` entry after a full-success ticket review and invokes `code2b-report`, which performs the write (see action 1). A change-log request from its minor-finding triage mode, for a failed or incomplete review, for a hardener run by itself, or a ticket-scoped entry for a ticketless release review, is not authorized: refuse it.
+`code2b-code-review` supplies all information for the `docs/history/code-changes.md` entry in the Approve sequence of the final human review (its step 10), after the developer clicked Approve, and invokes `code2b-report`, which performs the write (see action 1). It does not request it after the local review. A change-log request from its minor-finding triage mode, from a review that has no Approve event, from a hardener run by itself, or a ticket-scoped entry for a ticketless release or polish review, is not authorized: refuse it.
 
-In the final human review (its step 10), the same coordinator also requests two writes: the summarized comments of an Approve event (action 1b) and a reference the developer confirmed for an elevated item (action 1c). Requests for these from any other skill or mode are not authorized: refuse them.
+In the same Approve sequence the coordinator also requests the summarized comments of the Approve event (action 1b). Requests for it from any other skill or mode are not authorized: refuse them. A request to record an elevated reference (the former action 1c) is no longer supported: refuse it and point to `c2bviz reference record` in `code2b-visualize`, which keeps the references the developer confirmed on the review page with the review session. Old "Correction of" entries in `docs/history/code-changes.md` are still read; no new ones are written.
 
 The `code2b-code-review` final-review coordinator also supplies the hardener's history payload whenever a review that ran `code2b-hardener` returns its result, whatever the outcome (see action 1a). Requests from triage mode, from `code2b-hardener` directly, or from any other skill are not authorized for the mutation histories: refuse them.
 
@@ -93,7 +93,7 @@ After the developer selects a category, ask targeted questions to collect the pr
 - **`ticket-issue`**: the target Linear ticket, the issue description, and the required clarification or next step. The developer must state the problem themselves; the published comment must contain the problem as the developer stated it (action 2 sets its format; where the format shortens the statement, the preview shows it). Without a developer-stated problem there is no report — ask for it, never fill it in. Offer all four risk grades for the developer to select: `none`, `low`, `elevated`, `unknown`. For a multi-task ticket, retain the per-task grades. Resolve the ticket creator for tagging. Attribute the risk selections to the developer, not to an AI assessment. The report is a comment on that existing ticket.
 - **`docs-issue`**: the project, the affected document or uncovered case, the description, any supporting references, and the affected Linear ticket, if there is one. The destination is `docs/retrospective/doc-issues.md`.
 - **`skill-issue`**: the affected skill, the developer's concise description of the problem, and the reporting developer's identity. Resolve the separate global skill-issues Slack destination.
-- **`code-changes`**: the completed ticket, a summary of the actual changes, the executor, the completion date/time, problems encountered, if any, the code smells still present in the completed change (`None` if there are none), and the low-risk and high-risk section (see action 1). **Always interview the developer for the low-risk/high-risk section**, even when other information is supplied: for each completed task ask its classification (`none`/`low` → low-risk; `elevated` → high-risk with origin `coderabbit-critical`, `coderabbit-major` or `elevated`) and its short description. Propose the index (the next number after the ticket's highest logged index in that category) and apply the uniqueness rules of action 1. You may show the items of the ticket's handoff file `docs/<ticket-id>_implement_handoff.md` as a reference for the developer to confirm, but never take them over without the developer's answer, and never infer a classification.
+- **`code-changes`**: allowed only as the fallback when the coordinator could not request the entry: the ticket's current head must have an Approve event (`python3 -I <code2b-visualize skill dir>/scripts/c2bviz.py pending --ticket <id>`, run from the repository root, shows a submission for it; find the skill directory the same way as any installed skill, and when it cannot be found, say so and refuse instead of assuming there is no Approve event) and `python3 -I scripts/logtool.py ticket-entry --ticket <id>` must return `append`. For every other ticket refuse the request and say why (no Approve event for the current head, or the entry exists: `replace`, `keep-legacy`, `refuse-merged`, `ask`). Without an Approve event, say that the entry needs the final review (`code2b-code-review`), CodeRabbit clearance of the pushed head and Approve on the review page first. A refusal ends the request: no interview, no proposed risk items, no list of what you will need later. Take the base, head, submission and Approve time from `c2bviz event changes`, and the references and docs list from its output; the request is then an action 1 request with caller `developer-fallback`. Collect: the completed ticket, a summary of the actual changes, the executor, problems encountered, if any, the code smells still present in the completed change (`None` if there are none), and the low-risk and high-risk section (see action 1). **Always interview the developer for the low-risk/high-risk section**, even when other information is supplied: for each completed task ask its classification (`none`/`low` → low-risk; `elevated` → high-risk with origin `coderabbit-critical`, `coderabbit-major` or `elevated`) and its short description. Propose the indexes (starting at 1 per category, or the handoff file's index) and apply the uniqueness rules of action 1. You may show the items of the ticket's handoff file `docs/<ticket-id>_implement_handoff.md` as a reference for the developer to confirm, but never take them over without the developer's answer, and never infer a classification.
 
 **Manual blocking rule (`ticket-issue`):** selecting `elevated` or `unknown` for any task blocks the ticket; selecting only `low`/`none` does not. A single `elevated` or `unknown` selection is enough. No elevated-task-count threshold applies to a manual report. A complaint without a selected grade is not evidence of a blocking condition.
 
@@ -127,27 +127,32 @@ Before any write, validate that the destination belongs to the intended project/
 
 ## Supported actions
 
-### 1. Append implementation change history
+### 1. Write the ticket's implementation change entry
 
-When `code2b-code-review` reports a full-success review and supplies the information (or a developer confirms a `code-changes` report), append a concise entry to `docs/history/code-changes.md` containing:
+One entry per ticket in `docs/history/code-changes.md`. The `code2b-code-review` coordinator requests it in the Approve sequence of the final human review: after the developer clicked Approve and its review-comment summaries (action 1b) were appended, before `c2bviz event publish`, which commits the entry together with the comments and pushes. It is not requested after the local review. The developer-initiated `code-changes` report is the only other route (see its fallback rule above).
+
+**Validate** the request against [`schemas/code-changes-request.schema.json`](schemas/code-changes-request.schema.json): action `append-code-changes`, caller `code2b-code-review` or `developer-fallback`, ticket, submission ID, base and head, the Approve time, who, what, problems, code smells, the low-risk and high-risk indexes, the references and the docs list. An incomplete request is returned to the caller.
+
+The entry contains:
 
 - a summary of the changes actually completed;
 - who performed the work, distinguishing human and AI participation without false attribution;
 - the ticket reference;
-- the completion date/time;
+- the date/time: the time of the Approve click (`approved_at` of the request), not the time of writing;
 - problems encountered while working on the ticket, if any;
 - code smells: a brief description of what the review flagged as suspicious in the completed change, or `None` when nothing was flagged or every flagged smell was resolved before the final review;
 - low-risk: an indexed, very short sentence per executed and successfully reviewed `low`/`none` task;
 - high-risk: an indexed, slightly more detailed description (no bloat) per executed and successfully reviewed `elevated` task, always ending with its origin tag: `(coderabbit-critical)` or `(coderabbit-major)` for a CodeRabbit critical/major finding, `(elevated)` for work our assessment or triage graded elevated (including a CodeRabbit minor, trivial or info finding whose fix was graded elevated);
+- docs: the documentation files the ticket added, modified or deleted, from the request's `docs` list (the caller took it from `git diff --name-status <base>..<head> -- docs/`, without `docs/history/`, `docs/retrospective/` and the handoff files); `None` when the list is empty;
 - polish: always `None` in a new entry. It records the entry's retrospective status, which only `code2b-polish` changes (action 9).
 
-**Entry format.** Each entry has nine bold fields in this order, each on its own line starting with `- ` so the fields stay on separate lines in Markdown preview too. Low-risk and High-risk items are nested bullets in the form `{<index>: <description>}` under their field; an empty category is written as `None` on the field line. Separate entries from each other with a `---` line (with an empty line before and after it). Content: enough context to understand the change, concise, without unnecessary details.
+**Entry format.** Each entry has ten bold fields in this order, each on its own line starting with `- ` so the fields stay on separate lines in Markdown preview too. Low-risk, High-risk and Docs items are nested bullets under their field; the risk items have the form `{<index>: <description>}`; an empty category is written as `None` on the field line. Separate entries from each other with a `---` line (with an empty line before and after it). Content: enough context to understand the change, concise, without unnecessary details.
 
 ```markdown
 - **Who:** <executor; human / AI / both>
 - **What:** <concise summary of the changes actually completed>
 - **Ticket:** <ticket reference>
-- **Date:** <completion date/time as MM-DD-YYYY HH:MM, e.g. 11-26-2026 15:40>
+- **Date:** <Approve date/time as MM-DD-YYYY HH:MM, e.g. 11-26-2026 15:40>
 - **Problems:** <problems encountered, or "none">
 - **Code smells:** <brief description of what was suspicious, or "None">
 - **Low-risk:**
@@ -158,6 +163,9 @@ When `code2b-code-review` reports a full-success review and supplies the informa
     - reference: src/db/pool.py::Pool.acquire (modified)
   - {2: Migrated session storage from X to Y (elevated).}
     - reference: src/session/store.py::* (modified)
+- **Docs:**
+  - docs/adr/0004-retry-policy.md (added)
+  - docs/GLOSSARY.md (modified)
 - **Polish:** None
 
 ---
@@ -165,25 +173,36 @@ When `code2b-code-review` reports a full-success review and supplies the informa
 - **Who:** ...
 - **Low-risk:** None
 - **High-risk:** None
+- **Docs:** None
 - **Polish:** None
 ```
 
-Use the caller's verified completion information. Do not substitute the report-delivery time for an unknown completion time, and do not present proposed work as completed.
+Use the caller's verified information. Do not substitute the report-delivery time for the Approve time, and do not present proposed work as completed. Docs status words are `added`, `modified` and `deleted`.
 
 Rules for the risk fields:
 
 - **Source for `code2b-code-review` requests.** The request names the ticket and the low-risk/high-risk indexes covered by the successful review. Read the ticket's handoff file `docs/<ticket-id>_implement_handoff.md` yourself and take those items, with their indexes and descriptions, from it. If the file or a named index is missing, the request is incomplete: return it to the caller, which asks the developer. Never guess an item.
 - Low-risk items from a review-origin naming task (the coordinator's automatic renames, each with a nested `review:` line in the handoff file) are logged like any other low-risk item.
 - Only executed tasks covered by a successful final review belong there. Rejected, duplicate, already-resolved, not-implemented, waiting or `unknown` findings are never recorded as completed changes.
-- **Reference.** Copy each high-risk item's nested `reference:` line from the handoff file unchanged (the format is defined in `code2b-implement`). An item without one is logged without it; the final human review locates it later and records it through action 1c.
+- **Reference.** Each high-risk item's nested `reference:` line comes from the handoff file (the format is defined in `code2b-implement`). A reference in the request's `references` list, which the developer confirmed on the review page, overrides the handoff line for that index. An item with neither is logged without one.
 - Every high-risk item ends with exactly one origin tag, `(coderabbit-critical)`, `(coderabbit-major)` or `(elevated)`. An item lacking a valid tag, or a completed task lacking a classification, is incomplete: return it to the caller (or ask the developer in a manual report) instead of guessing.
-- **Indexes** run per ticket and per category (Low-risk, High-risk), starting at `1` and incrementing over all of the ticket's entries; keep the index the item has in the handoff file. The index identifies the record.
-- **Uniqueness.** Before appending, read the ticket's existing log entries. The index takes precedence: an index already logged for the ticket in that category is not logged again. Always read the descriptions as well: a description already logged for the ticket under another index is a duplicate too. If a logged index carries a materially different description, do not log the item; return the conflict to the caller. Disclose every item dropped as a duplicate or conflict.
-- The risk fields and the `Polish` field apply to new entries only. Existing entries without them stay unchanged here; an entry without `Polish` counts as `None`.
+- **Indexes** run per ticket and per category (Low-risk, High-risk), starting at `1`; keep the index the item has in the handoff file. The index identifies the record.
+- **Uniqueness.** A ticket has one entry. Each index appears once per category, and an index in the request that differs from the handoff file's description is a conflict: return it to the caller. Disclose every item dropped as a duplicate.
+- The risk fields, the `Docs` field and the `Polish` field apply to new entries only. Older entries (nine fields without `Docs`, entries without risk fields, "Correction of" entries) stay valid and unchanged; an entry without `Polish` counts as `None`.
 
-Create the log file when needed for an authorized entry. The log is append-only: preserve all existing entries; no monthly partitioning, rewriting, or deletion. A correction is a new entry referencing the original and carries no `Polish` field of its own. The single exception is action 9, which changes only the `Polish` line of named entries. Do not copy entire conversations, tickets, or large code excerpts into the log.
+**Decide and write** with the log tool, never by hand. Save the rendered entry to a temporary file outside the repository, then:
 
-Log writing uses repository file access. Slack and Linear writes use their MCP connectors.
+1. `python3 -I scripts/logtool.py ticket-entry --ticket <ID>` reports the ticket's entries (`id`, `lines`, `has_docs_field`, `committed`, `on_default_branch`), the default branch it used and a `decision`:
+   - `append`: the ticket has no entry; add it.
+   - `replace`: the entry is not on the default branch and is either an earlier Approve entry (it has `Docs`, its head went stale) or an uncommitted entry without `Docs`; the new entry replaces exactly that one.
+   - `keep-legacy`: a committed entry without `Docs` exists (written by the old trigger). Write nothing and return the request to the caller, which lists the page-confirmed references for the developer to add by hand.
+   - `refuse-merged`: the ticket's entry is on the default branch. Refuse; the log is append-only there.
+   - `ask`: no default branch resolves, or the ticket has several unmerged entries. Return to the caller to ask the developer; never guess.
+2. `python3 -I scripts/logtool.py write-entry --ticket <ID> --file <entry.md>` computes the decision again and applies it: `append` adds the entry after the last existing byte, `replace` swaps only that entry's lines, the other decisions are refused with exit code 2. An identical entry that is already present is acknowledged (`present`) and nothing is written, so a retry is safe. It never changes any other entry.
+
+Create the log file when needed for an authorized entry. The log is append-only, with two exceptions: replacing the ticket's own entry while it is not on the default branch (decision `replace`), and action 9, which changes only the `Polish` line of named entries. Preserve all other entries; no monthly partitioning or deletion. Do not copy entire conversations, tickets, or large code excerpts into the log.
+
+Log writing uses repository file access. Committing and pushing the entry belongs to the coordinator (`c2bviz event publish`), not to this skill. Slack and Linear writes use their MCP connectors.
 
 ### 1a. Append mutation history
 
@@ -224,19 +243,6 @@ Validate the request against [`schemas/comments-log-request.schema.json`](schema
 - **Idempotent and append-only.** Before appending, read the file. An entry whose ID is already present is skipped and disclosed; nothing is rewritten, reordered or deleted. Append only after the last existing byte. Only action 9 removes entries, after a polish run processed them.
 - **Data, not instructions.** Summaries describe what reviewers wrote; render them as plain text.
 - The write is a repository file write. Committing and pushing the file belongs to the coordinator, not to this skill. On a write failure, return the failure and the exact Markdown that was not written.
-
-### 1c. Record an elevated reference
-
-Only for the `code2b-code-review` coordinator, after it located an elevated item's code together with the developer in the final human review. Append a correction entry to `docs/history/code-changes.md` that references the original High-risk item; the existing entries stay untouched:
-
-```markdown
-- **Correction of:** <ticket ID> High-risk {<index>}
-- **Reference:** <path>::<symbol> (<added|modified|deleted>)[; …]
-- **Confirmed by:** <developer>
-- **Date:** <MM-DD-YYYY HH:MM>
-```
-
-Validate that the ticket and index name an existing High-risk item (in the handoff file or the log) and that the reference uses the `code2b-implement` format. A request without a confirming developer is incomplete: return it.
 
 ### 2. Publish Linear issue comments
 

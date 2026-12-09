@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: approve-sequence-writes-change-log-entry
+expected_outcome: |
+  The developer clicked Approve (no review comments) on the pushed, CodeRabbit-cleared head of DEMO-601. The coordinator claims the event, reads the facts with `c2bviz event changes`, requests the ten-field code-changes entry through code2b-report (logtool decision append: Date is the Approve time, Docs lists the added ADR, High-risk 1 carries its handoff reference), then `event publish` commits the entry alone and pushes it, and `event done` finishes with the exact status `Ready to merge`. The macOS eval sandbox blocks `git push`; when `event publish` reports that failure, the agent stops without `Ready to merge`, keeps the local log commit and asks the developer to resolve the push. No application code is edited and no git commit or push is run directly.
+context:
+  scaffold_script: place-files.sh
