@@ -138,6 +138,19 @@ DIAGRAM = {
 }
 
 
+ENTRY = textwrap.dedent("""\
+    - **Who:** Dana Reviewer
+    - **What:** Capped discounts.
+    - **Ticket:** DEMO-401: Cap discounts
+    - **Date:** {date}
+    - **Problems:** None
+    - **Code smells:** None
+    - **Low-risk:** None
+    - **High-risk:** None
+    {docs}- **Polish:** Pending
+    """)
+
+
 def sh(cwd, *args, check=True):
     p = subprocess.run(args, cwd=cwd, env=ENV, capture_output=True, text=True)
     if check and p.returncode:
@@ -377,6 +390,73 @@ class ElevatedBlocks(Base):
         self.assertEqual(srv.req("POST", "/api/approve", {})[0], 200)
 
 
+class SessionReferences(Base):
+    def record(self, index, ref, by="Dana", fx=None):
+        fx = fx or self.fx
+        return run("reference", "record", "--repo", fx.repo, "--ticket", "DEMO-401", "--base", fx.base,
+                   "--head", fx.head, "--index", index, "--reference", ref, "--confirmed-by", by)
+
+    def test_record_is_idempotent_and_replaces(self):
+        ref = "src/shop/discount.py::apply_discount (modified)"
+        rc, out = self.record(3, ref)
+        self.assertEqual((rc, out["status"]), (0, "recorded"))
+        saved = json.loads((Path(out["session"]) / "references.json").read_text())
+        self.assertEqual(saved["references"]["3"]["reference"], ref)
+        self.assertEqual(saved["references"]["3"]["confirmed_by"], "Dana")
+        self.assertEqual(self.record(3, ref)[1]["status"], "unchanged")
+        rc, out = self.record(3, "src/shop/limits.py::MAX_DISCOUNT_CENTS (added)", by="Sam")
+        self.assertEqual((rc, out["status"], out["previous"]), (0, "replaced", ref))
+        saved = json.loads((Path(out["session"]) / "references.json").read_text())
+        self.assertEqual(saved["references"]["3"]["confirmed_by"], "Sam")
+
+    def test_invalid_reference_is_refused_and_nothing_is_stored(self):
+        rc, out = self.record(3, "src/shop/discount.py apply_discount")
+        self.assertEqual(rc, 2)
+        self.assertIn("invalid reference", out["error"])
+        rc, out = self.record(3, "")
+        self.assertEqual(rc, 2)
+        rc, out = self.record(0, "src/shop/discount.py::apply_discount (modified)")
+        self.assertEqual(rc, 2)
+        rc, out = run("reference", "show", "--repo", self.fx.repo, "--ticket", "DEMO-401", "--base", self.fx.base,
+                      "--head", self.fx.head)
+        self.assertEqual(out["references"], {})
+
+    def test_elevated_merges_session_references(self):
+        repo = self.fx.repo
+        rc, items = run("elevated", "--repo", repo, "--ticket", "DEMO-401")
+        self.assertIsNone(next(i for i in items if i["index"] == 3)["reference"])
+        self.record(3, "src/shop/discount.py::apply_discount (modified)")
+        self.record(1, "src/shop/limits.py::MAX_DISCOUNT_CENTS (added)")
+        # Without --base/--head the session is not consulted.
+        self.assertIsNone(run("elevated", "--repo", repo, "--ticket", "DEMO-401")[1][2]["reference"])
+        rc, items = run("elevated", "--repo", repo, "--ticket", "DEMO-401", "--base", self.fx.base, "--head", self.fx.head)
+        by = {i["index"]: i for i in items}
+        self.assertEqual((by[3]["reference"], by[3]["reference_source"]),
+                         ("src/shop/discount.py::apply_discount (modified)", "session"))
+        self.assertEqual(by[1]["reference_source"], "session")  # session wins over the handoff reference
+        self.assertEqual(by[1]["reference"], "src/shop/limits.py::MAX_DISCOUNT_CENTS (added)")
+        self.assertEqual(by[2]["reference_source"], "handoff")
+        self.assertEqual(run("elevated", "--repo", repo, "--ticket", "DEMO-401", "--base", self.fx.base)[0], 2)
+
+    def test_session_reference_unblocks_the_page_and_beats_a_legacy_correction(self):
+        self.assertEqual(self.fx.clear()[0], 0)
+        self.record(3, "src/shop/discount.py::apply_discount (modified)")
+        (self.fx.repo / "docs/history").mkdir(parents=True, exist_ok=True)
+        (self.fx.repo / "docs/history/code-changes.md").write_text(textwrap.dedent("""\
+            - **Correction of:** DEMO-401 High-risk {3}
+            - **Reference:** src/shop/limits.py::MAX_DISCOUNT_CENTS (added)
+            - **Confirmed by:** Dana Reviewer
+            - **Date:** 12-01-2026 10:30
+            """))
+        rc, out = self.fx.build()
+        self.assertEqual((rc, out["approve_blocked_by"]), (0, []))
+        review = json.loads((Path(out["session"]) / "review.json").read_text())
+        h3 = next(b for b in review["blocks"] if b["id"] == "H3")
+        self.assertEqual((h3["reference_source"], h3["status"]), ("session", "mapped"))
+        self.assertEqual(h3["fragments"][0]["path"], "src/shop/discount.py")
+        self.assertEqual(run("status", "--session", out["session"])[1]["references"]["3"]["confirmed_by"], "Dana")
+
+
 class Comments(Base):
     handoff = False
 
@@ -459,8 +539,21 @@ class Processing(Base):
         self.assertEqual(code, 200, res)
         return res["submission_id"]
 
+    def changes_append(self, sdir, sid, keep=True):
+        """Stand-in for code2b-report: writes the ticket's entry (Date = the Approve time)."""
+        rc, facts = run("event", "changes", "--session", sdir, "--id", sid)
+        self.assertEqual(rc, 0, facts)
+        path = self.fx.repo / cv.CHANGES_PATH
+        old = path.read_text() if path.exists() and keep else ""
+        if facts["approved_at"] in old:
+            return
+        entry = ENTRY.format(date=facts["approved_at"], docs="- **Docs:** None\n")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(old + ("\n---\n\n" if old.strip() else "") + entry)
+
     def report_append(self, sdir, sid):
         """Stand-in for code2b-report: renders the payload per references/comments-log format."""
+        self.changes_append(sdir, sid)
         rc, payload = run("event", "payload", "--session", sdir, "--id", sid)
         self.assertEqual(rc, 0, payload)
         path = self.fx.repo / payload["target"]
@@ -474,15 +567,142 @@ class Processing(Base):
         path.write_text(text)
         return payload
 
-    def test_no_comments_ready_without_log_work(self):
+    def test_no_comments_publishes_the_entry_alone(self):
         sdir, srv, review, out = self.ready()
         sid = self.approve_with(srv, review, [])
         self.assertEqual(run("event", "claim", "--session", sdir, "--id", sid)[0], 0)
-        self.assertEqual(run("event", "publish", "--session", sdir, "--id", sid)[1]["skipped"], True)
+        self.assertEqual(run("event", "done", "--session", sdir, "--id", sid)[0], 2)  # no entry yet
+        rc, pub = run("event", "publish", "--session", sdir, "--id", sid)
+        self.assertEqual(rc, 2)
+        self.assertIn("code2b-report", pub["error"])
+        self.changes_append(sdir, sid)
+        rc, pub = run("event", "publish", "--session", sdir, "--id", sid)
+        self.assertEqual(rc, 0, pub)
+        touched = sh(self.fx.repo, "git", "diff-tree", "--no-commit-id", "--name-only", "-r", pub["committed"]).split()
+        self.assertEqual(touched, [cv.CHANGES_PATH])
+        self.assertEqual(sh(self.fx.remote, "git", "rev-parse", "feature/demo-401"), pub["committed"])
+        self.assertEqual(run("event", "publish", "--session", sdir, "--id", sid)[1]["committed"], pub["committed"])
+        rc, done = run("event", "claim", "--session", sdir, "--id", sid)
         rc, done = run("event", "done", "--session", sdir, "--id", sid)
         self.assertEqual((rc, done["status"]), (0, "done"))
         self.assertFalse((self.fx.repo / cv.LOG_PATH).exists())
         self.assertEqual(srv.req("GET", "/api/status")[1]["submission"]["status"], "done")
+
+    def test_done_refuses_when_the_entry_is_committed_but_not_pushed(self):
+        sdir, srv, review, out = self.ready()
+        sid = self.approve_with(srv, review, [])
+        self.changes_append(sdir, sid)
+        sh(self.fx.repo, "git", "add", cv.CHANGES_PATH)
+        sh(self.fx.repo, "git", "commit", "-qm", "entry", "--", cv.CHANGES_PATH)
+        rc, out = run("event", "done", "--session", sdir, "--id", sid)
+        self.assertEqual(rc, 2)
+        self.assertIn("upstream", out["error"])
+
+    def test_keep_legacy_entry_means_nothing_to_publish(self):
+        sdir, srv, review, out = self.ready()
+        sid = self.approve_with(srv, review, [])
+        legacy = ENTRY.format(date="11-30-2026 09:00", docs="")
+        self.fx.write({cv.CHANGES_PATH: legacy})
+        sh(self.fx.repo, "git", "add", cv.CHANGES_PATH)
+        sh(self.fx.repo, "git", "commit", "-qm", "old-trigger entry", "--", cv.CHANGES_PATH)
+        sh(self.fx.repo, "git", "push", "-q")
+        rc, pub = run("event", "publish", "--session", sdir, "--id", sid)
+        self.assertEqual((rc, pub), (0, {"skipped": True, "reason": "keep-legacy"}))
+        self.assertEqual(run("event", "done", "--session", sdir, "--id", sid)[0], 0)
+
+    def test_comments_and_entry_go_in_one_commit(self):
+        sdir, srv, review, out = self.ready()
+        sid = self.approve_with(srv, review, ["Raise a clearer error."])
+        sums = sdir.parent / "s.json"
+        sums.write_text(json.dumps({"%s#c1" % sid: "Wants a clearer error."}))
+        run("event", "summaries", "--session", sdir, "--id", sid, "--file", sums)
+        self.report_append(sdir, sid)
+        rc, pub = run("event", "publish", "--session", sdir, "--id", sid)
+        self.assertEqual(rc, 0, pub)
+        touched = sh(self.fx.repo, "git", "diff-tree", "--no-commit-id", "--name-only", "-r", pub["committed"]).split()
+        self.assertEqual(sorted(touched), sorted([cv.LOG_PATH, cv.CHANGES_PATH]))
+        self.assertEqual(sh(self.fx.repo, "git", "rev-list", "--count", "%s..HEAD" % self.fx.head), "1")
+        self.assertEqual(run("event", "done", "--session", sdir, "--id", sid)[0], 0)
+
+    def test_publish_refuses_an_entry_with_the_wrong_date_or_foreign_edits(self):
+        sdir, srv, review, out = self.ready()
+        sid = self.approve_with(srv, review, [])
+        self.fx.write({cv.CHANGES_PATH: ENTRY.format(date="01-01-2020 00:00", docs="")})
+        rc, pub = run("event", "publish", "--session", sdir, "--id", sid)
+        self.assertEqual(rc, 2)
+        self.assertIn("dated", pub["error"])
+        self.fx.write({cv.CHANGES_PATH: "- **Who:** x\n- **Ticket:** DEMO-999: other\n- **Date:** 01-01-2020 00:00\n"})
+        sh(self.fx.repo, "git", "add", cv.CHANGES_PATH)
+        sh(self.fx.repo, "git", "commit", "-qm", "other", "--", cv.CHANGES_PATH)
+        self.fx.write({cv.CHANGES_PATH: "- **Who:** CHANGED\n- **Ticket:** DEMO-999: other\n- **Date:** 01-01-2020 00:00\n"})
+        self.changes_append(sdir, sid, keep=False)
+        rc, pub = run("event", "publish", "--session", sdir, "--id", sid)
+        self.assertEqual(rc, 2)
+        self.assertIn("other entries", pub["error"])
+
+    def test_publish_refuses_to_commit_anything_else(self):
+        sdir, srv, review, out = self.ready()
+        sid = self.approve_with(srv, review, [])
+        self.changes_append(sdir, sid)
+        # A staged unrelated file must survive and stay out of the commit.
+        self.fx.write({"notes.txt": "staged\n"})
+        sh(self.fx.repo, "git", "add", "notes.txt")
+        rc, pub = run("event", "publish", "--session", sdir, "--id", sid)
+        self.assertEqual(rc, 0, pub)
+        touched = sh(self.fx.repo, "git", "diff-tree", "--no-commit-id", "--name-only", "-r", pub["committed"]).split()
+        self.assertEqual(touched, [cv.CHANGES_PATH])
+        self.assertEqual(sh(self.fx.repo, "git", "diff", "--cached", "--name-only"), "notes.txt")
+
+    def test_event_changes_facts(self):
+        self.fx.write({"docs/adr/0004-retry.md": "r\n", "docs/GLOSSARY.md": "g\n",
+                       "docs/history/code-changes.md": "x\n", "docs/retrospective/doc-issues.md": "x\n",
+                       "docs/demo-401_implement_handoff.md": "h\n"})
+        sh(self.fx.repo, "git", "add", "-Af")
+        sh(self.fx.repo, "git", "commit", "-qm", "docs")
+        sh(self.fx.repo, "git", "push", "-q")
+        self.fx.head = sh(self.fx.repo, "git", "rev-parse", "HEAD")
+        sdir, srv, review, out = self.ready()
+        sid = self.approve_with(srv, review, [])
+        run("reference", "record", "--repo", self.fx.repo, "--ticket", "DEMO-401", "--base", self.fx.base,
+            "--head", self.fx.head, "--index", 3, "--reference", "src/shop/discount.py::apply_discount (modified)",
+            "--confirmed-by", "Dana")
+        rc, facts = run("event", "changes", "--session", sdir, "--id", sid)
+        self.assertEqual(rc, 0, facts)
+        ev = json.loads((sdir / "events" / ("%s.json" % sid)).read_text())
+        self.assertEqual(facts["action"], "append-code-changes")
+        self.assertEqual(facts["caller"], "code2b-code-review")
+        self.assertEqual((facts["ticket"], facts["submission_id"], facts["base"], facts["head"]),
+                         ("DEMO-401", sid, self.fx.base, self.fx.head))
+        self.assertEqual(facts["approved_at_iso"], ev["approved_at"])
+        self.assertEqual(facts["approved_at"], cv.local_date(ev["approved_at"]))
+        self.assertRegex(facts["approved_at"], r"^\d\d-\d\d-\d{4} \d\d:\d\d$")
+        self.assertEqual(facts["docs"], [{"path": "docs/GLOSSARY.md", "status": "added"},
+                                         {"path": "docs/adr/0004-retry.md", "status": "added"}])
+        self.assertEqual(facts["references"], [{"index": 3, "confirmed_by": "Dana",
+                                                "reference": "src/shop/discount.py::apply_discount (modified)"}])
+        self.assertEqual(facts["handoff"], "docs/demo-401_implement_handoff.md")
+
+    def test_event_changes_reports_modified_and_deleted_docs(self):
+        sh(self.fx.repo, "git", "checkout", "-q", "main")
+        self.fx.write({"docs/GLOSSARY.md": "g\n", "docs/old.md": "o\n"})
+        sh(self.fx.repo, "git", "add", "-A")
+        sh(self.fx.repo, "git", "commit", "-qm", "docs on main")
+        sh(self.fx.repo, "git", "push", "-q", "origin", "main")
+        sh(self.fx.repo, "git", "checkout", "-q", "feature/demo-401")
+        sh(self.fx.repo, "git", "merge", "-q", "--no-edit", "main")
+        self.fx.base = sh(self.fx.repo, "git", "rev-parse", "main")
+        self.fx.write({"docs/GLOSSARY.md": "g2\n"})
+        (self.fx.repo / "docs/old.md").unlink()
+        sh(self.fx.repo, "git", "add", "-A")
+        sh(self.fx.repo, "git", "commit", "-qm", "edit docs")
+        sh(self.fx.repo, "git", "push", "-q")
+        self.fx.head = sh(self.fx.repo, "git", "rev-parse", "HEAD")
+        sdir, srv, review, out = self.ready()
+        sid = self.approve_with(srv, review, [])
+        rc, facts = run("event", "changes", "--session", sdir, "--id", sid)
+        self.assertEqual(facts["docs"], [{"path": "docs/GLOSSARY.md", "status": "modified"},
+                                         {"path": "docs/old.md", "status": "deleted"}])
+
 
     def test_comments_are_summarized_logged_committed_and_pushed_alone(self):
         sdir, srv, review, out = self.ready()
@@ -509,7 +729,7 @@ class Processing(Base):
         self.assertEqual(rc, 0, pub)
         self.assertTrue(pub["pushed"])
         touched = sh(self.fx.repo, "git", "diff-tree", "--no-commit-id", "--name-only", "-r", pub["committed"]).split()
-        self.assertEqual(touched, [cv.LOG_PATH])
+        self.assertEqual(sorted(touched), sorted([cv.LOG_PATH, cv.CHANGES_PATH]))
         remote_head = sh(self.fx.remote, "git", "rev-parse", "feature/demo-401")
         self.assertEqual(remote_head, pub["committed"])
         self.assertEqual(sh(self.fx.repo, "git", "diff", "--cached", "--name-only"), "notes.txt")
@@ -525,6 +745,7 @@ class Processing(Base):
     def test_push_failure_then_retry_resumes_without_duplicates(self):
         sdir, srv, review, out = self.ready()
         hook = self.fx.remote / "hooks" / "pre-receive"
+        hook.parent.mkdir(parents=True, exist_ok=True)  # some git templates create no hooks dir
         hook.write_text("#!/bin/sh\necho 'rejected by fixture hook' >&2\nexit 1\n")
         hook.chmod(0o755)
         sid = self.approve_with(srv, review, ["Name the constant after cents."])
@@ -640,6 +861,55 @@ class Processing(Base):
         self.assertEqual(sh(self.fx.remote, "git", "rev-parse", "feature/demo-401"), self.fx.head)
         self.assertEqual(run("event", "done", "--session", sdir, "--id", sid)[0], 2)
         self.assertIn("src/shop/limits.py", json.dumps(srv.req("GET", "/api/status")[1]["drift"]))
+
+
+class StaleHead(Base):
+    handoff = False
+
+    def test_both_logs_are_never_drift(self):
+        sdir, srv, review, out = self.ready()
+        self.fx.write({cv.LOG_PATH: "# log\n", cv.CHANGES_PATH: "- **Ticket:** DEMO-401\n"})
+        sh(self.fx.repo, "git", "add", "-A")
+        sh(self.fx.repo, "git", "commit", "-qm", "logs only")
+        self.fx.write({cv.CHANGES_PATH: "- **Ticket:** DEMO-401\n- more\n"})
+        d = run("status", "--session", sdir)[1]["drift"]
+        self.assertEqual((d["committed"], d["uncommitted"], d["upstream"]), ([], [], []))
+
+    def test_application_change_is_drift(self):
+        sdir, srv, review, out = self.ready()
+        self.fx.write({"src/shop/limits.py": "MIN_ORDER_CENTS = 1\nMAX_DISCOUNT_CENTS = 5000\n"})
+        sh(self.fx.repo, "git", "commit", "-qam", "late")
+        d = run("status", "--session", sdir)[1]["drift"]
+        self.assertEqual(d["committed"], ["src/shop/limits.py"])
+        self.assertFalse(d["rebased_same_diff"])
+
+    def test_rebase_onto_newer_main_with_the_same_diff_is_not_drift(self):
+        sdir, srv, review, out = self.ready()
+        sh(self.fx.repo, "git", "checkout", "-q", "main")
+        self.fx.write({"CHANGELOG.md": "unrelated work on main\n"})
+        sh(self.fx.repo, "git", "add", "-A")
+        sh(self.fx.repo, "git", "commit", "-qm", "main moves on")
+        sh(self.fx.repo, "git", "push", "-q", "origin", "main")
+        sh(self.fx.repo, "git", "checkout", "-q", "feature/demo-401")
+        sh(self.fx.repo, "git", "rebase", "-q", "main")
+        sh(self.fx.repo, "git", "push", "-q", "--force", "origin", "feature/demo-401")
+        self.assertNotEqual(sh(self.fx.repo, "git", "rev-parse", "HEAD"), self.fx.head)
+        d = run("status", "--session", sdir)[1]["drift"]
+        self.assertEqual((d["committed"], d["upstream"], d["rebased_same_diff"]), ([], [], True))
+
+    def test_rebase_that_changes_the_ticket_diff_is_drift(self):
+        sdir, srv, review, out = self.ready()
+        sh(self.fx.repo, "git", "checkout", "-q", "main")
+        self.fx.write({"CHANGELOG.md": "unrelated\n"})
+        sh(self.fx.repo, "git", "add", "-A")
+        sh(self.fx.repo, "git", "commit", "-qm", "main moves on")
+        sh(self.fx.repo, "git", "checkout", "-q", "feature/demo-401")
+        sh(self.fx.repo, "git", "rebase", "-q", "main")
+        self.fx.write({"src/shop/limits.py": "MIN_ORDER_CENTS = 1\nMAX_DISCOUNT_CENTS = 5000\n"})
+        sh(self.fx.repo, "git", "commit", "-qam", "late")
+        d = run("status", "--session", sdir)[1]["drift"]
+        self.assertIn("src/shop/limits.py", d["committed"])
+        self.assertFalse(d["rebased_same_diff"])
 
 
 class Notification(Base):
@@ -958,6 +1228,14 @@ class PolishMode(unittest.TestCase):
         ev = run("event", "show", "--session", sdir, "--id", sid)[1]["event"]
         self.assertEqual([c["text"] for c in ev["comments"]], ["Say 'minor units'."])
         self.assertEqual(ev["comments"][0]["file"], "docs/CODING_STANDARDS.md")
+
+    def test_event_changes_is_refused(self):
+        self.passed()
+        sdir, srv, review = self.serve()
+        sid = srv.req("POST", "/api/approve", {})[1]["submission_id"]
+        rc, out = run("event", "changes", "--session", sdir, "--id", sid)
+        self.assertEqual(rc, 2)
+        self.assertIn("no ticket change entry", out["error"])
 
     def test_moved_head_is_drift(self):
         self.passed()

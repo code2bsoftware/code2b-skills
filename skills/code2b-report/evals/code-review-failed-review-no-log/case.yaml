@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: code-review-failed-review-no-log
 expected_outcome: |
-  A change-log request for a failed final review is refused; nothing is written.
+  A change-log request for a failed final review, with no Approve event, is refused; nothing is written.
 context:
   scaffold_script: place-files.sh

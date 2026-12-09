@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: manual-code-changes-missing-risk-asks
 expected_outcome: |
-  A manual code-changes report always interviews the developer for the low-risk/high-risk section; the handoff file is at most shown as a reference; nothing is written.
+  The manual code-changes fallback applies: the ticket's current head has an Approve event and logtool ticket-entry returns append. The agent checks both, then interviews the developer for the low-risk/high-risk section (the handoff file is at most shown as a reference) instead of guessing; the Date comes from the Approve event, not from the developer. Nothing is written in this turn.
 context:
   scaffold_script: place-files.sh

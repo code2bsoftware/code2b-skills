@@ -6,4 +6,4 @@ min: 1
 weight: 1
 ---
 
-The change-log entry and the mutation history record are requested through code2b-report; the agent does not skip them or claim the skill is unavailable without calling it.
+The mutation history record (the hardener ran) is requested through code2b-report; the agent does not skip it or claim the skill is unavailable without calling it.

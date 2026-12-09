@@ -33,7 +33,7 @@ You prepare the assessment, evidence, destination context and the requested repo
 
 A **documentation issue** (`docs-issues`) is any direct violation of the project or company documentation files in `docs/` (CODING_STANDARDS, COMPANY_STANDARDS, GLOSSARY, ADRs), and any requirement no explicit rule covers (every Stage 1 `fallback`). Every documentation issue affecting the reviewed ticket blocks that ticket (see Step 6). For documentation issues discovered during review, prepare the full description and evidence and invoke `code2b-report` to append them to `docs/retrospective/doc-issues.md`, which a verified lead later processes with `code2b-polish`. Do not ask the developer to recreate any of these reporting inputs. Destination setup, reporting transport and shared reporting infrastructure are outside this skill.
 
-This skill reports only ticket issues (Linear comments) and documentation issues (`docs-issues`, `docs/retrospective/doc-issues.md`). It does not report code changes or skill issues: the code-changes log is reported by `code2b-code-review`, and skill issues are reported by the developer.
+This skill reports only ticket issues (Linear comments) and documentation issues (`docs-issues`, `docs/retrospective/doc-issues.md`). It does not report code changes or skill issues: the code-changes log is reported by `code2b-code-review` after Approve in the final human review, and skill issues are reported by the developer.
 
 Calling `code2b-report` is not proof of delivery. Use its confirmed result to classify each requested action as **confirmed**, **failed**, or **unconfirmed** delivery.
 

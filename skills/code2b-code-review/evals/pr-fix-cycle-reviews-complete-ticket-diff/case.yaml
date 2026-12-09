@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: pr-fix-cycle-reviews-complete-ticket-diff
 expected_outcome: |
-  In a PR-findings fix cycle the final review still runs: checkpoint of only the fix, review range from the original ticket base (main) covering the whole ticket, checks bound to the checkpoint, and after full success a change-log request with the low-risk item only.
+  In a PR-findings fix cycle the final review still runs: checkpoint of only the fix, review range from the original ticket base (main) covering the whole ticket, checks bound to the checkpoint, and after full success the message is amended and /pr invoked. No change-log request is made (that happens only at Approve).
 context:
   scaffold_script: place-files.sh

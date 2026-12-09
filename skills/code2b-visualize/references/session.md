@@ -10,6 +10,7 @@
   sessions/<ticket or run>-<key10>/  one review session = repository + ticket (or polish run) + base + head
     review.json      diff, blocks, diagram, clearance (built; read-only for the page)
     state.json       page state: drafts, opened blocks, expanded sections, scroll, submission
+    references.json  references the developer confirmed for elevated items (written by `reference record`; survives rebuilds)
     server.json      local server port, token, pid, owning Claude Code session
     server.log       page requests
     events/<id>.json            immutable Approve event (comments with original text)
@@ -26,14 +27,15 @@ Original comment text exists only in the event file. It stays local so retries n
 | `clearance record --ticket T --head H --source fetched\|developer-confirmed --completed --findings 0 --evidence "<text>" --by <developer>` | Records clearance. Refuses anything but a completed review with zero findings. An existing record is returned unchanged, so nobody is asked twice. |
 | `clearance show --ticket T --head H` | `cleared: true` with the record, or `false`. |
 | `review-passed record\|show --ticket T \| --polish RUN [--head H] [--base B]` | Full-success marker for a head: final ticket review, or polish review (required before a polish build). |
-| `elevated --ticket T` | High-risk items with references from the handoff file and the change log. |
+| `elevated --ticket T [--base B --head H]` | High-risk items with references from the handoff file and the change log. With `--base` and `--head` it also merges the session's confirmed references (they win: `reference_source: "session"`); old "Correction of" entries are still read (`"correction"`). |
+| `reference record --ticket T --base B --head H --index N --reference "<path>::<symbol> (added\|modified\|deleted)[; ...]" --confirmed-by "<developer>"` | Stores the reference the developer confirmed for High-risk item N in the session's `references.json` (created if the session does not exist yet). The reference must parse. Same value: `unchanged`; different value: `replaced`. Rebuild afterwards. `reference show` lists them. |
 | `imports --base B --head H` | Draft import graph for the ticket diff. |
 | `build --input F` | Builds or rebuilds the session; prints `session`, `blocks`, `approve_blocked_by`. |
 | `serve --session S` | Local page server on 127.0.0.1 (run in the background from the owning session). |
 | `open --session S` | Opens the page in VS Code (Simple Browser) or explains why not. |
 | `status --session S` | Gate reasons, submission, progress, notification, drift. |
 | `pending [--ticket T \| --polish RUN]` | Sessions in this repository and their submission status. |
-| `event show\|claim\|summaries\|payload\|publish\|done\|fail\|supersede --session S --id ID` | Coordinator steps, see below. |
+| `event show\|claim\|summaries\|payload\|changes\|publish\|done\|fail\|supersede --session S --id ID` | Coordinator steps, see below. |
 | `install-opener` | Builds and installs the VS Code opener extension. |
 | `stop --session S` | Stops the page server. |
 
@@ -55,9 +57,10 @@ Verified with Claude Code 2.1.333 on Linux: the line arrives in the owning conve
 2. No comments → `event done`.
 3. Summaries → `event summaries --file <json {entry_id: summary}>`. Stored once; a retry reuses them.
 4. `event payload` → the `append-review-comments` request for `code2b-report`.
-5. `event publish` → commits only `docs/retrospective/human-review-comments.md` (`git commit --only`), verifies the commit touches nothing else, pushes without force to the branch's upstream. Resumes: already committed → push only; already pushed → verify only.
-6. `event done` → refuses while comments are not pushed or the branch differs from the reviewed snapshot; otherwise status `done`, and the page shows "Ready to merge".
-7. Any failure → `event fail --detail "<what failed>"` (publish records its own failures). The page shows the failure; the comments stay in the event.
+5. `event changes` → the facts for the ticket's one change entry (ticket mode only): `approved_at` (the Approve time, `MM-DD-YYYY HH:MM` local) and `approved_at_iso`, `docs` (paths of `docs/` changed between base and head with `added|modified|deleted`, without `docs/history/`, `docs/retrospective/` and `docs/*_implement_handoff.md`), the session's confirmed `references`, and the `handoff` path. The coordinator adds the interview fields and invokes `code2b-report` (`append-code-changes`).
+6. `event publish` → commits the files with pending changes among `docs/retrospective/human-review-comments.md` and `docs/history/code-changes.md` in one commit (`git commit --only`, message `<TICKET>: Log final review (<submission>)`), verifies the commit touches nothing else, pushes without force to the branch's upstream. With no comments the entry is committed alone. The change log must hold an entry for the ticket whose `Date` is the Approve time; other tickets' entries must be unchanged. When HEAD already holds an entry for the ticket without a `Docs` field (old trigger), nothing is required or written for it; with no comments publish returns `skipped` (`keep-legacy`). Resumes: already committed → push only; already pushed → verify only.
+7. `event done` → refuses while HEAD or the pushed upstream holds no change entry for the ticket, comments are not pushed, or the branch differs from the reviewed snapshot (the two logs never count as differences, and a rebase that keeps the ticket's diff is no difference); otherwise status `done`, and the page shows "Ready to merge".
+8. Any failure → `event fail --detail "<what failed>"` (publish records its own failures). The page shows the failure; the comments stay in the event.
 
 ## Polish mode lifecycle (`code2b-polish`)
 
@@ -66,4 +69,4 @@ The page's button is "Finish visual review" and writes the same immutable event 
 1. `event show`, `event claim`.
 2. No change requested → `event done`: refuses when HEAD moved from the polish base or a reviewed path no longer matches the snapshot; otherwise status `done`, and the page says that Claude Code continues with the polish commit, which the lead pushes.
 3. A change requested and approved in `code2b-polish` → after the change and the new polish review, `event supersede --detail "<why>"`: status `superseded`; this snapshot is never finalized.
-4. `event summaries`, `event payload` and `event publish` are refused: polish comments are never logged or pushed.
+4. `event summaries`, `event payload`, `event changes` and `event publish` are refused: polish comments are never logged or pushed.

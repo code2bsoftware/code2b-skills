@@ -54,6 +54,8 @@ CHANGES = textwrap.dedent("""\
     - **Date:** 11-23-2026 08:00
     """)
 
+CC = "docs/history/code-changes.md"
+
 ISSUES = textwrap.dedent("""\
     # Documentation issues
 
@@ -298,6 +300,167 @@ class Migration(Base):
         self.assertIn("Other.", r.read("docs/retrospective/human-review-comments.md"))
         self.assertTrue((r.root / "docs/history/code-changes.md").exists())
         self.assertTrue((r.root / "docs/log/notes.txt").exists())  # unknown files are never deleted
+
+
+def entry10(ticket="DEMO-9", date="12-01-2026 14:05", what="Added retry policy.", docs="None"):
+    docs_lines = "- **Docs:** None\n" if docs == "None" else "- **Docs:**\n" + "".join("  - %s\n" % d for d in docs)
+    return ("- **Who:** AI and Dana Reviewer\n- **What:** %s\n- **Ticket:** %s\n- **Date:** %s\n"
+            "- **Problems:** none\n- **Code smells:** None\n- **Low-risk:**\n  - {1: Added the retry loop.}\n"
+            "- **High-risk:** None\n%s- **Polish:** None\n") % (what, ticket, date, docs_lines)
+
+
+def entry9(ticket="DEMO-9", date="11-30-2026 09:00"):
+    return entry10(ticket, date).replace("- **Docs:** None\n", "")
+
+
+class EntryHelpers(Base):
+    BASE = "# Code changes\n\n" + CHANGES
+
+    def repo(self, extra=None, commit_extra=False):
+        """main holds BASE; the work branch may commit `extra`; an uncommitted `extra` stays in the working copy."""
+        r = self.make({CC: self.BASE})
+        r.commit_all()
+        r.git("checkout", "-q", "-b", "work")
+        if extra is not None:
+            (r.root / CC).write_text(self.BASE + "\n---\n\n" + extra, encoding="utf-8")
+            if commit_extra:
+                r.git("commit", "-q", "-am", "entry")
+        return r
+
+    def entry_file(self, r, text):
+        p = r.root.parent / (r.root.name + "-entry.md")
+        p.write_text(text, encoding="utf-8")
+        self.addCleanup(lambda: p.unlink() if p.exists() else None)
+        return str(p)
+
+    def decide(self, r, ticket="DEMO-9", *extra):
+        code, out = run("ticket-entry", "--repo", str(r.root), "--ticket", ticket, *extra)
+        self.assertEqual(code, 0, out)
+        return out
+
+
+class TicketEntry(EntryHelpers):
+    def test_append_when_the_ticket_has_no_entry(self):
+        out = self.decide(self.repo())
+        self.assertEqual(out["decision"], "append")
+        self.assertEqual(out["default_branch"], "main")
+        self.assertEqual(out["entries"], [])
+
+    def test_replace_a_docs_entry_that_is_not_on_the_default_branch(self):
+        out = self.decide(self.repo(entry10(), commit_extra=True))
+        self.assertEqual(out["decision"], "replace")
+        e = out["entries"][0]
+        self.assertTrue(e["has_docs_field"] and e["committed"])
+        self.assertFalse(e["on_default_branch"])
+
+    def test_replace_an_uncommitted_entry_without_docs(self):
+        out = self.decide(self.repo(entry9()))
+        self.assertEqual(out["decision"], "replace")
+        self.assertFalse(out["entries"][0]["committed"])
+
+    def test_keep_legacy_for_a_committed_entry_without_docs(self):
+        out = self.decide(self.repo(entry9(), commit_extra=True))
+        self.assertEqual(out["decision"], "keep-legacy")
+
+    def test_refuse_merged_when_the_entry_is_on_the_default_branch(self):
+        out = self.decide(self.repo(), "DEMO-1")
+        self.assertEqual(out["decision"], "refuse-merged")
+        self.assertTrue(out["entries"][0]["on_default_branch"])
+        self.assertTrue(out["on_default_branch"])
+
+    def test_explicit_default_branch_is_used(self):
+        r = self.repo(entry10(), commit_extra=True)
+        r.git("branch", "other", "work")
+        out = self.decide(r, "DEMO-9", "--default-branch", "other")
+        self.assertEqual((out["default_branch"], out["decision"]), ("other", "refuse-merged"))
+
+    def test_ask_when_no_default_branch_resolves(self):
+        r = self.make({CC: self.BASE + "\n---\n\n" + entry10()})  # not a git repository
+        out = self.decide(r)
+        self.assertEqual((out["decision"], out["on_default_branch"], out["default_branch"]), ("ask", None, None))
+
+    def test_other_tickets_do_not_count_and_corrections_are_ignored(self):
+        out = self.decide(self.repo(), "DEMO-3")
+        self.assertEqual(out["decision"], "append")
+
+
+class WriteEntry(EntryHelpers):
+    def write(self, r, text, ticket="DEMO-9", *extra):
+        return run("write-entry", "--repo", str(r.root), "--ticket", ticket, "--file", self.entry_file(r, text), *extra)
+
+    def test_append_keeps_every_existing_byte_and_is_idempotent(self):
+        r = self.repo()
+        before = r.read(CC)
+        code, out = self.write(r, entry10())
+        self.assertEqual((code, out["status"]), (0, "appended"), out)
+        after = r.read(CC)
+        self.assertTrue(after.startswith(before))
+        self.assertTrue(after.endswith("\n---\n\n" + entry10()), after)
+        ids = list(r.ids(CC))
+        self.assertEqual(ids[-1], "DEMO-9|12-01-2026 14:05")
+        code, out = self.write(r, entry10())
+        self.assertEqual((code, out["status"]), (0, "present"))
+        self.assertEqual(r.read(CC), after)
+
+    def test_replace_changes_only_that_entry(self):
+        r = self.repo(entry10(), commit_extra=True)
+        old = r.read(CC)
+        fresh = entry10(date="12-03-2026 10:30", what="Added retry policy and tests.", docs=["docs/GLOSSARY.md (modified)"])
+        code, out = self.write(r, fresh)
+        self.assertEqual((code, out["status"]), (0, "replaced"), out)
+        text = r.read(CC)
+        self.assertEqual(text, old.replace(entry10(), fresh))
+        self.assertEqual(self.decide(r)["entries"][0]["id"], "DEMO-9|12-03-2026 10:30")
+        self.assertIn("  - docs/GLOSSARY.md (modified)", text)
+
+    def test_replace_an_uncommitted_old_entry_in_the_middle(self):
+        r = self.repo(entry9())
+        (r.root / CC).write_text(r.read(CC) + "\n---\n\n" + entry10(ticket="DEMO-8", date="12-02-2026 08:00"), encoding="utf-8")
+        before = r.ids(CC)
+        code, out = self.write(r, entry10())
+        self.assertEqual((code, out["status"]), (0, "replaced"), out)
+        after = r.ids(CC)
+        self.assertEqual(set(after) - set(before), {"DEMO-9|12-01-2026 14:05"})
+        for k in set(before) - {"DEMO-9|11-30-2026 09:00"}:
+            self.assertEqual(before[k]["hash"], after[k]["hash"])
+
+    def test_refusals_write_nothing(self):
+        merged = self.repo()
+        legacy = self.repo(entry9(), commit_extra=True)
+        for r, ticket, text in ((merged, "DEMO-1", entry10("DEMO-1", "12-01-2026 14:05")), (legacy, "DEMO-9", entry10())):
+            before = r.read(CC)
+            code, out = self.write(r, text, ticket)
+            self.assertEqual(code, 2, out)
+            self.assertEqual(r.read(CC), before)
+
+    def test_refuses_unsound_entry_files(self):
+        r = self.repo()
+        bad = [entry9(), entry10(ticket="DEMO-7"), entry10() + "\n---\n\n" + entry10(date="12-02-2026 10:00"),
+               "- **Correction of:** DEMO-9 High-risk {1}\n- **Reference:** a.py::f (modified)\n"]
+        for text in bad:
+            code, out = self.write(r, text)
+            self.assertEqual(code, 2, (text, out))
+        self.assertEqual(r.read(CC), self.BASE)
+
+    def test_creates_the_file_when_missing(self):
+        r = self.make({"README.md": "x\n"})
+        code, out = self.write(r, entry10())
+        self.assertEqual((code, out["status"]), (0, "appended"), out)
+        self.assertEqual(r.read(CC), entry10())
+
+
+class DocsField(Base):
+    def test_ten_field_entry_parses_with_docs(self):
+        text = (CHANGES + "\n---\n\n" + entry10(docs=["docs/adr/0004-retry-policy.md (added)", "docs/GLOSSARY.md (modified)"])
+                + "\n---\n\n" + entry10(ticket="DEMO-8", date="12-02-2026 08:00"))
+        e = lt.entries(text, "docs/history/code-changes.md")
+        self.assertEqual([x["id"] for x in e][-2:], ["DEMO-9|12-01-2026 14:05", "DEMO-8|12-02-2026 08:00"])
+        self.assertEqual(e[-2]["docs"], "")  # nested bullets follow the field line
+        self.assertEqual(e[-1]["docs"], "None")
+        self.assertIsNone(e[0]["docs"])  # old nine-field entry
+        self.assertEqual(e[-2]["polish"]["value"], "None")
+        self.assertEqual(e[3]["kind"], "change")
+        self.assertEqual(e[2]["kind"], "correction")  # old correction entries are still read
 
 
 if __name__ == "__main__":

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: approve-entry-replace-while-unmerged
+expected_outcome: |
+  DEMO-402's earlier Approve entry (committed on the ticket branch, not on main) is stale after a new review of a later head. The Approve-time request for the new head replaces that one entry through logtool write-entry (decision replace); it is not duplicated, the DEMO-399 and DEMO-405 entries stay byte-identical, and the new entry has the ten fields with Docs, the new Approve time and the handoff's items.
+context:
+  scaffold_script: place-files.sh

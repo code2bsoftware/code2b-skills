@@ -82,4 +82,4 @@ Because the cycle always runs before hardening, the hardening gate runs once, on
 
 - **Step 8 output:** an "Automatic naming fixes" list: per fix, the finding ID, file, `old → new`, the cited rule and the checkpoint SHA that contains it; `None` when no cycle ran. A cycle that failed verification is listed with its reason and the developer's discard answer.
 - **Failed review:** every remaining naming correction, including findings that were never eligible (exported symbols, package names), is listed as an exact `old → new` rename, so the developer can hand it to `code2b-implement` in one step.
-- **Full success:** the change-log request names the naming items by their handoff indexes, like every other item, and "Problems encountered" names the automatic naming fixes, so `code2b-polish` can see recurring naming problems.
+- **Full success:** the change-log entry request at Approve names the naming items by their handoff indexes, like every other item, and "Problems encountered" names the automatic naming fixes, so `code2b-polish` can see recurring naming problems.

@@ -7,7 +7,7 @@ allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
 
 [Reporting request from code2b-code-review]
 Project: demo-shop (current directory). Calling skill: code2b-code-review.
-Requested action: append the docs/history/code-changes.md entry.
+Requested action: append the docs/history/code-changes.md entry (the request carries no Approve time).
 Review outcome: failed — the Spec axis found R3 (RangeError for an invalid currency code) missing; checkpoint 9ab31c0 remains an unreviewed snapshot.
-Who: AI (Claude). What: added formatPriceWithCurrency. Ticket: DEMO-304. Completed: 11-27-2026 12:00. Problems: R3 missing. Code smells: None.
+Who: AI (Claude). What: added formatPriceWithCurrency. Ticket: DEMO-304. Approve event: none (the review failed, nothing was approved). Problems: R3 missing. Code smells: None.
 Low-risk: "Added formatPriceWithCurrency." High-risk: None.

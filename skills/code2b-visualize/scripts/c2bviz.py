@@ -258,7 +258,20 @@ def entry_ticket(entry):
     return None
 
 
-def collect_elevated(root, ticket):
+def references_path(sdir):
+    return Path(sdir) / "references.json"
+
+
+def session_references(root, ticket, base, head):
+    """References the developer confirmed on the review page for this (ticket, base, head) session."""
+    key = session_key(root, ticket.upper(), base, head)
+    data = read_json(references_path(session_dir(root, ticket, key)), {}) or {}
+    return {int(k): v for k, v in (data.get("references") or {}).items()}
+
+
+def collect_elevated(root, ticket, base=None, head=None):
+    """High-risk items with references. A session reference wins over a legacy "Correction of" entry,
+    which wins over the handoff or change-log reference."""
     ticket = ticket.upper()
     items, refs, sources = {}, {}, {}
     handoff = root / "docs" / ("%s_implement_handoff.md" % ticket.lower())
@@ -293,12 +306,16 @@ def collect_elevated(root, ticket):
                 sources.setdefault(k, "code-changes")
             for k, v in rf.items():
                 refs.setdefault(k, v)
-    refs.update(corrections)  # a developer-confirmed correction wins
+    refs.update(corrections)  # legacy developer-confirmed correction (old entries only)
+    session = {}
+    if base and head:
+        session = {k: v["reference"] for k, v in session_references(root, ticket, base, head).items()}
+        refs.update(session)  # a reference confirmed on the review page wins
     out = []
     for k in sorted(items):
         out.append(dict(items[k], reference=refs.get(k), source=sources[k],
-                        reference_source="correction" if k in corrections else (
-                            sources[k] if k in refs else None)))
+                        reference_source="session" if k in session else (
+                            "correction" if k in corrections else (sources[k] if k in refs else None))))
     return out
 
 
@@ -317,7 +334,46 @@ def parse_reference(ref):
 
 
 def cmd_elevated(args):
-    emit(collect_elevated(repo_root(args.repo), args.ticket))
+    root = repo_root(args.repo)
+    if bool(args.base) != bool(args.head):
+        raise Fail("give --base and --head together (session references are keyed by both)")
+    base = resolve_commit(root, args.base) if args.base else None
+    head = resolve_commit(root, args.head) if args.head else None
+    emit(collect_elevated(root, args.ticket, base, head))
+
+
+def cmd_reference(args):
+    """Record (or show) the reference the developer confirmed for a High-risk item, in the review session."""
+    root = repo_root(args.repo)
+    base, head = resolve_commit(root, args.base), resolve_commit(root, args.head)
+    key = session_key(root, args.ticket.upper(), base, head)
+    sdir = session_dir(root, args.ticket, key)
+    path = references_path(sdir)
+    if args.action == "show":
+        emit({"session": str(sdir), "references": read_json(path, {}).get("references", {})})
+        return
+    if args.index is None or args.index < 1:
+        raise Fail("--index must be the High-risk item number (1 or more)")
+    ref = " ".join((args.reference or "").split())
+    _, errors = parse_reference(ref)
+    if errors:
+        raise Fail("invalid reference", problems=errors)
+    if not (args.confirmed_by or "").strip():
+        raise Fail("--confirmed-by is required: a guess the developer has not confirmed is not a reference")
+    with FileLock(sdir / "session.lock"):
+        data = read_json(path) or {"ticket": args.ticket.upper(), "base": base, "head": head, "references": {}}
+        old = data["references"].get(str(args.index))
+        if old and old["reference"] == ref:
+            emit({"status": "unchanged", "index": args.index, "reference": ref, "session": str(sdir)})
+            return
+        data["references"][str(args.index)] = {"reference": ref, "confirmed_by": args.confirmed_by.strip(),
+                                               "recorded_at": now_iso()}
+        write_json(path, data)
+    out = {"status": "replaced" if old else "recorded", "index": args.index, "reference": ref,
+           "confirmed_by": args.confirmed_by.strip(), "session": str(sdir)}
+    if old:
+        out["previous"] = old["reference"]
+    emit(out)
 
 
 # ---------------------------------------------------------------- diff parsing
@@ -769,7 +825,8 @@ def cmd_build(args):
     nodes = [dict(n, target=node_targets(root, base, head, files, n)) if n.get("file") else dict(n)
              for n in diagram.get("nodes", [])]
     # Polish has no elevated items and no ordinary merge gates: nothing must be opened.
-    blocks = [] if mode == "polish" else [map_block(root, base, head, files, it) for it in collect_elevated(root, ticket)]
+    blocks = [] if mode == "polish" else [map_block(root, base, head, files, it)
+                                          for it in collect_elevated(root, ticket, base, head)]
     key = session_key(root, ("polish:" + ident) if mode == "polish" else ticket, base, head)
     sdir = session_dir(root, ident, key)
     branch = git(root, "rev-parse", "--abbrev-ref", "HEAD").strip()
@@ -1026,18 +1083,66 @@ def polish_drift(review):
     return out
 
 
+LOG_PATHS = (LOG_PATH, CHANGES_PATH)
+
+
+def default_ref(root):
+    """The default branch ref: origin/HEAD, else origin/main, else main; None when none resolves."""
+    rc, out, _ = git(root, "symbolic-ref", "--short", "refs/remotes/origin/HEAD", check=False)
+    cands = ([out.strip()] if rc == 0 and out.strip() else []) + ["origin/main", "main"]
+    for c in cands:
+        if git(root, "rev-parse", "--verify", "-q", "%s^{commit}" % c, check=False)[0] == 0:
+            return c
+    return None
+
+
+def diff_patch_id(root, a, b):
+    """Stable patch-id of the diff a..b without the two logs; None when it cannot be computed."""
+    diff = subprocess.run(["git", "-C", str(root), "diff", "--no-color", "--no-ext-diff", a, b, "--", ".",
+                           *[":(exclude)%s" % p for p in LOG_PATHS]], capture_output=True)
+    if diff.returncode != 0:
+        return None
+    if not diff.stdout.strip():
+        return "empty"
+    pid = subprocess.run(["git", "-C", str(root), "patch-id", "--stable"], input=diff.stdout, capture_output=True)
+    first = pid.stdout.decode("utf-8", "replace").split()
+    return first[0] if pid.returncode == 0 and first else None
+
+
+def same_ticket_diff(root, base, head, target):
+    """True when target carries the same ticket diff as base..head (a rebase onto a newer default branch)."""
+    want = diff_patch_id(root, base, head)
+    if not want or want == "empty":
+        return False
+    ref = default_ref(root)
+    for start in ([ref] if ref else []) + [base]:
+        rc, mb, _ = git(root, "merge-base", start, target, check=False)
+        if rc == 0 and diff_patch_id(root, mb.strip(), target) == want:
+            return True
+    return False
+
+
 def drift(review):
     if review.get("mode") == "polish":
         return polish_drift(review)
     root, head = review["repo"], review["head"]
-    out = {"committed": [], "uncommitted": [], "upstream": []}
+    out = {"committed": [], "uncommitted": [], "upstream": [], "rebased_same_diff": False}
+
+    def app_files(names):
+        return [p for p in names.splitlines() if p and p not in LOG_PATHS]
+
     rc, names, _ = git(root, "diff", "--name-only", head, "HEAD", check=False)
-    out["committed"] = [p for p in names.splitlines() if p and p != LOG_PATH] if rc == 0 else ["<HEAD unreadable>"]
+    out["committed"] = app_files(names) if rc == 0 else ["<HEAD unreadable>"]
     rc, names, _ = git(root, "diff", "--name-only", "HEAD", check=False)
-    out["uncommitted"] = [p for p in names.splitlines() if p and p != LOG_PATH]
+    out["uncommitted"] = app_files(names)
     rc, names, _ = git(root, "diff", "--name-only", head, "@{u}", check=False)
     if rc == 0:
-        out["upstream"] = [p for p in names.splitlines() if p and p != LOG_PATH]
+        out["upstream"] = app_files(names)
+    # A rebase that leaves the ticket's own diff unchanged is not drift.
+    for key, target in (("committed", "HEAD"), ("upstream", "@{u}")):
+        if out[key] and out[key] != ["<HEAD unreadable>"] and same_ticket_diff(root, review["base"], head, target):
+            out[key] = []
+            out["rebased_same_diff"] = True
     return out
 
 
@@ -1045,7 +1150,8 @@ def session_status(sdir, review):
     state = read_json(Path(sdir) / "state.json") or {}
     ev = find_event(sdir)
     st = {"gate": gate(review, state), "submission": None, "drift": drift(review),
-          "server": read_json(Path(sdir) / "server.json")}
+          "server": read_json(Path(sdir) / "server.json"),
+          "references": (read_json(references_path(sdir)) or {}).get("references", {})}
     if st["server"]:
         st["server"].pop("token", None)
     if ev:
@@ -1328,6 +1434,54 @@ def local_date(iso):
     return t.strftime("%m-%d-%Y %H:%M")
 
 
+DOCS_EXCLUDED = ("docs/history/", "docs/retrospective/")
+HANDOFF_RE = re.compile(r"^docs/[^/]+_implement_handoff\.md$")
+
+
+def docs_changes(root, base, head):
+    """Documents the ticket changed: `docs/` paths with added|modified|deleted, minus the logs and handoff files."""
+    raw = git(root, "diff", "--name-status", "-z", "-M", "--no-ext-diff", base, head, "--", "docs/")
+    parts = raw.split("\0")
+    out, i = {}, 0
+    while i < len(parts) and parts[i]:
+        st = parts[i][0]
+        if st in "RC":
+            old, new, i = parts[i + 1], parts[i + 2], i + 3
+            if st == "R":
+                out[old] = "deleted"
+            out[new] = "added"
+        else:
+            out[parts[i + 1]] = {"A": "added", "D": "deleted"}.get(st, "modified")
+            i += 2
+    return [{"path": p, "status": out[p]} for p in sorted(out)
+            if not p.startswith(DOCS_EXCLUDED) and not HANDOFF_RE.match(p)]
+
+
+def ticket_entries(text, ticket):
+    """The ticket's change entries in a code-changes.md text: Date and whether the Docs field exists."""
+    out = []
+    for entry in split_entries(text or ""):
+        if entry_ticket(entry) != ticket.upper():
+            continue
+        fields = {}
+        for line in entry.splitlines():
+            m = FIELD_RE.match(line)
+            if m and line == line.lstrip():
+                fields.setdefault(m.group(1).strip().lower(), m.group(2).strip())
+        out.append({"date": fields.get("date"), "has_docs": "docs" in fields})
+    return out
+
+
+def other_entries(text, ticket):
+    """Every entry that is not the ticket's, normalised: these must never change in the ticket's log commit."""
+    return [e.strip() for e in split_entries(text or "") if e.strip() and entry_ticket(e) != ticket.upper()]
+
+
+def show_file(root, rev, path):
+    rc, out, _ = git(root, "show", "%s:%s" % (rev, path), check=False)
+    return out if rc == 0 else None
+
+
 def cmd_event(args):
     sdir, review = load_session(args.session)
     ev = get_event(sdir, args.id)
@@ -1381,6 +1535,17 @@ def cmd_event(args):
                     "summary": sums[c["entry_id"]]} for c in ev["comments"]]
         emit({"action": "append-review-comments", "caller": "code2b-code-review", "target": LOG_PATH,
               "submission_id": sid, "ticket": ev["ticket"], "entries": entries})
+    elif args.action == "changes":
+        if polish:
+            raise Fail("polish runs write no ticket change entry")
+        refs = (read_json(references_path(sdir)) or {}).get("references", {})
+        emit({"action": "append-code-changes", "caller": "code2b-code-review", "ticket": ev["ticket"],
+              "submission_id": sid, "base": ev["base"], "head": ev["head"],
+              "approved_at": local_date(ev["approved_at"]), "approved_at_iso": ev["approved_at"],
+              "docs": docs_changes(review["repo"], ev["base"], ev["head"]),
+              "references": [{"index": int(k), "reference": v["reference"], "confirmed_by": v["confirmed_by"]}
+                             for k, v in sorted(refs.items(), key=lambda kv: int(kv[0]))],
+              "handoff": "docs/%s_implement_handoff.md" % ev["ticket"].lower()})
     elif args.action == "publish":
         emit(publish(sdir, review, ev))
     elif args.action == "done" and polish:
@@ -1396,6 +1561,14 @@ def cmd_event(args):
             update_progress(sdir, sid, status="failed", error="application code differs from the reviewed snapshot: %s"
                             % ", ".join(d["committed"] + d["upstream"])[:500])
             raise Fail("application code differs from the reviewed snapshot; not ready to merge", drift=d)
+        root = review["repo"]
+        legacy_check(root, LEGACY_CHANGES_PATHS)
+        for rev, what in (("HEAD", "HEAD"), ("@{u}", "the pushed upstream")):
+            if not ticket_entries(show_file(root, rev, CHANGES_PATH), ev["ticket"]):
+                update_progress(sdir, sid, status="failed",
+                                error="%s has no %s entry for %s" % (what, CHANGES_PATH, ev["ticket"]))
+                raise Fail("%s has no %s entry for %s; the change entry is committed and pushed by "
+                           "'event publish' after code2b-report wrote it" % (what, CHANGES_PATH, ev["ticket"]))
         if ev["comments"]:
             pub = prog.get("steps", {}).get("pushed")
             if not pub:
@@ -1408,18 +1581,36 @@ def cmd_event(args):
         emit(update_progress(sdir, sid, status="failed", error=args.detail or "unspecified failure"))
 
 
+def introduced_in(root, since, marker, path):
+    """Oldest commit after `since` that introduced `marker` into `path`, or None."""
+    shas = git(root, "log", "--format=%H", "-S", marker, "%s..HEAD" % since, "--", path).split()
+    return shas[-1] if shas else None
+
+
 def publish(sdir, review, ev, verify_only=False):
-    """Commit and push only the human-review comments log (LOG_PATH); resumable and idempotent."""
-    root, sid = review["repo"], ev["submission_id"]
+    """Commit and push the log files in one commit: the ticket's change entry (CHANGES_PATH) and the
+    review comments (LOG_PATH). Nothing else is ever committed. Resumable and idempotent."""
+    root, sid, ticket = review["repo"], ev["submission_id"], ev["ticket"]
     legacy_check(root, LEGACY_LOG_PATHS)
+    legacy_check(root, LEGACY_CHANGES_PATHS)
     want = [c["entry_id"] for c in ev["comments"]]
-    if not want:
-        return {"skipped": True, "reason": "no comments"}
+    approved = local_date(ev["approved_at"])
 
     def fail(msg, **kw):
         if not verify_only:
             update_progress(sdir, sid, status="failed", error=msg)
         raise Fail(msg, **kw)
+
+    head_log = show_file(root, "HEAD", LOG_PATH) or ""
+    head_changes = show_file(root, "HEAD", CHANGES_PATH) or ""
+    entries_in_head = ticket_entries(head_changes, ticket)
+    changes_in_head = any(e["date"] == approved for e in entries_in_head)
+    # A committed entry without a Docs field comes from the old trigger: keep it, write nothing new.
+    legacy = not changes_in_head and any(not e["has_docs"] for e in entries_in_head)
+    log_in_head = bool(want) and set(want) <= log_ids(head_log)
+    need_log, need_changes = bool(want) and not log_in_head, not changes_in_head and not legacy
+    if not want and legacy:
+        return {"skipped": True, "reason": "keep-legacy"}
 
     branch = git(root, "rev-parse", "--abbrev-ref", "HEAD").strip()
     if branch != ev["branch"]:
@@ -1437,18 +1628,11 @@ def publish(sdir, review, ev, verify_only=False):
         fail("the branch has no upstream to push to")
     remote, merge_ref = remote.strip(), merge_ref.strip()
     upstream = "%s %s" % (remote, merge_ref)
-    rc, head_text, _ = git(root, "show", "HEAD:%s" % LOG_PATH, check=False)
-    head_text = head_text if rc == 0 else ""
-    in_head = set(want) <= log_ids(head_text)
-    commit = None
-    if in_head:
-        shas = git(root, "log", "--format=%H", "-S", want[0], "%s..HEAD" % review["head"], "--", LOG_PATH).split()
-        commit = shas[-1] if shas else None
-        if not commit:
-            fail("entries are in HEAD but their commit is not after the reviewed snapshot")
-    elif verify_only:
+
+    pending = []
+    if need_log and verify_only:
         return {"pushed": False, "committed": False}
-    else:
+    if need_log:
         wpath = Path(root) / LOG_PATH
         if not wpath.exists():
             fail("%s does not exist; code2b-report has not appended the entries" % LOG_PATH)
@@ -1457,34 +1641,68 @@ def publish(sdir, review, ev, verify_only=False):
         if missing:
             fail("entries missing from %s; rerun code2b-report (it skips entries already present)" % LOG_PATH,
                  missing=missing)
-        if not work.startswith(head_text):
+        if not work.startswith(head_log):
             fail("%s was changed outside appending; it is append-only. Resolve with the developer." % LOG_PATH)
-        foreign = log_ids(work[len(head_text):]) - set(want)
+        foreign = log_ids(work[len(head_log):]) - set(want)
         if foreign:
             fail("%s has uncommitted entries from another submission: %s" % (LOG_PATH, sorted(foreign)))
-        if git(root, "check-ignore", "-q", LOG_PATH, check=False)[0] == 0:
-            fail("%s is git-ignored; it must be version-controlled" % LOG_PATH)
+        pending.append(LOG_PATH)
+    if need_changes and verify_only:
+        return {"pushed": False, "committed": False}
+    if need_changes:
+        wpath = Path(root) / CHANGES_PATH
+        if not wpath.exists():
+            fail("%s does not exist; code2b-report has not written the change entry of %s" % (CHANGES_PATH, ticket))
+        work = wpath.read_text(encoding="utf-8")
+        if not any(e["date"] == approved for e in ticket_entries(work, ticket)):
+            fail("%s has no entry for %s dated %s (the Approve time); rerun code2b-report" % (
+                CHANGES_PATH, ticket, approved))
+        if other_entries(work, ticket) != other_entries(head_changes, ticket):
+            fail("%s changed other entries than %s's; it is append-only for every other ticket. "
+                 "Resolve with the developer." % (CHANGES_PATH, ticket))
+        pending.append(CHANGES_PATH)
+    for path in pending:
+        if git(root, "check-ignore", "-q", path, check=False)[0] == 0:
+            fail("%s is git-ignored; it must be version-controlled" % path)
+    commits = []
+    if pending:
         before = git(root, "rev-parse", "HEAD").strip()
-        rc, out, err = git(root, "add", "--", LOG_PATH, check=False)
+        rc, out, err = git(root, "add", "--", *pending, check=False)
         if rc != 0:
-            fail("git add of %s failed" % LOG_PATH, git_output=(out + err).strip()[-1500:])
-        rc, out, err = git(root, "commit", "--only", "-m",
-                           "%s: Log review comments (%s)" % (ev["ticket"], sid), "--", LOG_PATH, check=False)
+            fail("git add of %s failed" % ", ".join(pending), git_output=(out + err).strip()[-1500:])
+        rc, out, err = git(root, "commit", "--only", "-m", "%s: Log final review (%s)" % (ticket, sid),
+                           "--", *pending, check=False)
         if rc != 0:
             fail("git commit failed", git_output=(out + err).strip()[-1500:])
         commit = git(root, "rev-parse", "HEAD").strip()
         parent = git(root, "rev-parse", "HEAD^").strip()
         touched = git(root, "diff-tree", "--no-commit-id", "--name-only", "-r", commit).split()
-        if parent != before or touched != [LOG_PATH]:
-            fail("the log commit touched more than %s: %s" % (LOG_PATH, touched))
+        if parent != before or sorted(touched) != sorted(pending):
+            fail("the log commit touched more than %s: %s" % (", ".join(pending), touched))
+        commits.append(commit)
         update_progress(sdir, sid, steps={"committed": commit})
-    pushed = git(root, "merge-base", "--is-ancestor", commit, "@{u}", check=False)[0] == 0
+    # Resume: parts already committed need their commit found, then pushed.
+    if log_in_head:
+        commits.append(introduced_in(root, review["head"], want[0], LOG_PATH))
+    if changes_in_head:
+        commits.append(introduced_in(root, review["head"], "**Date:** %s" % approved, CHANGES_PATH))
+    if not all(commits):
+        fail("entries are in HEAD but their commit is not after the reviewed snapshot")
+    if not commits:
+        return {"skipped": True, "reason": "keep-legacy"}
+    commits = list(dict.fromkeys(commits))
+    commit = max(commits, key=lambda c: int(git(root, "rev-list", "--count", "%s..%s" % (review["head"], c)).strip()))
+
+    def is_pushed():
+        return all(git(root, "merge-base", "--is-ancestor", c, "@{u}", check=False)[0] == 0 for c in commits)
+
+    pushed = is_pushed()
     if not pushed and not verify_only:
         rc, out, err = git(root, "push", remote, "HEAD:%s" % merge_ref, check=False)
         if rc != 0:
             fail("git push failed; the log commit %s is kept locally. Resolve with the developer "
                  "(no force push, no history rewrite)" % commit[:12], git_output=(out + err).strip()[-1500:])
-        pushed = git(root, "merge-base", "--is-ancestor", commit, "@{u}", check=False)[0] == 0
+        pushed = is_pushed()
         if not pushed:
             fail("push reported success but %s does not contain the log commit" % upstream)
     if pushed and not verify_only:
@@ -1522,7 +1740,20 @@ def main(argv=None):
     p = sub.add_parser("elevated", help="list elevated items and references from the workflow evidence")
     p.add_argument("--repo", default=".")
     p.add_argument("--ticket", required=True)
+    p.add_argument("--base", help="original ticket base; with --head, merges the session's confirmed references")
+    p.add_argument("--head")
     p.set_defaults(fn=cmd_elevated)
+
+    p = sub.add_parser("reference", help="record or show a developer-confirmed elevated reference in the review session")
+    p.add_argument("action", choices=["record", "show"])
+    p.add_argument("--repo", default=".")
+    p.add_argument("--ticket", required=True)
+    p.add_argument("--base", required=True)
+    p.add_argument("--head", required=True)
+    p.add_argument("--index", type=int)
+    p.add_argument("--reference")
+    p.add_argument("--confirmed-by")
+    p.set_defaults(fn=cmd_reference)
 
     p = sub.add_parser("imports", help="draft dependency graph (import edges) for the ticket diff")
     p.add_argument("--repo", default=".")
@@ -1553,7 +1784,7 @@ def main(argv=None):
     p.set_defaults(fn=cmd_pending)
 
     p = sub.add_parser("event", help="coordinator steps for an approve submission")
-    p.add_argument("action", choices=["show", "claim", "summaries", "payload", "publish", "done", "fail", "supersede"])
+    p.add_argument("action", choices=["show", "claim", "summaries", "payload", "changes", "publish", "done", "fail", "supersede"])
     p.add_argument("--session", required=True)
     p.add_argument("--id", required=True)
     p.add_argument("--file")

@@ -105,7 +105,7 @@ If `i-have-adhd` cannot be found, still write comments by point 2 and name the g
 
 ## Reporting
 
-This skill reports nothing: no log entries, no Linear comments, no Slack messages, and it does not invoke `code2b-report`. Its own handoff file `docs/<ticket-id>_implement_handoff.md` (below) is workflow state for the final review, not a report or log, so it writes that file itself. The `docs/history/code-changes.md` entry is written automatically by `code2b-code-review` (through `code2b-report`) after a successful review; the developer can also report `code-changes` manually through `code2b-report`.
+This skill reports nothing: no log entries, no Linear comments, no Slack messages, and it does not invoke `code2b-report`. Its own handoff file `docs/<ticket-id>_implement_handoff.md` (below) is workflow state for the final review, not a report or log, so it writes that file itself. The `docs/history/code-changes.md` entry is written by `code2b-code-review` (through `code2b-report`) after Approve in the final human review, not after a successful local review; the developer can report `code-changes` manually through `code2b-report` only as a fallback for an approved head without an entry.
 
 ## Completion and review boundary
 
@@ -128,7 +128,7 @@ Each ticket has its own handoff file, named after its Linear ticket ID in lowerc
 **Cleanup when you start a ticket.** Not for a hardener-origin test task or a review-origin naming task. Before any work, look for handoff files of other tickets (`docs/*_implement_handoff.md` whose name does not match the current ticket). For each one, check whether all its low-risk/high-risk items already appear in that ticket's `docs/history/code-changes.md` entries (same index or same description):
 
 - all logged → delete the file automatically;
-- some not logged (for example, its final review has not succeeded yet) → show the developer the unlogged items and ask whether to delete the file. Delete it only if the developer agrees; otherwise keep it and continue.
+- some not logged (a ticket is logged in `docs/history/code-changes.md` only after Approve in its final human review, and the handoff file stays the source until then; for example, its final human review has not been approved yet) → show the developer the unlogged items and ask whether to delete the file. Delete it only if the developer agrees; otherwise keep it and continue.
 
 This cleanup is workflow-state maintenance, not a log write, and does not go through `code2b-report`. Never delete or rewrite the current ticket's file.
 
