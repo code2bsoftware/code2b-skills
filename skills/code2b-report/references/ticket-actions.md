@@ -10,7 +10,7 @@ A narrow operation: create the tickets the developer approved in `code2b-tickets
 
 - caller `code2b-tickets`, action `create-approved-tickets`;
 - an approval whose question is "Create these N tickets in Linear?", whose `ticket_count` equals the approved batch, and whose verbatim developer answer is a clear yes (a retry also carries the developer's verbatim retry request). A rewrite's combined question "Create 1 Research ticket and rewrite <identifier> in Linear?" covers exactly one ticket, of nature `Research`;
-- every ticket: an English title without a type prefix, nature `Technical` or `Research`, a complete English description whose first line is `## Technical` or `## Research` matching the nature, an explicit priority (`No priority` included) and an explicit assignee (`unassigned` included);
+- every ticket: an English title without a type prefix, nature `Technical`, `Research` or `update-skill`, a complete English description whose first line is `## Technical`, `## Research` or `## update-skill` matching the nature, an explicit priority (`No priority` included) and an explicit assignee (`unassigned` included);
 - every dependency with its source: `batch` (another ticket of this batch, or one confirmed created earlier in this operation), `dependency-scan` (an existing unfinished ticket of the project that `code2b-tickets`' dependency scan found) or `developer-supplied` (an existing ticket the developer supplied as context). `code2b-tickets` adds dependencies automatically and shows them in the approved preview, so none needs a separate confirmation.
 
 An invalid or incomplete request is returned to `code2b-tickets` with the reason; nothing is written. Do not fill a gap, redraft content, ask the developer again, or add anything to the batch.
@@ -49,7 +49,7 @@ A narrow operation: replace the title and description of one existing ticket wit
 - caller `code2b-tickets`, action `rewrite-approved-ticket`;
 - the ticket's identifier;
 - an approval whose question is exactly "Rewrite <identifier> in Linear?" for the same identifier, or, when a `conflict-research` relationship is present, "Create 1 Research ticket and rewrite <identifier> in Linear?", and whose verbatim developer answer is a clear yes. The combined question requires that Research ticket to exist already: it was created by action 7 under the same approval;
-- an English title without a type prefix, nature `Technical` or `Research`, and a complete English description whose first line is `## Technical` or `## Research` matching the nature;
+- an English title without a type prefix, nature `Technical`, `Research` or `update-skill`, and a complete English description whose first line is `## Technical`, `## Research` or `## update-skill` matching the nature;
 - each new relationship: the identifier of the blocking ticket and its source, `dependency-scan` or `conflict-research` (the Research ticket created for the lead in the same rewrite).
 
 An invalid or incomplete request is returned to `code2b-tickets` with the reason; nothing is written.

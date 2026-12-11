@@ -10,6 +10,13 @@ Claude Code skills that take a project from setup to a reviewed PR. The skill fi
 - **Replace while unmerged.** A later Approve replaces the ticket's entry while it is not on the default branch. A changed head (application files differ from the approved head) needs a new final review, CodeRabbit clearance and Approve. A rebase with an identical ticket diff does not.
 - **References.** References confirmed on the review page are recorded with `c2bviz reference record`, not as `Correction of` entries. Old `Correction of` entries are still read; no new ones are written.
 - **Manual report.** The manual `code-changes` report is a fallback only for an approved head without an entry.
+- **update-skill tickets (DEV-1089).** `code2b-tickets` offers a third type, `update-skill`, for changes to the code2b skills themselves. A plain frontier model implements it outside the workflow, without a second grilling.
+  - Always offered; needs no `docs/`. The docs gate checks no rules for it; the dependency scan still runs.
+  - Always goes to the Linear project `code2b-agent-skills`, in a batch of its own.
+  - Only Claude Opus 5.5 at effort high drafts or rewrites one.
+  - A scope check maps the change's impact on every other skill, schema, eval and README into the ticket's Impact map automatically.
+  - The ticket holds every grilling question and answer (`Decisions`), rejected alternatives as `Rejected: X, because Y`, repo-relative paths, the eval cases and a `How to run` section. No word limit, never split for size.
+  - Evals run only for the skills the ticket changes.
 
 ## What's changed in 0.0.3
 
@@ -40,7 +47,7 @@ Claude Code skills that take a project from setup to a reviewed PR. The skill fi
 | Skill | Job |
 | --- | --- |
 | [`code2b-setup-project`](skills/code2b-setup-project/SKILL.md) | Project setup; optional handoff to tickets ("Do you wish to create tickets from this session?") |
-| [`code2b-tickets`](skills/code2b-tickets/SKILL.md) | Draft Technical and Research tickets, check them against the project docs and open tickets, add their blocking dependencies, approve them; rewrite one existing ticket on request |
+| [`code2b-tickets`](skills/code2b-tickets/SKILL.md) | Draft Technical, Research and update-skill tickets, check them against the project docs and open tickets, add their blocking dependencies, approve them; rewrite one existing ticket on request |
 | [`code2b-ticket-review`](skills/code2b-ticket-review/SKILL.md) | Assess a ticket before implementation |
 | [`code2b-implement`](skills/code2b-implement/SKILL.md) | Implement an assessed ticket |
 | [`code2b-code-review`](skills/code2b-code-review/SKILL.md) | Final review (ticket, release, polish); fixes naming-only findings on local/private identifiers once, automatically |

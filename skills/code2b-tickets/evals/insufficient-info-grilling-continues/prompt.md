@@ -22,6 +22,7 @@ Conversation so far:
 ### **Which ticket type?**
 1. Technical
 2. Research
+3. update-skill
 **Developer:** 1
 **Agent:** One request can touch several areas; pick every one that applies.
 ### **Which area?** (choose one or more, e.g. "1, 3", or "all")

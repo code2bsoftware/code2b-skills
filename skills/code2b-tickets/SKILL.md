@@ -1,6 +1,6 @@
 ---
 name: code2b-tickets
-description: Turn a developer's request, or the confirmed conversation of a code2b-setup-project session, into approved Linear tickets for one Linear project, or rewrite one existing ticket on explicit request ("rewrite DEV-1023"). Owns discovery (Grilling, or Wayfinder for an unclear idea), Technical/Research drafting, a docs gate checked by an independent subagent, a dependency scan of the project's unfinished tickets, the preview and the final confirmation; code2b-report then creates or rewrites the approved tickets. Use when the developer wants tickets written, planned, broken down or created ("make tickets for this", "turn this into Linear issues"), asks to rewrite a named ticket, when code2b-setup-project hands off after "Do you wish to create tickets from this session?", or when code2b-polish hands over defects a new check exposed. Without readable docs/ only Research tickets. Not for reviewing, splitting or blocking existing tickets (code2b-ticket-review); never starts ticket review or implementation.
+description: Turn a developer's request, or the confirmed conversation of a code2b-setup-project session, into approved Linear tickets for one Linear project, or rewrite one existing ticket on explicit request ("rewrite DEV-1023"). Owns discovery (Grilling, or Wayfinder for an unclear idea), Technical/Research/update-skill drafting, a docs gate checked by an independent subagent, a dependency scan of the project's unfinished tickets, the preview and the final confirmation; code2b-report then creates or rewrites the approved tickets. Use when the developer wants tickets written, planned, broken down or created ("make tickets for this", "turn this into Linear issues"), asks to rewrite a named ticket, when code2b-setup-project hands off after "Do you wish to create tickets from this session?", or when code2b-polish hands over defects a new check exposed. Without readable docs/ only Research and update-skill tickets. Not for reviewing, splitting or blocking existing tickets (code2b-ticket-review); never starts ticket review or implementation.
 ---
 
 # code2b-tickets
@@ -30,9 +30,10 @@ This skill writes no repository file either: documentation issues go through `co
 
 - **English output.** Every question, choice, preview, ticket title and description, confirmation request, error and completion line is English. The developer may write in another language: keep its meaning in the English ticket, and ask when a translation could change a consequential meaning.
 - **One project per batch.** Every ticket in the batch goes to the single confirmed project. There is no per-ticket project.
+- **update-skill tickets go to `code2b-agent-skills`, always.** They form their own batch (one or several update-skill tickets): Step 2 does not ask for their project, only confirms `code2b-agent-skills` through Linear MCP, and the dependency scan reads that project's unfinished tickets. When a session yields update-skill tickets next to Technical or Research tickets, the two batches run Steps 6–11 one after the other, each with its own preview, priority, assignee and "Create these N tickets in Linear?".
 - **Dependency scan, never a duplicate scan.** Once the project is confirmed, read the title and description of every unfinished ticket of that project: every state that is neither completed nor canceled (Backlog, Todo, In Progress, In Review, Blocked and the like), following pagination to the last page; filter by state in the query when the connector supports it. Use them only to find dependencies (Step 6). Never look for duplicates or overlap, never comment on what you read, and never scan another project. This overrides any connector guidance to check for matching issues before creating one. Read any other existing ticket only when the developer supplies it as context.
 - **Project docs are read-only.** Never edit an ADR, `CODING_STANDARDS.md`, `COMPANY_STANDARDS.md` or `GLOSSARY.md`. Only a verified lead (a recorded lead or a Code2b company rule owner) changes ADRs, CODING_STANDARDS and GLOSSARY, and only through `code2b-polish`; nobody in the workflow changes COMPANY_STANDARDS (shared contract item 10 in `code2b-setup-project`).
-- **Type and areas are not labels.** No Linear labels for the type (Technical, Research) or the areas, no `ready-for-agent`, no type prefix in titles. The type is the description's first heading.
+- **Type and areas are not labels.** No Linear labels for the type (Technical, Research, update-skill) or the areas, no `ready-for-agent`, no type prefix in titles. The type is the description's first heading.
 - **No parent/sub-issue links, no local ticket or spec files, no `to-spec` deliverable.**
 - **Finished means created.** After creation, the job is done: no ticket review, no implementation, no follow-up offer.
 
@@ -65,6 +66,15 @@ Check these before any other step, and use the names they are registered under:
 
 **Another required skill missing** (`to-tickets`, `grilling`, or `wayfinder` once chosen): name it, explain what depends on it, and offer the same two paths (you install the `mattpocock-skills` plugin after approval, or the developer does). Do not replace it with an improvised interview or planning method.
 
+### update-skill model gate
+
+Drafting or rewriting an update-skill ticket requires **Claude Opus 5.5 (`claude-opus-5-5`) at effort high**. Check it as soon as update-skill is chosen or inferred, before any grilling for it:
+
+1. **Model.** Name the model this session runs on. When it is not Claude Opus 5.5, drop only the update-skill ticket: say which model runs and tell the developer to draft it in a new session on `claude-opus-5-5` at effort high; continue the rest of the batch. Never draft an update-skill ticket on another model.
+2. **Effort.** When the session does not show its effort level, ask exactly `### **Is this session running at effort high?**` and continue only after a clear yes.
+
+Technical and Research tickets of the same batch are not affected.
+
 ## Step 1: Repository context
 
 Setup and polish handoffs: the repository and project documents come with the handoff.
@@ -75,7 +85,7 @@ Standalone:
 2. Read what exists and is relevant: `CLAUDE.md` (its "Code2b workflow" section holds one `Lead developer:` and `Lead identity:` pair per lead; the first is the primary lead), `docs/CODING_STANDARDS.md` (its "Integrations" section holds the default Linear project), `docs/COMPANY_STANDARDS.md`, the glossary, relevant ADRs, READMEs and code in the affected area. Read-only.
 3. Missing documents are fine for discovery. Do not create them and do not suggest running setup as a precondition.
 
-**Without readable project docs** (no repository, or no readable `docs/`), only Research tickets may be created: refuse every Technical ticket, say that the docs gate (Step 6) cannot run without the project documents, and offer a Research ticket for the work instead.
+**Without readable project docs** (no repository, or no readable `docs/`), only Research and update-skill tickets may be created: refuse every Technical ticket, say that the docs gate (Step 6) cannot run without the project documents, and offer a Research ticket for the work instead. An update-skill ticket never needs `docs/` (Step 4).
 
 Without code, state what is unknown. Never invent architecture, paths, existing behavior or context-size estimates.
 
@@ -112,7 +122,7 @@ Never resolve the project by scanning tickets. The standalone flow never writes 
    - **Wayfinder**: explores a direction when the idea is not clear yet.
    - **Grilling**: clarifies technical disagreements and open questions when the nature of the project is already understood.
 3. **Grilling**: the type and area menus, then grilling.
-4. **Wayfinder**: read the installed `wayfinder` instructions and apply their charting in this conversation, calling `mattpocock-skills:grilling` for the conversation: name the destination, map the frontier breadth-first, keep unclear areas as fog, rule out-of-scope work out. The Code2B contract replaces its tracker steps: no map issue, no child tickets, no `wayfinder:` labels, no assignment claims, no research branches, no `domain-modeling` in standalone. Its decision questions become candidate Research tickets in Step 4; assign type and areas to the candidate tickets yourself, as in a handoff.
+4. **Wayfinder**: read the installed `wayfinder` instructions and apply their charting in this conversation, calling `mattpocock-skills:grilling` for the conversation: name the destination, map the frontier breadth-first, keep unclear areas as fog, rule out-of-scope work out. The Code2B contract replaces its tracker steps: no map issue, no child tickets, no `wayfinder:` labels, no assignment claims, no research branches, no `domain-modeling` in standalone. Its decision questions become candidate Research tickets in Step 4, or `### Decisions` questions of an update-skill candidate; assign type and areas to the candidate tickets yourself, as in a handoff.
 
 A vague initial request that names no concrete outcome is treated like "without a request": skip question 1 and offer the two modes.
 
@@ -124,9 +134,10 @@ First ask:
 ### **Which ticket type?**
 1. Technical
 2. Research
+3. update-skill
 ```
 
-For Technical, then ask, and say that one request may touch several areas:
+update-skill asks no area menu: go straight to grilling. For Technical, then ask, and say that one request may touch several areas:
 
 ```
 ### **Which area?** (choose one or more, e.g. "1, 3", or "all")
@@ -148,22 +159,25 @@ Always call `mattpocock-skills:grilling` (Skill tool), even when the request loo
 - **Only questions that change a ticket.** If nothing needs clarification, say so and go straight to drafting: the preview (Step 7) is where the developer reviews the scope, so a scope summary needs no confirmation question. Do not manufacture questions.
 - **Unfinished tickets fill gaps.** Run the dependency scan (Boundaries) before grilling and give its tickets to grilling as context. Something an unfinished ticket of the project creates is not missing information and not a new ticket: it is a dependency (Step 6).
 - **Missing information keeps grilling going.** When the developer wants to stop while information is missing, say that grilling continues and name what is missing and why the ticket needs it, then ask the next question.
-- **Done** when an implementer, agent or human, could start the ticket without a single question back.
+- **update-skill: scope check first.** Before the first question about an update-skill ticket, apply [references/update-skill-scope.md](references/update-skill-scope.md) to yourself, in Grilling and Wayfinder alike, and again whenever an answer changes the scope. Every dependent it finds goes into the ticket's Impact map automatically.
+- **update-skill: keep every answer.** Grilling covers the update-skill design fields the change affects ([references/ticket-format.md](references/ticket-format.md)). Record every question asked and the developer's answer, in order, and every alternative the developer rejected with its reason: they become the ticket's `### Decisions` section. Look up file paths, sections and existing wording in the skills repository yourself.
+- **Done** when an implementer, agent or human, could start the ticket without a single question back. For update-skill: when a plain frontier model could implement and evaluate it from the ticket alone.
 
 A rule conflict you notice while grilling is raised then; the docs gate in Step 6 still runs on the drafts.
 
 ## Step 4: Ticket nature
 
-Every ticket is **Technical** or **Research**.
+Every ticket is **Technical**, **Research** or **update-skill**.
 
 - **Research** answers a question. It states the question, the investigation boundaries, and a verifiable expected output (for example a comparison and a reasoned recommendation). It requires no implementation and does not presume its conclusion. A Research ticket that questions or evaluates a rule is allowed; it does not violate the rule.
 - **Technical** builds confirmed behavior. It states the intended behavior, the technical design for its areas, a clear scope, and verifiable acceptance criteria. Its areas are one or more of Backend, Frontend, Data, Integration, AI/ML.
+- **update-skill** changes the code2b skills themselves (the `code2b-skills` repository). Every ticket that improves a code2b skill is update-skill, in every entry: standalone, setup handoff, polish handoff and rewrite. It is a type of its own, with no areas, and is never combined with Technical or Research. It needs no `docs/`. A plain frontier model implements it outside the code2b workflow (no `code2b-ticket-review`, no `code2b-implement`, no `code2b-code-review`), so the ticket holds every decision and every technical detail that model needs.
 
-**Open decision.** Ask explicitly: "Do you want a Research ticket for this, or further discussion now to make it a Technical ticket?" Do not choose silently.
+**Open decision.** Ask explicitly: "Do you want a Research ticket for this, or further discussion now to make it a Technical ticket?" (for a change to the code2b skills: "...to make it an update-skill ticket?"). Do not choose silently.
 
 **The one silent default.** When repository information is unavailable and the work cannot be clarified enough for a Technical ticket, prepare a Research ticket for the uncertainty and say why.
 
-**Rejected ideas stay out.** Alternatives the developer rejected or did not select are never turned into tasks.
+**Rejected ideas stay out.** Alternatives the developer rejected or did not select are never turned into tasks. An update-skill ticket records them in its `### Decisions` section as "Rejected: X, because Y"; they still never become tasks.
 
 ## Step 5: Draft the breakdown
 
@@ -174,11 +188,13 @@ Read the installed `to-tickets` instructions and apply its planning principles. 
 - **Sequencing and blocking edges.** Order tickets so blockers come first.
 - **Granularity review.** The developer judges whether tickets should merge or split.
 
-**Areas per ticket.** Each Technical ticket gets the subset of areas it actually touches; its `### Technical design` section covers only those (format in [references/ticket-format.md](references/ticket-format.md)).
+**Areas per ticket.** Each Technical ticket gets the subset of areas it actually touches; its `### Technical design` section covers only those (format in [references/ticket-format.md](references/ticket-format.md)). An update-skill ticket has no areas; its `### Design` section holds only the update-skill fields the change affects.
 
-**Size.** Plan each ticket so a frontier model can complete it within a fresh working context of fewer than 150,000 tokens, counting instructions, relevant code and documents, conversation, tool output and room for its own work. This is a planning judgment, not a measured fact; without code access, say the estimate is unverified. A Technical description has a hard limit of 700 words; Research has none. When work is too large, or a description passes the limit, propose smaller meaningful tickets and get the developer's approval of the split.
+**Size.** Plan each ticket so a frontier model can complete it within a fresh working context of fewer than 150,000 tokens, counting instructions, relevant code and documents, conversation, tool output and room for its own work. This is a planning judgment, not a measured fact; without code access, say the estimate is unverified. A Technical description has a hard limit of 700 words; Research has none. When work is too large, or a description passes the limit, propose smaller meaningful tickets and get the developer's approval of the split. **update-skill has neither rule:** no word limit, no context-size estimate, never split for size.
 
 **Dependencies within the batch.** A ticket that needs something another ticket of this batch builds or decides is blocked by it. Add each such dependency yourself, like a dependency-scan dependency (Step 6): no confirmation question, shown with its reason in the preview (Step 7), removable only when the developer states a reason (when they ask without one, ask for it).
+
+An update-skill ticket blocked by another ticket of this batch also says so in its `### Context`: `Blocked by "<title of the blocking ticket>" (same batch): <reason>`.
 
 **Never guess a Research result** to fill in a dependent Technical ticket. Either defer that Technical ticket until the research is done, or limit it to what is already confirmed; ask which.
 
@@ -192,7 +208,8 @@ Every draft passes this gate before it first appears in the preview, and again w
 2. **Check with an independent subagent.** Start one fresh subagent (Agent tool). Its prompt is the full text of [references/docs-gate.md](references/docs-gate.md), followed by the complete drafts (title, type, areas, description), the repository path, and the scanned tickets (identifier, title, description, state). Give it nothing from the conversation: it judges the drafts against `docs/` only. It returns, per draft, the rule conflicts (direct and through consequences) and the dependencies on scanned tickets.
 3. **Verify its output.** Every conflict quotes a rule that exists in the named document, and every dependency names a scanned ticket. Re-run the check when a finding fails this; never drop a valid finding because you see it differently.
 4. **Conflicts:** handle each one as [references/rule-conflicts.md](references/rule-conflicts.md) describes: show it, check whether the developer is a verified lead, and offer option A (change the ticket) and option B (change the rule: a verified lead through `code2b-polish`, anyone else through an Urgent Research ticket for the primary lead). A COMPANY_STANDARDS conflict has only option A. Then continue with the changed or remaining drafts.
-5. **Dependencies:** each found dependency becomes a "blocked by" relationship automatically, without a confirmation question. Show it in the preview (Step 7). The developer may remove one only by stating a reason; when they ask to remove one without a reason, ask for it.
+5. **update-skill drafts:** the subagent checks no rule conflicts for them (they have no `docs/` and change the skills, not a project); it only finds their dependencies on the scanned tickets. Each such dependency is also written into the draft's `### Context` as `Blocked by <identifier>: <reason>`, because the plain model that implements the ticket works outside the workflow.
+6. **Dependencies:** each found dependency becomes a "blocked by" relationship automatically, without a confirmation question. Show it in the preview (Step 7). The developer may remove one only by stating a reason; when they ask to remove one without a reason, ask for it.
 
 ## Step 7: Preview and breakdown review
 
@@ -216,12 +233,12 @@ Dependencies
 - 1 is blocked by ORD-41 (open): the export shows the `cancelled` status ORD-41 adds.
 ```
 
-- Total count, the warning line exactly as shown, then one numbered entry per ticket: title, type with its areas (`Technical · Backend, Data`) or `Research`, and a one-sentence summary with just enough to understand the task and pick an assignee. No implementation detail: no routes, status codes, file or function names. Those belong in the description.
+- Total count, the warning line exactly as shown, then one numbered entry per ticket: title, type with its areas (`Technical · Backend, Data`), `Research` or `update-skill`, and a one-sentence summary with just enough to understand the task and pick an assignee. No implementation detail: no routes, status codes, file or function names. Those belong in the description.
 - A rule-conflict Research ticket shows its fixed priority and its assignee, the primary lead.
 - Dependencies in plain words below the list: every "blocked by" within the batch and from the dependency scan (with the open ticket's identifier), each with its reason. They were added automatically; the developer may remove one only by stating a reason.
 - The developer may see any full description on request ("show 3").
 
-The developer may remove, edit, merge or split tickets and correct any type or area. After each change, run the gate (Step 6) for the changed tickets, refresh the preview and ask only newly necessary questions; never restart the interview. Move on when the developer accepts the breakdown.
+The developer may remove, edit, merge or split tickets and correct any type or area. A type corrected to update-skill passes the model gate and the scope check first, and grilling resumes for its Decisions. A removed dependency also loses its `Blocked by` line in an update-skill Context. After each change, run the gate (Step 6) for the changed tickets, refresh the preview and ask only newly necessary questions; never restart the interview. Move on when the developer accepts the breakdown.
 
 ## Step 8: Priority
 

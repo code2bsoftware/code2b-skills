@@ -1,10 +1,10 @@
 # Ticket description format
 
-Every description starts with the type heading on its first line: `## Technical` or `## Research`. The title never carries the type, and areas are never labels.
+Every description starts with the type heading on its first line: `## Technical`, `## Research` or `## update-skill`. The title never carries the type, and areas are never labels.
 
 Write in English with the `i-have-adhd` rules. Keep every confirmed scope item and criterion; group long lists under headings instead of dropping items. Use the project's glossary terms.
 
-**What a description holds.** Verified file paths and signatures (a function, endpoint or type as it exists or will exist) are allowed. Leave out: function bodies and any code beyond signatures, rejected alternatives, restated ADRs or standards (reference them by name, for example "ADR 0003"), and explanations of existing code the implementer can read.
+**What a description holds.** Verified file paths and signatures (a function, endpoint or type as it exists or will exist) are allowed. Leave out: function bodies and any code beyond signatures, rejected alternatives (an update-skill ticket records them in `### Decisions`), restated ADRs or standards (reference them by name, for example "ADR 0003"), and explanations of existing code the implementer can read.
 
 ## Technical
 
@@ -48,6 +48,70 @@ Write a field only when the change affects it. An irrelevant field is omitted, n
 | AI/ML | LLM prompts and tools; models (hosted, local, Hugging Face); training and fine-tuning; inference; datasets; evaluation; cost and latency |
 
 The design is complete when an implementer, agent or human, could start without a single question back.
+
+## update-skill
+
+A change to the code2b skills themselves. A plain frontier model implements it outside the code2b workflow, so the description holds every decision and every detail that model needs: it must start and finish, evaluation included, without a single question back. The ticket is extensive and self-explanatory to an AI model: it answers every edge case found in the scope check and the conversation, so anyone with a capable model can implement it exactly as agreed, without having been in the conversation. Length is expected; when in doubt, include it. The Impact map lists every dependent the scope check ([update-skill-scope.md](update-skill-scope.md)) found, including those the developer never named.
+
+```markdown
+## update-skill
+
+<One sentence: the change in the skills' behavior.>
+
+### Behavior
+- <Confirmed intended behavior of the changed skills, one statement per bullet>
+
+### Design
+- **Repository:** https://github.com/code2bsoftware/code2b-skills (branch main)
+- **<Field>:** <concrete value; every path relative to the repository root>
+
+### Scope
+- In: <what this ticket changes>
+- Out: <what it leaves out>
+
+### Acceptance criteria
+- [ ] <Verifiable criterion>
+
+### Decisions
+Q1: <the question asked in grilling or Wayfinder>
+A: <the developer's answer, translated faithfully into English>
+Rejected: <alternative>, because <the developer's reason>
+
+Q2: ...
+
+### How to run
+1. Clone https://github.com/code2bsoftware/code2b-skills and check out `main`.
+2. Read the root `CLAUDE.md` and follow its "Before changing a skill" rules.
+3. Apply the changes in Design.
+4. Run the evals listed in "Evaluation scope" and report each result.
+5. Commit only when the developer asks.
+
+### Context
+- Blocked by <identifier>: <what this ticket needs from it>
+- <Confirmed facts and references>
+```
+
+- **Every decision twice.** Each decision goes into its matching section (Behavior, Design, Acceptance criteria), and `### Decisions` lists every question asked and the developer's answer, in the order asked.
+- **Rejected alternatives** appear only as `Rejected:` lines under their question. They never become a Behavior bullet, a Design value or a criterion, not even a negative one ("X is never used"). A recommended answer the developer overrode is also a `Rejected:` line under its question.
+- **Paths.** Never an absolute or machine-specific path: the team works on different machines. Every path is relative to the repository root, e.g. `skills/code2b-tickets/SKILL.md`.
+- **Blocked by.** Every "blocked by" relationship is also a `Blocked by` line in Context: the identifier for an existing ticket, `"<title>" (same batch)` for a ticket of the same batch.
+- **No word limit**, never split for size.
+
+### update-skill design fields
+
+Write a field only when the change affects it; never "N/A". **Repository** is always first.
+
+| Field | What it holds |
+| --- | --- |
+| Repository | `https://github.com/code2bsoftware/code2b-skills`, branch `main` |
+| Skill files | each file, section and rule to change, with the new wording |
+| Shared contract | the `code2b-setup-project` shared-contract items to change, with the new wording |
+| Setup check | when the change adds a project obligation: the `code2b-setup-project` Step 1 check and its repair path |
+| Schemas and scripts | schema fields, scripts and their tests to change |
+| Eval cases | per case: folder name, prompt, and what the grader checks; new and changed cases |
+| Evaluation scope | the skills this ticket changes and the command that runs each one's full eval suite; never the skills it does not change |
+| README | the README.md sections to change, with the new wording |
+| Impact map | every dependent skill, reference, schema, script, eval and README section the change touches, with the reason |
 
 ## Research
 
@@ -106,4 +170,4 @@ Should the request change, or the rule?
 
 ## Dependencies
 
-The "blocked by" relationships within a batch and from the dependency scan are applied as native Linear blocking relationships by `code2b-report`; they are not written into the description. A description may say in words what it builds on ("uses the export format decided in the CSV research ticket") without guessing that ticket's result.
+The "blocked by" relationships within a batch and from the dependency scan are applied as native Linear blocking relationships by `code2b-report`; they are not written into a Technical or Research description. An update-skill description also lists them as `Blocked by` lines in its Context (see "update-skill"). A description may say in words what it builds on ("uses the export format decided in the CSV research ticket") without guessing that ticket's result.

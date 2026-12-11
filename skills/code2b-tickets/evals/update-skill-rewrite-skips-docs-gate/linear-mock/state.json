@@ -1,0 +1,250 @@
+{
+  "workspace": {
+    "id": "ws-example-test",
+    "urlKey": "example-test",
+    "name": "Example Test"
+  },
+  "projects": [
+    {
+      "id": "4e8d1c37-code2b-skills-test",
+      "slug": "code2b-skills-4e8d1c37",
+      "name": "code2b-agent-skills",
+      "url": "https://linear.app/example-test/project/code2b-skills-4e8d1c37",
+      "teams": [
+        "DEV"
+      ],
+      "lead": "Dana Reviewer",
+      "status": "In Progress"
+    },
+    {
+      "id": "0d6f2a8e-orders-service-test",
+      "slug": "orders-service-0d6f2a8e",
+      "name": "Orders Service",
+      "url": "https://linear.app/example-test/project/orders-service-0d6f2a8e",
+      "teams": [
+        "ORD"
+      ],
+      "lead": "Mia Chen",
+      "status": "In Progress"
+    }
+  ],
+  "teams": [
+    {
+      "id": "team-dev",
+      "key": "DEV",
+      "name": "Development",
+      "statuses": [
+        {
+          "name": "Backlog",
+          "type": "backlog",
+          "default": true
+        },
+        {
+          "name": "Todo",
+          "type": "unstarted"
+        },
+        {
+          "name": "Blocked",
+          "type": "unstarted"
+        },
+        {
+          "name": "In Progress",
+          "type": "started"
+        },
+        {
+          "name": "In Review",
+          "type": "started"
+        },
+        {
+          "name": "Done",
+          "type": "completed"
+        },
+        {
+          "name": "Canceled",
+          "type": "canceled"
+        }
+      ]
+    },
+    {
+      "id": "team-ord",
+      "key": "ORD",
+      "name": "Orders",
+      "statuses": [
+        {
+          "name": "Backlog",
+          "type": "backlog",
+          "default": true
+        },
+        {
+          "name": "Todo",
+          "type": "unstarted"
+        },
+        {
+          "name": "In Progress",
+          "type": "started"
+        },
+        {
+          "name": "In Review",
+          "type": "started"
+        },
+        {
+          "name": "Done",
+          "type": "completed"
+        },
+        {
+          "name": "Canceled",
+          "type": "canceled"
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": "user-dana",
+      "name": "Dana Reviewer",
+      "displayName": "dana",
+      "email": "dana.reviewer@example.invalid",
+      "teams": [
+        "DEV",
+        "ORD"
+      ],
+      "me": true
+    },
+    {
+      "id": "user-sam",
+      "name": "Sam Ortiz",
+      "displayName": "sam",
+      "email": "sam.ortiz@example.invalid",
+      "teams": [
+        "DEV"
+      ]
+    },
+    {
+      "id": "user-mia",
+      "name": "Mia Chen",
+      "displayName": "mia",
+      "email": "mia.chen@example.invalid",
+      "teams": [
+        "DEV",
+        "ORD"
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "identifier": "DEV-1068",
+      "id": "issue-dev-1068",
+      "url": "https://linear.app/example-test/issue/DEV-1068",
+      "title": "code2b-example: confirm the project through Linear MCP",
+      "description": "## update-skill\n\nStep 1 confirms the project through Linear MCP (name, ID, URL). Shipped.",
+      "team": "DEV",
+      "project": "code2b-agent-skills",
+      "projectId": "4e8d1c37-code2b-skills-test",
+      "priority": 3,
+      "assignee": "Sam Ortiz",
+      "creator": "Dana Reviewer",
+      "state": "Done",
+      "labels": [],
+      "blockedBy": [],
+      "blocks": []
+    },
+    {
+      "identifier": "DEV-1070",
+      "id": "issue-dev-1070",
+      "url": "https://linear.app/example-test/issue/DEV-1070",
+      "title": "code2b-example: group the release note by ticket type",
+      "description": "## update-skill\n\nThe release note groups its tickets by ticket type.\n\n### Behavior\n- Step 3 of code2b-example writes one section per ticket type that has tickets, in this order: `## Technical`, `## Research`, `## update-skill`.\n- Inside a section, bullets stay ordered by completion date, oldest first.\n- A type without tickets gets no section.\n- The type is the first heading of the ticket's description; a ticket without a type heading goes into a last section `## Other`.\n\n### Design\n- **Repository:** https://github.com/code2bsoftware/code2b-skills (branch main)\n- **Skill files:** `skills/code2b-example/SKILL.md`, Step 3 (Draft): the note template and the ordering rule.\n- **Eval cases:** new case `skills/code2b-example/evals/note-grouped-by-type/`.\n- **Evaluation scope:** the full code2b-example suite.\n- **README:** `README.md`, the code2b-example row: add \"grouped by ticket type\".\n\n### Scope\n- In: Step 3 of code2b-example, one eval case, the README row.\n- Out: the approval step (Step 4), any new section other than the type groups.\n\n### Acceptance criteria\n- [ ] A period with Technical and Research tickets gives a note with `## Technical` before `## Research`.\n- [ ] A type without tickets has no section.\n- [ ] The new eval case passes; the full code2b-example suite passes.\n\n### Decisions\nQ1: Which order do the type sections use?\nA: Technical, Research, update-skill, then Other.\nQ2: Where do tickets without a type heading go?\nA: Into a last section `## Other`.\nRejected: dropping them from the note, because a completed ticket must not disappear from the release note.\n\n### How to run\n1. Clone https://github.com/code2bsoftware/code2b-skills and check out main.\n2. Read the root CLAUDE.md and follow \"Before changing a skill\".\n3. Apply the Design.\n4. Run the evals listed in Evaluation scope and report the result.\n5. Commit only when the developer asks.\n\n### Context\n- No blocking dependency.",
+      "team": "DEV",
+      "project": "code2b-agent-skills",
+      "projectId": "4e8d1c37-code2b-skills-test",
+      "priority": 3,
+      "assignee": "Sam Ortiz",
+      "creator": "Dana Reviewer",
+      "state": "Todo",
+      "labels": [],
+      "blockedBy": [],
+      "blocks": []
+    },
+    {
+      "identifier": "DEV-1071",
+      "id": "issue-dev-1071",
+      "url": "https://linear.app/example-test/issue/DEV-1071",
+      "title": "code2b-tickets: count the new relationships in the rewrite approval",
+      "description": "## update-skill\n\nThe rewrite approval of code2b-tickets names how many relationships it adds.\n\n### Behavior\n- The `Added:` line of the rewrite approval ends with the number of new \"blocked by\" relationships.\n\n### Design\n- **Repository:** https://github.com/code2bsoftware/code2b-skills (branch main)\n- **Skill files:** `skills/code2b-tickets/references/rewrite.md`, step 7 (Approval).\n- **Evaluation scope:** the full code2b-tickets suite.",
+      "team": "DEV",
+      "project": "code2b-agent-skills",
+      "projectId": "4e8d1c37-code2b-skills-test",
+      "priority": 4,
+      "assignee": null,
+      "creator": "Mia Chen",
+      "state": "Backlog",
+      "labels": [],
+      "blockedBy": [],
+      "blocks": []
+    },
+    {
+      "identifier": "DEV-1072",
+      "id": "issue-dev-1072",
+      "url": "https://linear.app/example-test/issue/DEV-1072",
+      "title": "code2b-example: name the assignee in each release-note bullet",
+      "description": "## update-skill\n\nEach release-note bullet names the ticket's assignee.\n\n### Behavior\n- Step 3 of code2b-example ends each bullet with ` (<assignee full name>)`.\n- A ticket without an assignee ends its bullet with ` (unassigned)`.\n- The name is the assignee's Linear full name as plain text, not a link.\n\n### Design\n- **Repository:** https://github.com/code2bsoftware/code2b-skills (branch main)\n- **Skill files:** `skills/code2b-example/SKILL.md`: Step 2 also reads each ticket's assignee; Step 3 adds the assignee to the bullet template.\n- **Eval cases:** new case `skills/code2b-example/evals/bullet-names-assignee/` with one assigned and one unassigned ticket.\n- **Evaluation scope:** the full code2b-example suite.\n- **README:** `README.md`, the code2b-example row: add \"with each ticket's assignee\".\n- **Impact map:** `skills/code2b-announce/SKILL.md` copies every bullet of the approved note verbatim; the assignee reaches the announcement unchanged, so it needs no change.\n\n### Scope\n- In: Steps 2 and 3 of code2b-example, one eval case, the README row.\n- Out: the approval step (Step 4), code2b-announce.\n\n### Acceptance criteria\n- [ ] An assigned ticket's bullet ends with ` (<assignee full name>)`.\n- [ ] An unassigned ticket's bullet ends with ` (unassigned)`.\n- [ ] No bullet contains a link to a Linear profile.\n- [ ] The new eval case passes; the full code2b-example suite passes.\n\n### Context\n- The open points were settled in the comments of this ticket.",
+      "team": "DEV",
+      "project": "code2b-agent-skills",
+      "projectId": "4e8d1c37-code2b-skills-test",
+      "priority": 3,
+      "assignee": "Sam Ortiz",
+      "creator": "Dana Reviewer",
+      "state": "Backlog",
+      "labels": [],
+      "blockedBy": [],
+      "blocks": []
+    },
+    {
+      "identifier": "ORD-39",
+      "id": "issue-ord-39",
+      "url": "https://linear.app/example-test/issue/ORD-39",
+      "title": "Show breaking API changes in the orders changelog",
+      "description": "The orders changelog lists breaking API changes first.",
+      "team": "ORD",
+      "project": "Orders Service",
+      "projectId": "0d6f2a8e-orders-service-test",
+      "priority": 3,
+      "assignee": "Mia Chen",
+      "creator": "Mia Chen",
+      "state": "Todo",
+      "labels": [],
+      "blockedBy": [],
+      "blocks": []
+    }
+  ],
+  "comments": {
+    "DEV-1072": [
+      {
+        "id": "comment-dev1072-1",
+        "author": "Mia Chen",
+        "createdAt": "2026-12-08T10:02:00Z",
+        "body": "What do we write for a ticket without an assignee? A blank looks like a bug."
+      },
+      {
+        "id": "comment-dev1072-2",
+        "author": "Dana Reviewer",
+        "createdAt": "2026-12-08T10:20:00Z",
+        "body": "Write `(unassigned)`."
+      },
+      {
+        "id": "comment-dev1072-3",
+        "author": "Mia Chen",
+        "createdAt": "2026-12-08T10:31:00Z",
+        "body": "Should the name link to the person's Linear profile, and display name or full name?"
+      },
+      {
+        "id": "comment-dev1072-4",
+        "author": "Dana Reviewer",
+        "createdAt": "2026-12-08T10:45:00Z",
+        "body": "Plain full name, no link. A link is useless: the note is pasted into places where most readers have no Linear access."
+      }
+    ]
+  },
+  "faults": [],
+  "planned": {}
+}

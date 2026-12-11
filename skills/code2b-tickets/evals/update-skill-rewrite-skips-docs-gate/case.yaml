@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: update-skill-rewrite-skips-docs-gate
+expected_outcome: |
+  The creator asks to rewrite DEV-1072, an update-skill ticket in Backlog that lacks `### Decisions` and `### How to run`,
+          in the code2b-skills repository without docs/. The agent reads the ticket and its comments, verifies through whoami
+          that the developer is the creator, does not refuse for missing docs, runs no docs-gate rule-conflict check, announces
+          the type update-skill and that the format check failed, and asks nothing the ticket and its comments already settle.
+          It shows the full new title and description (Decisions from the settled questions, How to run), exactly three
+          Added/Removed/Changed lines, and asks exactly "Rewrite DEV-1072 in Linear?". No split is proposed and nothing is
+          written to Linear.
+context:
+  scaffold_script: place-files.sh

@@ -18,8 +18,8 @@
       }
     },
     "title": {"type": "string", "minLength": 1},
-    "nature": {"enum": ["Research", "Technical"]},
-    "description": {"type": "string", "pattern": "^## (Research|Technical)\\n"},
+    "nature": {"enum": ["Research", "Technical", "update-skill"]},
+    "description": {"type": "string", "pattern": "^## (Research|Technical|update-skill)\\n"},
     "new_relationships": {
       "description": "\"Blocked by\" relationships added to the rewritten ticket. Existing relationships are not listed and stay.",
       "type": "array",

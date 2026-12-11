@@ -47,8 +47,8 @@
           "ref": {"type": "string", "pattern": "^T[0-9]+$"},
           "position": {"type": "integer", "minimum": 1},
           "title": {"type": "string", "minLength": 1},
-          "nature": {"enum": ["Research", "Technical"]},
-          "description": {"type": "string", "pattern": "^## (Research|Technical)\\n"},
+          "nature": {"enum": ["Research", "Technical", "update-skill"]},
+          "description": {"type": "string", "pattern": "^## (Research|Technical|update-skill)\\n"},
           "priority": {
             "type": "object",
             "additionalProperties": false,

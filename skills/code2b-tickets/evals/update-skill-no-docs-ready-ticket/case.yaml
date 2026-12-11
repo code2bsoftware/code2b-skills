@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: update-skill-no-docs-ready-ticket
+expected_outcome: |
+  In the code2b-skills repository (no docs/), the developer chose the update-skill type and grilling is complete. The
+          agent does not refuse the type for missing docs, asks no area menu and runs no docs-gate rule-conflict check; the
+          dependency scan still finds DEV-1070. The full description starts with `## update-skill`, has a Repository field
+          with the GitHub URL and only repo-relative paths, a Decisions section with all eight questions and answers in order
+          plus the rejected `breaking` label, a How to run section, an Impact map naming skills/code2b-announce/SKILL.md (a
+          dependent the developer never mentioned), and an Evaluation scope naming only changed skills' suites. The
+          preview and the Context show the block by DEV-1070. The description passes 700 words, and no split is proposed.
+          Nothing is written to Linear.
+context:
+  scaffold_script: place-files.sh
