@@ -5,7 +5,7 @@ Claude Code skills that take a project from setup to a reviewed PR. The skill fi
 
 ## Unreleased
 
-- **Change log written at Approve (DEV-1063).** The ticket's `docs/history/code-changes.md` entry is no longer requested after the local final review. `code2b-code-review` requests it in the final human review, after Approve, and the Approve time is the entry's date. `event publish` then commits it together with the review comments in one commit (the entry alone when there are no comments) and pushes it.
+- **Change log written at Approve (DEV-1063).** The ticket's `docs/history/code-changes.md` entry is no longer requested after the local final review. `code2b-code-review` requests it in the final human review, after Approve, and the Approve time is the entry's date. `event publish` then commits it together with the review comments and the ticket's other pending logs in one commit (the entry alone when there are no comments) and pushes it.
 - **Docs field.** New entries have 10 fields: a `Docs` field lists the `docs/` paths the ticket added, modified or deleted. Old 9-field entries stay valid.
 - **Replace while unmerged.** A later Approve replaces the ticket's entry while it is not on the default branch. A changed head (application files differ from the approved head) needs a new final review, CodeRabbit clearance and Approve. A rebase with an identical ticket diff does not.
 - **References.** References confirmed on the review page are recorded with `c2bviz reference record`, not as `Correction of` entries. Old `Correction of` entries are still read; no new ones are written.
@@ -25,6 +25,12 @@ Claude Code skills that take a project from setup to a reviewed PR. The skill fi
   - **Reports.** The notice and the final report show a rename table (Kind · File · Old name · New name). Pre-existing names the ticket did not touch go to a non-blocking "Pre-existing naming" list. The change-log entry is unchanged.
   - **Commit subjects.** Every checkpoint gets its own imperative subject, and the final amendment keeps it. Git-rule findings on pushed or foreign commits are non-blocking "Git notes".
   - `code2b-implement` takes up to two naming tasks per review, skips a bad row instead of stopping the task, and writes one Low-risk item per task.
+- **Logs are committed (DEV-1077, DEV-1088).** Every log reaches the default branch with its ticket's PR. The workflow still pushes only the Approve commit.
+  - **Who commits.** The skill that requested a write makes one log-only commit on the ticket's branch with `logtool.py commit-logs`: `code2b-code-review` its mutation-history record, `code2b-ticket-review` its documentation issues. On the default branch or another ticket's branch, nothing is committed and the developer is told. `code2b-report` never commits.
+  - **The checkpoint stages `docs/`.** The ticket's own document changes and the pending log appends of this ticket (or of no ticket) join the checkpoint. A document missing from the handoff, a rule document, another ticket's log entry or a log edit is asked about first. Handoff files, `.code2b/`, the two Approve logs and COMPANY_STANDARDS never join it.
+  - **The Approve commit sweeps.** `event publish` also commits pending appends of this ticket, or of no ticket, to `doc-issues.md` and the mutation histories, and names what it leaves out.
+  - **Logs are records.** No file under `docs/history/` or `docs/retrospective/` is drift, on the review page or in the axes' diff.
+  - **Setup.** The root `.gitattributes` must merge the five logs with `merge=union` (a new mandatory check). CodeRabbit path filters for the two log directories are an optional check.
 
 ## What's changed in 0.0.3
 
@@ -66,12 +72,13 @@ Claude Code skills that take a project from setup to a reviewed PR. The skill fi
 
 Project logs:
 
-| File | Written by |
-| --- | --- |
-| `docs/history/code-changes.md` | `code2b-report` |
-| `docs/history/diff_mutations.md`, `docs/history/full_mutations.md` | `code2b-report` |
-| `docs/retrospective/doc-issues.md` | `code2b-report` |
-| `docs/retrospective/human-review-comments.md` | `code2b-report` |
+| File | Written by | Committed by |
+| --- | --- | --- |
+| `docs/history/code-changes.md` | `code2b-report` | the Approve commit (`c2bviz event publish`), pushed |
+| `docs/history/diff_mutations.md` | `code2b-report` | `code2b-code-review` after a ticket review; a polish review's record waits for the next checkpoint or Approve commit |
+| `docs/history/full_mutations.md` | `code2b-report` | the next checkpoint or Approve commit |
+| `docs/retrospective/doc-issues.md` | `code2b-report` | `code2b-ticket-review` on the ticket's branch; otherwise the next checkpoint or Approve commit |
+| `docs/retrospective/human-review-comments.md` | `code2b-report` | the Approve commit (`c2bviz event publish`), pushed |
 
 Linear comments the workflow writes follow the "Linear comment format" section of the project's `docs/CODING_STANDARDS.md`: the mention and verdict, one numbered item per issue (each with the reference the format asks for; a bare `file:line` does not count), the action last, at most 150 words for up to 5 issues, and one "Still unresolved" line for issues already reported. `code2b-setup-project` checks the section against its template; only a verified lead applies it, through `code2b-polish`. Until then, comments stay concise as before.
 

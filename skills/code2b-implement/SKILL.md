@@ -150,7 +150,7 @@ This cleanup is workflow-state maintenance, not a log write, and does not go thr
 - **Branch:** <current branch>
 - **Original ticket base:** <commit SHA or ref the ticket's work started from>
 - **Executor:** <AI / human / both>
-- **Changed files:** <paths>
+- **Changed files:** <every path you changed, including documents under docs/>
 - **Checks:** <command - result, and the HEAD SHA plus "uncommitted changes" they ran on>
 - **Low-risk:**
   - {1: Added validation for an empty search query.}

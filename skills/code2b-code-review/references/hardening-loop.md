@@ -32,10 +32,10 @@ If it reports that the correct test exposes wrong application behavior, it leave
 
 ## 5. Verify the repair
 
-1. **Scope:** the changes since the last snapshot touch only the approved test files and test infrastructure (`git status --porcelain` and `git diff --name-only`). Anything else stops the loop: report it and do not include it.
+1. **Scope:** the changes since the last snapshot touch only the approved test files and test infrastructure (`git status --porcelain` and `git diff --name-only`). Paths under `docs/history/` and `docs/retrospective/` are project logs, not changes of the repair: they do not count here. Anything else stops the loop: report it and do not include it.
 2. **Full suite on unmutated code:** run the full ordinary test suite (not only the new test, not a narrowed filter) and confirm discovery and a pass. If it cannot finish within the remaining authorization, report that and request more budget; never waive it silently. This run counts as post-repair checks in the hardening budget.
 3. **New snapshot:**
-   - ticket review: create a new checkpoint commit under Process step 1 (verified ticket changes only, never `.code2b/`, handoff files or mutation histories), with its own imperative subject `<ticket-id>: Add tests for <behavior>` (never a repeat of an earlier subject), and record its SHA and tree;
+   - ticket review: create a new checkpoint commit under Process step 1 and [checkpoint-docs.md](checkpoint-docs.md) (the verified repair and any pending log the rules stage, never `.code2b/` or handoff files), with its own imperative subject `<ticket-id>: Add tests for <behavior>` (never a repeat of an earlier subject), and record its SHA and tree;
    - release review: record a new candidate identity as described in [release-review.md](release-review.md#approved-test-changes).
    - polish review: pin a new unreferenced snapshot commit as described in [polish-review.md](polish-review.md#3-pin-the-snapshot-without-committing).
 4. **Review the changed tests against the requirements:** re-run both axes (Process step 6) on the complete resulting diff, from the original ticket base (or the release baseline) to the new snapshot, noting which commits or files are new. The final Standards and Spec decisions must cover the complete diff, not only the added test.
@@ -45,12 +45,12 @@ Then continue at step 3 until the hardener returns `PASS`, `NOT-APPLICABLE`, or 
 
 ## 6. Final gate
 
-Before declaring full success, confirm that both axes and the hardening evidence apply to the same final content identity (the final checkpoint tree, or the final release candidate identity). The one exception is a ticket review's second naming cycle, after which only Standards runs again ([naming-fixes.md](naming-fixes.md#3-flow) step 8); hardening still runs after it, on the final content. Results produced on older content never certify newer content; changes after the last hardening result need revalidation. A hardener `PASS` never overrules a real correctness, security, standards or requirement finding.
+Before declaring full success, confirm that both axes and the hardening evidence apply to the same final content identity (the final checkpoint tree, or the final release candidate identity). The one exception is a ticket review's second naming cycle, after which only Standards runs again ([naming-fixes.md](naming-fixes.md#3-flow) step 8); hardening still runs after it, on the final content. Results produced on older content never certify newer content; changes after the last hardening result need revalidation. A commit that changes only files under `docs/history/` or `docs/retrospective/` is not new content: the project logs are records, not reviewed code. A hardener `PASS` never overrules a real correctness, security, standards or requirement finding.
 
 ## 7. Record
 
-When the review returns its result, request the mutation-history record through `code2b-report` (see "Reporting" in SKILL.md). Each review conclusion is one record revision of the run; a later conclusion of the same run is a new revision linked to the earlier one.
+When the review returns its result, request the mutation-history record through `code2b-report`, then, in a ticket review, commit it in a log-only commit (see "Reporting" in SKILL.md). Release and polish reviews leave their record uncommitted. Each review conclusion is one record revision of the run; a later conclusion of the same run is a new revision linked to the earlier one.
 
 ## Cancellation
 
-If the developer cancels, tell the hardener to cancel (it stops its owned work, keeps evidence and returns `INCOMPLETE`), request the history record, and report the review as incomplete. Never delete user work or retained evidence.
+If the developer cancels, tell the hardener to cancel (it stops its owned work, keeps evidence and returns `INCOMPLETE`), request the history record, commit it as in section 7, and report the review as incomplete. Never delete user work or retained evidence.

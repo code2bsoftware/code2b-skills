@@ -24,7 +24,7 @@ Write every question, approval request or choice addressed to the developer as a
 
 **Every Linear write is made by `code2b-report`, invoked through the Skill tool.** This skill reads Linear (projects, teams, users, the team's statuses, the project's unfinished tickets, the ticket to rewrite) and makes no Linear write itself: no create, no update, no relationship, no comment, even when the Linear tool is right there and the payload is ready. The single boundary is what makes "tickets are created only after approval, only through `code2b-report`" checkable for the whole workflow.
 
-This skill writes no repository file either: documentation issues go through `code2b-report`, rule changes through `code2b-polish` (Step 6).
+This skill writes no repository file either: documentation issues go through `code2b-report`, rule changes through `code2b-polish` (Step 6). It commits nothing: a `doc-issues.md` entry it requested stays uncommitted. Say so, and that the next checkpoint on a ticket's branch or an Approve commit carries it.
 
 ## Boundaries
 

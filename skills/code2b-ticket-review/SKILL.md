@@ -33,6 +33,13 @@ You prepare the assessment, evidence, destination context and the requested repo
 
 A **documentation issue** (`docs-issues`) is any direct violation of the project or company documentation files in `docs/` (CODING_STANDARDS, COMPANY_STANDARDS, GLOSSARY, ADRs), and any requirement no explicit rule covers (every Stage 1 `fallback`). Every documentation issue affecting the reviewed ticket blocks that ticket (see Step 6). For documentation issues discovered during review, prepare the full description and evidence and invoke `code2b-report` to append them to `docs/retrospective/doc-issues.md`, which a verified lead later processes with `code2b-polish`. Do not ask the developer to recreate any of these reporting inputs. Destination setup, reporting transport and shared reporting infrastructure are outside this skill.
 
+**Commit the documentation issues on the ticket's branch.** After `code2b-report` confirms a `docs-issues` append, commit it at the end of the run in one log-only commit, only on the ticket's branch:
+
+- PR findings mode: the PR head branch verified in its step 1;
+- initial assessment: only when the current branch is Linear's branch name for the ticket or its name contains the ticket ID, and it is not the default branch (`origin/HEAD`, else `origin/main`, else `main`).
+
+Run `python3 -I <code2b-report skill dir>/scripts/logtool.py commit-logs --ticket <ticket-id> --branch <that branch> --paths docs/retrospective/doc-issues.md --message "<ticket-id>: Log documentation issues (<DI ids>)"`. It commits only that file (`git commit --only`): staged, unstaged and uncommitted implementation work stays as it is. Never push it; it reaches the remote with the developer's next push. On any other branch, the default branch or a detached HEAD, make no commit: tell the developer the file and the entry IDs, that the entry is uncommitted, and that the next checkpoint on the ticket's branch carries it (or that they may commit it themselves). A refused or failed commit changes no assessment result: show the exact output and say that the entry is uncommitted.
+
 This skill reports only ticket issues (Linear comments) and documentation issues (`docs-issues`, `docs/retrospective/doc-issues.md`). It does not report code changes or skill issues: the code-changes log is reported by `code2b-code-review` after Approve in the final human review, and skill issues are reported by the developer.
 
 Calling `code2b-report` is not proof of delivery. Use its confirmed result to classify each requested action as **confirmed**, **failed**, or **unconfirmed** delivery.
@@ -188,7 +195,7 @@ For the user's orientation: `code2b-implement` uses TDD/checks but does not call
 
 ## PR findings mode
 
-Process CodeRabbit findings on an existing PR. This skill recognizes the mode and coordinates it; it still edits no code, commits nothing, and writes nothing except through `code2b-report`.
+Process CodeRabbit findings on an existing PR. This skill recognizes the mode and coordinates it; it still edits no code, commits nothing but the log-only commit of its own documentation issues (see "Mandatory reporting boundary"), and writes nothing except through `code2b-report`.
 
 Responsibilities in this mode:
 
@@ -260,7 +267,7 @@ An unblocked Linear ticket does not mean the PR is ready to merge. Unresolved co
 
 ### 8. Output of PR findings mode
 
-Return the PR and ticket, the original ticket base, the integration used (or the explicit limitation and `developer-supplied` source), every finding record with its current status and reason, what was handed to `code2b-implement`, what waits for the developer, any reporting results (confirmed/failed/unconfirmed), and the next step.
+Return the PR and ticket, the original ticket base, the integration used (or the explicit limitation and `developer-supplied` source), every finding record with its current status and reason, what was handed to `code2b-implement`, what waits for the developer, any reporting results (confirmed/failed/unconfirmed), the log-only commit of documentation issues (its SHA, or that the entry is uncommitted and why), and the next step.
 
 Push, PR publication, merge, replying to or resolving CodeRabbit threads, and ticket status changes are not authorized by this mode.
 
@@ -293,8 +300,9 @@ Every assessment returns:
 - Assumptions, uncertainties, required human involvement, and next steps.
 - Ticket-level blocking verdict and reasons, including whether the Linear block was actually applied.
 - Concrete feedback for the author, and confirmed/failed/unconfirmed delivery status when reporting is required.
+- For a documentation issue: the log-only commit (its SHA), or that the entry is uncommitted and why.
 - The exact text of each Linear comment requested, quoted, so the developer sees what the ticket's author receives.
 
 ## Out of scope
 
-Global skill setup and rules for all skills; creating/changing project documentation or Slack configuration; reporting transport implementation; global skill complaints; implementation change history; retrospectives (`code2b-polish`, started by a verified lead); writing/editing/splitting tickets (new tickets are drafted by `code2b-tickets` and created by `code2b-report` only after the developer's approval, and an existing ticket is rewritten only when the developer asks `code2b-tickets` for it; this skill never requests ticket creation or a rewrite); directly editing application code; code review (minor-finding triage is done by `code2b-code-review`, which this skill invokes in PR findings mode); and committing changes. Delegating eligible low/none implementation to `code2b-implement` is in scope, as is coordinating PR findings mode.
+Global skill setup and rules for all skills; creating/changing project documentation or Slack configuration; reporting transport implementation; global skill complaints; implementation change history; retrospectives (`code2b-polish`, started by a verified lead); writing/editing/splitting tickets (new tickets are drafted by `code2b-tickets` and created by `code2b-report` only after the developer's approval, and an existing ticket is rewritten only when the developer asks `code2b-tickets` for it; this skill never requests ticket creation or a rewrite); directly editing application code; code review (minor-finding triage is done by `code2b-code-review`, which this skill invokes in PR findings mode); and committing changes, except the log-only commit of its own documentation issues. Delegating eligible low/none implementation to `code2b-implement` is in scope, as is coordinating PR findings mode.
