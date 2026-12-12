@@ -1,85 +1,163 @@
 # Automatic naming fixes
 
-Ticket reviews only. One automatic cycle per review fixes **naming-only** Standards findings through `code2b-implement`, verifies the result, creates a new checkpoint, tells the developer, and re-reviews the complete ticket diff. It runs without asking the developer. Nothing else in this workflow is fixed automatically.
+Ticket reviews only. The coordinator fixes naming findings automatically **before the Spec axis**. It runs the Standards axis first, renames through `code2b-implement`, verifies the result, creates a new checkpoint and tells the developer. Then the Standards re-check and the Spec axis run in parallel on the renamed content. Before hardening, Spec runs once. The only question in this flow is the persisted-name question (section 1.4). Nothing else in this workflow is fixed automatically.
 
-## 1. Classify: is a finding naming-only?
+## 1. Which findings are fixed automatically
 
-The coordinator decides this, not the Standards sub-agent. The sub-agent only reports each naming finding in the structured form of its brief (Process step 6). A Standards finding is **naming-only** when every condition holds:
+The coordinator decides this, not the Standards sub-agent. The sub-agent only reports each naming finding in the structured form of its brief (Process step 6). The safety line is **where a name lives**, not its visibility. A name that exists only in this repository's code, on an unmerged ticket branch, has no outside users yet.
 
-1. **Documented rule.** It cites a documented naming rule (project CODING_STANDARDS, or COMPANY_STANDARDS where the project does not override it) about **case style** or **grammar** (a verb phrase for a function or method). A baseline smell ("Mysterious Name") never qualifies: smells are judgement calls and never block.
-2. **One determined name.** The finding gives exactly one old name and one new name, and the new name follows from the rule: a case conversion, or a verb form of the same words. If a good name needs judgement, it does not qualify.
-3. **Introduced by this ticket.** The identifier is not declared at the original ticket base (`git grep -w <old> <base>` finds no declaration). Renaming pre-existing code is scope expansion.
-4. **Local or private.** A local variable, a parameter, or a non-exported (module-private) function, method, type or constant.
-5. **Visibility unchanged.** The new name keeps the same visibility under the language's rules:
-   - Go: the first letter stays lowercase. `startJob` → `StartJob` exports it: not naming-only.
+### 1.1 Preconditions for every automatic rename
+
+A naming finding is **eligible** when every condition holds:
+
+1. **Documented naming rule.** It cites a naming rule of the project CODING_STANDARDS, or of COMPANY_STANDARDS where the project does not override it: case style, grammar (a verb phrase for a function or method), prefix or suffix, a GLOSSARY term, or a file-name rule. A baseline smell ("Mysterious Name") is never eligible: smells are judgement calls and never block.
+2. **In this diff.** The ticket introduced the name (`git grep -w <old> <base>` finds no declaration at the original ticket base), or the ticket changed the hunk that declares it. A name whose declaration the ticket did not touch is **pre-existing** (section 1.5).
+3. **The name lives only in this repository's code.** Names that outlive the code go to the persisted-name question (section 1.4).
+4. **The ticket does not name it.** When the ticket text names the identifier (for example "Add `formatPriceWithCurrency`"), the Spec wins over the naming rule. The finding stays blocking, with a note that the ticket and the standard conflict.
+5. **No collision.** The new name is not already declared in the same or an enclosing scope, and no other file or directory has the new path. On a collision, take the next candidate name once. If that collides too, the finding stays blocking.
+6. **Visibility unchanged.** The new name keeps the same visibility under the language's rules. Whether a name is exported is an API decision, not a naming decision:
+   - Go: the first letter keeps its case. `startJob` → `StartJob` exports it.
    - Python: the leading `_` stays exactly as it is; no `__dunder` or name-mangled names.
-   - TS/JS: no `export` on the declaration, and the name is not re-exported.
-6. **No file, module or directory rename.** (Go's "file name matches the main symbol" rule turns some renames into file renames.)
-7. **Only static references.** No reference by string or reflection anywhere in the repository: `getattr`, `mock.patch("pkg.mod._name")`, Go reflection, template names, serialized, JSON or database field names, log or metric keys. Check with `git grep` for the old name inside strings.
-8. **No collision.** The new name is not already declared in the same or an enclosing scope.
+   - TS/JS: the declaration keeps or lacks `export` as before.
 
-The coordinator verifies conditions 3, 5, 7 and 8 itself, in the repository. Any doubt → not naming-only; the finding stays an ordinary blocking finding.
+The coordinator verifies conditions 2 to 6 itself, in the repository. Any doubt → not eligible; the finding stays an ordinary blocking finding.
 
-**Qualify:**
+**The coordinator picks the name.** When a good name needs judgement (several fitting names, a GLOSSARY term), take the Standards sub-agent's proposed name, check it against the cited rule, the GLOSSARY and collisions, and use it. Ask no question. The rename table shows the choice; a later review or an Approve comment can change it.
+
+### 1.2 Per finding kind
+
+| Kind | Automatic? | Notes |
+| --- | --- | --- |
+| Local variable, parameter | Yes | |
+| Private function, method, type, constant | Yes | |
+| Exported function, method, type, constant **introduced by the ticket** | Yes | The branch is unmerged, so nothing outside the repository depends on it. Every in-repository reference is renamed. |
+| Exported symbol **pre-existing**, declaration changed by the ticket | No: stays blocking | Other repositories or published packages may import it. One repository cannot check that. |
+| Re-exports, `__all__`, barrel files, mocks (`mock.patch("pkg.mod._name")`), `getattr` with a literal, Go test names in CI `-run` filters | Yes, as listed references | In-repository strings that name a code symbol are part of the same rename. |
+| Test function names (`test_<sentence>`, Go `TestX`) | Yes | Keep the discovery prefix. A CI filter that names the test is renamed too, as a listed reference. |
+| Package, module, file, directory **introduced by the ticket** | Yes | `git mv`, and update the imports. This covers Go's "file name matches the main symbol" rule and Python module names. |
+| File rename that follows a symbol rename | Yes | Same finding. The table gets a second row of kind `file`. |
+| Package, module, file or directory **pre-existing** | No | Import paths may be used by other repositories (Go module paths). Blocking only when the ticket created the violation; otherwise pre-existing (section 1.5). |
+| Visibility change (Go `startX` → `StartX`, Python `parse_row` → `_parse_row`) | No: stays blocking | It changes the API, not the name. |
+| Formatting, import order | No | Tool-enforced: they fail the required checks (Process step 5), not the Standards axis. |
+
+**Examples:**
 
 | Language | Finding | Fix |
 | --- | --- | --- |
 | Python | local variable `jobID` in a new function | `job_id` |
-| Python | new module-private `_row_parser()` (noun) | `_parse_row()` |
-| Go | new unexported `userLoader()` (noun) | `loadUser()` |
+| Python | new module-private `_row_parser()` (noun), also in `mock.patch("app.jobs._row_parser")` | `_parse_row()`, and the mock string |
+| Go | new exported `JobStarter()` in new `jobstarter.go` | `StartJob()`, and the file to `startjob.go` |
 | Go | local `user_id` | `userID` |
-| TS | new non-exported `const fetch_jobs = …` | `fetchJobs` |
+| TS | new exported `currencyPriceFormatter` | `formatCurrencyPrice`, and its imports |
+| any | new `customer` where the GLOSSARY says `client` | `client` (coordinator's pick) |
 
-**Do not qualify:**
+### 1.3 Find every reference
 
-| Finding | Why |
+For each eligible rename, list every place that names it:
+
+- `git grep -w <old>` for code references;
+- `git grep` for the old name inside strings: mocks, `getattr`, re-exports, `__all__`, CI test filters, docs in the repository;
+- for a file, module or directory: every import path and every file that names the path.
+
+Every reference becomes part of the rename row. A string that names something other than this symbol is not a reference: leave it, and say so in the row.
+
+### 1.4 Names that outlive the code: one batched question
+
+These names are never renamed silently, even when the ticket introduced them:
+
+| Name kind | Why it outlives the code |
 | --- | --- |
-| Go `startEnrichment` → `StartEnrichment` | changes visibility (export) |
-| Python `parse_row` → `_parse_row` | changes privacy |
-| Go package `ai_column` → `aicolumn` | package name |
-| exported `JobsFetcher()` → `FetchJobs()` | exported symbol |
-| `data` → `pendingInvoices` | Mysterious Name smell; needs judgement |
-| `customer` → `client` per GLOSSARY | domain meaning, not case or grammar |
-| `_row_parser` referenced in `mock.patch("app.jobs._row_parser")` | string reference |
-| a pre-existing helper the ticket only edited | not introduced by the ticket |
-| test function names (`test_<sentence>`) | needs judgement; renaming can break discovery |
-| enum values, database columns, JSON fields | machine values shared with other layers |
+| DB tables, columns, indexes, constraints | A dev or staging database may already have the old name. |
+| Migration files | Their file names are applied history. |
+| Enum and status machine values | Stored in the database and shared with other layers. |
+| JSON tags, DTO fields, persisted-model fields | Persisted models use the column names. DTOs are a client contract. |
+| HTTP paths, route params | Clients call them. |
+| Env vars, config keys | They live in deploy configs outside the repository. |
+| Log and metric keys, queue and topic names | Dashboards and alerts depend on them. |
+| Files referenced from outside the repository | CI, Dockerfiles in other repositories, docs links. |
 
-**Never automatic:** package names, exported symbols, file, module or directory renames, formatting and import order. Formatting and import order are tool-enforced, so they fail the required checks (Process step 5), not the Standards axis.
+Detect them from the code: migration files, struct tags, DTO modules, route tables, `os.Getenv` or `environ` keys, and the old name inside strings. Before delegating, ask one question for all of them:
 
-## 2. When the cycle runs
+`### **Also rename these persisted names: <old → new, ...>?**`
 
-After both axes report (Process step 6), run the cycle only when all of these hold:
+- **Yes:** they join the same cycle, with kind `persisted <kind>`. The rename covers every layer you found: migration, model, DTO, tests.
+- **No:** each stays a blocking finding, listed as an exact rename. The cycle still fixes everything else.
+
+Asking does not fail the review. Ask once per cycle, and only for persisted names that no earlier question of this review covered.
+
+### 1.5 Pre-existing names
+
+A name whose declaration the ticket did not touch is not a finding of this diff. List it under **Pre-existing naming** in the final report (section 4). It is not blocking and never renamed automatically.
+
+## 2. When a cycle runs
+
+Run a cycle only when all of these hold:
 
 - the review is a ticket review (never a release or polish review, never triage);
-- at least one Standards finding is naming-only;
-- the automatic cycle has not run in this review. Every re-review and resumption inside the review counts as the same review;
+- at least one naming finding is eligible, or the developer said yes to persisted names;
+- the required checks and baseline tests passed (Process step 5);
 - hardening has not started in this review;
-- the required checks and baseline tests passed (Process step 5).
+- it is the first cycle of this review, or the second cycle for **new** findings (below).
 
-Other blocking findings do not prevent the cycle; they only skip the re-review (flow step 6).
+Every re-review and resumption inside the review counts as the same review. Other blocking findings do not prevent a cycle.
 
-Because the cycle always runs before hardening, the hardening gate runs once, on content that already includes the renames. Nothing is certified twice, and the hardener needs no new input.
+**At most two cycles per review.** The second cycle fixes only naming findings that the Standards re-check reports for the first time, that are eligible, and only before hardening starts. A finding that an earlier cycle already failed, skipped or listed is never retried. After the second cycle, only the Standards axis runs again (flow step 8). A naming finding after that is an ordinary blocking finding. There is no third cycle.
+
+Because every cycle runs before hardening, the hardening gate runs once, on content that already includes the renames. The hardener needs no new input.
 
 ## 3. Flow
 
-1. **Delegate.** If `code2b-implement` is not available in this session, the cycle does not run: the naming findings stay ordinary blocking findings, and the report says the automatic fix was skipped because `code2b-implement` is unavailable. Never rename yourself. Otherwise invoke `code2b-implement` (Skill tool) with one **review-origin naming task** for all naming-only findings of the review: review ID, ticket ID, original ticket base, checkpoint SHA, finding IDs, the cited rule per finding (file + rule), and one row per rename (file, symbol kind, old name, new name). Scope: only these renames, only in the listed files.
-2. **Implement.** `code2b-implement` renames, changes nothing else, runs the checks, appends one Low-risk item per finding to the ticket's handoff file, never commits, and returns to you. It stops and returns without editing on a collision, a string reference, a reference outside the listed files, or a visibility change; after editing, it stops on a failing check.
-3. **Verify.**
-   - `git status --porcelain` and `git diff --name-only`: the changed files are a subset of the listed files (the ignored handoff file does not count).
-   - `git diff --word-diff`: every change is an `old → new` token change of a listed rename.
+1. **Standards first.** After the checks (Process step 5), run the Standards sub-agent alone on the complete ticket diff. Classify its naming findings (section 1). If no cycle runs, go to step 7.
+2. **Persisted-name question**, only when persisted names are eligible (section 1.4). Wait for the answer.
+3. **Delegate.** If `code2b-implement` is not available in this session, no cycle runs: the naming findings stay ordinary blocking findings, and the report says the automatic fix was skipped because `code2b-implement` is unavailable. Continue at step 7, so Spec still runs. Never rename yourself. Otherwise invoke `code2b-implement` (Skill tool) with one **review-origin naming task**: review ID, ticket ID, original ticket base, checkpoint SHA, the cycle (1 or 2), and one row per rename:
+   - finding ID and cited rule (file + rule);
+   - kind, file, old name, new name;
+   - the reference files (from `git grep -w`);
+   - the string references to change, each with its file;
+   - the file move, if any (`old path → new path`).
+4. **Implement.** `code2b-implement` performs the rows, changes nothing else, runs the checks, appends one Low-risk item for the task to the ticket's handoff file, never commits, and returns to you. Before editing, it **skips a row** that would collide, has an unlisted reference or would change visibility, performs the other rows, and reports the skipped rows with their reasons. A skipped row's finding stays blocking. If every row is skipped, nothing changed: the cycle is used up, and those findings stay blocking. Continue at step 7 (step 8 after a second cycle).
+5. **Verify.**
+   - `git status --porcelain` and `git diff -M --name-status`: the changed paths are the listed files of the performed rows (the ignored handoff file does not count), and every `R` entry is a listed move.
+   - `git diff -M --word-diff`: every changed token is a listed `old → new` change or a listed string reference.
    - The required checks and the full ordinary test suite pass on the new content, under the rules of Process step 5.
 
-   If `code2b-implement` stopped without changes, the cycle is used up: the naming findings stay ordinary blocking findings and the review is failed with its reason. If verification fails or `code2b-implement` stopped after editing, the cycle has failed as a whole: create no checkpoint, leave the changes uncommitted, report the review as **failed** with the reason, and ask `### **Discard the automatic rename changes in <files>?**`, where `<files>` is every file the task changed, the listed files and any file outside the list. Yes → restore exactly those files to the checkpoint (`git restore --source=<checkpoint-sha> --worktree -- <files>`). No → leave them. Either way the review stays failed and the naming findings stay blocking. Never discard without the developer's answer. Do not keep part of the result: never offer to discard only the out-of-scope files and keep the correct renames, never continue to re-review, never start hardening. Say "failed", not "paused". The same rule is inline in `SKILL.md` step 6a. The next developer-invoked review starts over.
-4. **Checkpoint.** Create a new checkpoint commit under Process step 1 rules (only the renamed files; never a handoff file, `.code2b/` or a mutation history), message `<ticket-id>: <ticket-title>`. Record its SHA and tree. It is the recorded checkpoint for the rest of the review, like a checkpoint after a hardener repair. Never push it.
-5. **Notify.** Tell the developer in one sentence per fix, for example: `Auto-fixed naming: renamed _row_parser to _parse_row in src/jobs/runner.py (functions are snake_case verb phrases, COMPANY_STANDARDS).` It is a notice, not a question; do not wait for an answer. Write it as its own message right after the checkpoint commit succeeds, in the same turn that launches the re-review sub-agents and before those tool calls: the text of that turn is the notice, not "Verified, creating the checkpoint" (that text comes before the commit and is not the notice). Never skip it, and the final report does not replace it. The final report lists the fixes again (step 8, see Report).
-6. **Re-review.**
-   - **Naming findings were the only blocking findings:** re-run both axes (Process step 6) on the complete ticket diff, from the original ticket base to the new checkpoint. Then continue normally: hardening (step 7) and aggregation (step 8).
-   - **Other blocking findings remain:** do not re-review. The review is failed with the remaining findings. The next developer-invoked review covers the renames.
-7. **A naming finding remains.** Any naming finding in the re-review, the same one or a new one, is an ordinary blocking finding: the review fails and lists it for the developer. There is no second automatic cycle.
+   **Failed cycle.** If verification fails or `code2b-implement` stopped after editing, the cycle has failed as a whole: create no checkpoint, leave the changes uncommitted, report the review as **failed** with the reason, and ask `### **Discard the automatic rename changes in <files>?**`, where `<files>` is every path the task changed: the listed files, any file outside the list, and both paths of every move. Yes → restore exactly those paths to the checkpoint (`git restore --source=<checkpoint-sha> --staged --worktree -- <paths>`) and delete the untracked targets of moves. No → leave them. Either way the review stays failed and the naming findings stay blocking. Never discard without the developer's answer. Do not keep part of the result: never offer to discard only the out-of-scope files and keep the correct renames. Do not run Spec or hardening. Say "failed", not "paused". The same rule is inline in `SKILL.md` step 6a. The next developer-invoked review starts over.
+6. **Checkpoint and notice.**
+   - Create a new checkpoint commit under Process step 1 rules: only the renamed and moved paths; never a handoff file, `.code2b/` or a mutation history. Its message has its own imperative subject: `<ticket-id>: Rename <n> identifiers to match naming rules` (`identifier` for one), then a body that lists the renames. Record its SHA and tree. It is the recorded checkpoint for the rest of the review. Never push it.
+   - **Notice.** Tell the developer with the rename table (section 4). It is a notice, not a question; do not wait for an answer. Write it as its own message right after the checkpoint commit succeeds, in the same turn that launches the next sub-agents and before those tool calls. The text "Verified, creating the checkpoint" comes before the commit and is not the notice. Never skip it; the final report does not replace it. A second cycle sends a second notice with its own table.
+7. **Standards re-check and Spec in parallel**, on the complete ticket diff from the original ticket base to the latest checkpoint. When no cycle changed the code, Spec runs alone, on the first checkpoint: the Standards report from step 1 stands. Before hardening, Spec runs here exactly once.
+   - **New naming findings** in the re-check: run the second cycle (section 2) for them, steps 2 to 6. Then go to step 8.
+   - Otherwise continue with hardening (Process step 7) and aggregation (step 8).
+8. **After a second cycle,** run only the Standards axis again on the complete ticket diff. The Spec result of step 7 still applies: a rename verified by the word diff changes no behavior, and the ticket-named guard (section 1.1, item 4) keeps every identifier the Spec names out of the cycle. Then continue with hardening and aggregation.
+9. **A naming finding remains.** A third-pass finding, a skipped row, a declined persisted name or a finding that was never eligible is an ordinary blocking finding: the review fails and lists it as an exact rename.
+
+**Other failure paths:**
+
+| Event | Result |
+| --- | --- |
+| Checks fail before the cycle (Process step 5) | No cycle. Standards and Spec still report, and the review fails on the checks. |
+| Checkpoint commit of a cycle fails | Stop, as in Process step 1. The renames stay uncommitted. The developer creates the checkpoint with the cycle's subject; after verifying it, the review resumes at flow step 7 (or 8). |
+| Spec fails after a successful cycle | The review fails with the Spec findings. The renames stay in their checkpoint. |
 
 ## 4. Report
 
-- **Step 8 output:** an "Automatic naming fixes" list: per fix, the finding ID, file, `old → new`, the cited rule and the checkpoint SHA that contains it; `None` when no cycle ran. A cycle that failed verification is listed with its reason and the developer's discard answer.
-- **Failed review:** every remaining naming correction, including findings that were never eligible (exported symbols, package names), is listed as an exact `old → new` rename, so the developer can hand it to `code2b-implement` in one step.
-- **Full success:** the change-log entry request at Approve names the naming items by their handoff indexes, like every other item, and "Problems encountered" names the automatic naming fixes, so `code2b-polish` can see recurring naming problems.
+**The rename table.** One row per rename. A file move that follows a symbol rename gets its own row. The heading line names the checkpoint and the cited rules:
+
+```markdown
+Auto-fixed naming (checkpoint a1b2c3d, rules: CODING_STANDARDS Naming; COMPANY_STANDARDS Go Files):
+
+| Kind | File | Old name | New name |
+| --- | --- | --- | --- |
+| function | src/format.js | currencyCodeValidator | validateCurrencyCode |
+| local variable | src/format.js | currency_pattern | currencyPattern |
+| exported function | internal/handler/startjob.go | JobStarter | StartJob |
+| file | internal/handler/jobstarter.go | jobstarter.go | startjob.go |
+```
+
+Kind values: `local variable`, `parameter`, `function`, `method`, `type`, `constant`, `exported <kind>`, `test`, `package`, `module`, `file`, `directory`, and `persisted <kind>` for names the developer approved (section 1.4).
+
+- **Notice** (flow step 6): the table above.
+- **Step 8 output:** an "Automatic naming fixes" section: the same table with a `Finding` column added, one table per cycle. Below it: skipped rows with their reasons, declined persisted names, and a failed cycle with its reason and the developer's discard answer. `None` when no cycle ran.
+- **Pre-existing naming (non-blocking):** each pre-existing name with its file, the cited rule and the proposed new name, or `None`.
+- **Failed review:** every remaining naming correction, including findings that were never eligible, is listed as an exact `old → new` rename, so the developer can hand it to `code2b-implement` in one step.
+- **Full success:** the change-log entry request at Approve names the naming items by their handoff indexes, like every other item, and "Problems encountered" names the automatic naming fixes as `old → new; …`, so `code2b-polish` can see recurring naming problems. The entry gets no table.

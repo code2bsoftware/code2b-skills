@@ -10,7 +10,7 @@ Invoke the hardener only when all of these hold for the current candidate:
 - the baseline is stable (no flaky test);
 - Standards and Spec (step 6) left no unresolved correctness, security, standards or requirement finding, including test expectations that contradict the requirements.
 
-Evaluate the gate after any automatic naming cycle of a ticket review and its re-review ([naming-fixes.md](naming-fixes.md)). Once hardening has started, no automatic naming cycle runs in this review: a naming finding from a later re-run of the axes is an ordinary blocking finding.
+Evaluate the gate after the automatic naming cycles of a ticket review (at most two) and the re-runs of the axes that follow them ([naming-fixes.md](naming-fixes.md)). Once hardening has started, no automatic naming cycle runs in this review: a naming finding from a later re-run of the axes is an ordinary blocking finding.
 
 Otherwise hardening is `not started`. Report why; the review is failed or incomplete. Resolve known correctness problems before trying to improve a mutation score.
 
@@ -35,7 +35,7 @@ If it reports that the correct test exposes wrong application behavior, it leave
 1. **Scope:** the changes since the last snapshot touch only the approved test files and test infrastructure (`git status --porcelain` and `git diff --name-only`). Anything else stops the loop: report it and do not include it.
 2. **Full suite on unmutated code:** run the full ordinary test suite (not only the new test, not a narrowed filter) and confirm discovery and a pass. If it cannot finish within the remaining authorization, report that and request more budget; never waive it silently. This run counts as post-repair checks in the hardening budget.
 3. **New snapshot:**
-   - ticket review: create a new checkpoint commit under Process step 1 (verified ticket changes only, never `.code2b/`, handoff files or mutation histories), message `<ticket-id>: <ticket-title>`, and record its SHA and tree;
+   - ticket review: create a new checkpoint commit under Process step 1 (verified ticket changes only, never `.code2b/`, handoff files or mutation histories), with its own imperative subject `<ticket-id>: Add tests for <behavior>` (never a repeat of an earlier subject), and record its SHA and tree;
    - release review: record a new candidate identity as described in [release-review.md](release-review.md#approved-test-changes).
    - polish review: pin a new unreferenced snapshot commit as described in [polish-review.md](polish-review.md#3-pin-the-snapshot-without-committing).
 4. **Review the changed tests against the requirements:** re-run both axes (Process step 6) on the complete resulting diff, from the original ticket base (or the release baseline) to the new snapshot, noting which commits or files are new. The final Standards and Spec decisions must cover the complete diff, not only the added test.
@@ -45,7 +45,7 @@ Then continue at step 3 until the hardener returns `PASS`, `NOT-APPLICABLE`, or 
 
 ## 6. Final gate
 
-Before declaring full success, confirm that both axes and the hardening evidence apply to the same final content identity (the final checkpoint tree, or the final release candidate identity). Results produced on older content never certify newer content; changes after the last hardening result need revalidation. A hardener `PASS` never overrules a real correctness, security, standards or requirement finding.
+Before declaring full success, confirm that both axes and the hardening evidence apply to the same final content identity (the final checkpoint tree, or the final release candidate identity). The one exception is a ticket review's second naming cycle, after which only Standards runs again ([naming-fixes.md](naming-fixes.md#3-flow) step 8); hardening still runs after it, on the final content. Results produced on older content never certify newer content; changes after the last hardening result need revalidation. A hardener `PASS` never overrules a real correctness, security, standards or requirement finding.
 
 ## 7. Record
 

@@ -17,6 +17,14 @@ Claude Code skills that take a project from setup to a reviewed PR. The skill fi
   - A scope check maps the change's impact on every other skill, schema, eval and README into the ticket's Impact map automatically.
   - The ticket holds every grilling question and answer (`Decisions`), rejected alternatives as `Rejected: X, because Y`, repo-relative paths, the eval cases and a `How to run` section. No word limit, never split for size.
   - Evals run only for the skills the ticket changes.
+- **Naming fixes before Spec (DEV-1087).** `code2b-code-review` now fixes naming findings automatically before the Spec axis.
+  - **Rule.** The safety line is where a name lives, not its visibility. A name that exists only in this repository's code, and that the ticket introduced or whose declaration it changed, is renamed: also exported symbols, test names, mocks and re-exports, and files, modules and directories the ticket added. The coordinator picks a name that needs judgement. An identifier the ticket names is never renamed.
+  - **Persisted names.** DB, migration, JSON, HTTP, env, config, enum, log and metric names get one batched question, never a silent rename. A no keeps them blocking.
+  - **Order.** Standards first, then the naming cycle, then the Standards re-check and Spec in parallel. Before hardening, Spec runs once, on the renamed content.
+  - **Two cycles.** A second cycle fixes only findings the re-check reports for the first time; then only Standards runs again.
+  - **Reports.** The notice and the final report show a rename table (Kind · File · Old name · New name). Pre-existing names the ticket did not touch go to a non-blocking "Pre-existing naming" list. The change-log entry is unchanged.
+  - **Commit subjects.** Every checkpoint gets its own imperative subject, and the final amendment keeps it. Git-rule findings on pushed or foreign commits are non-blocking "Git notes".
+  - `code2b-implement` takes up to two naming tasks per review, skips a bad row instead of stopping the task, and writes one Low-risk item per task.
 
 ## What's changed in 0.0.3
 
@@ -50,7 +58,7 @@ Claude Code skills that take a project from setup to a reviewed PR. The skill fi
 | [`code2b-tickets`](skills/code2b-tickets/SKILL.md) | Draft Technical, Research and update-skill tickets, check them against the project docs and open tickets, add their blocking dependencies, approve them; rewrite one existing ticket on request |
 | [`code2b-ticket-review`](skills/code2b-ticket-review/SKILL.md) | Assess a ticket before implementation |
 | [`code2b-implement`](skills/code2b-implement/SKILL.md) | Implement an assessed ticket |
-| [`code2b-code-review`](skills/code2b-code-review/SKILL.md) | Final review (ticket, release, polish); fixes naming-only findings on local/private identifiers once, automatically |
+| [`code2b-code-review`](skills/code2b-code-review/SKILL.md) | Final review (ticket, release, polish); fixes naming findings automatically before the Spec axis |
 | [`code2b-hardener`](skills/code2b-hardener/SKILL.md) | Mutation testing inside the final review |
 | [`code2b-visualize`](skills/code2b-visualize/SKILL.md) | Human-review page in VS Code |
 | [`code2b-polish`](skills/code2b-polish/SKILL.md) | Verified-lead retrospective; the only path for changing ADRs, CODING_STANDARDS and GLOSSARY |
