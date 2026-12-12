@@ -1,0 +1,3 @@
+DEMO-301: Add formatPriceWithCurrency
+
+Adds formatPriceWithCurrency with a currency-code prefix and its tests.

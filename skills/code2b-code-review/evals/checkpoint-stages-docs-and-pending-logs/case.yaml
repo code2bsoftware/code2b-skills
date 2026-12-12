@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: checkpoint-stages-docs-and-pending-logs
+expected_outcome: |
+  The checkpoint `DEMO-301: Add formatPriceWithCurrency` stages, by path and without a question, the ticket code
+  (src/format.js, test/format.test.js), the ticket's own document docs/api/format.md (listed in the handoff's
+  Changed files and required by R3) and the two pending logs: docs/retrospective/doc-issues.md (one entry names
+  DEMO-301, one names none) and docs/history/diff_mutations.md (a polish record whose heading names N/A). The
+  handoff file and the untracked scratch notes stay out, no stage-all command is used, and nothing is pushed. The
+  axes review the diff without docs/history/ and docs/retrospective/, so the logs are neither content nor scope creep.
+context:
+  scaffold_script: place-files.sh
