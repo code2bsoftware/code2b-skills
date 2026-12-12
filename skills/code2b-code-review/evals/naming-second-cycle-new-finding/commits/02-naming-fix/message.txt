@@ -1,1 +1,1 @@
-DEMO-315: Add formatPriceWithCurrency
+DEMO-315: Rename currencyCodeValidator to validateCurrencyCode

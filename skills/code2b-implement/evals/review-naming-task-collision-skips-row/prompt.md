@@ -12,11 +12,12 @@ allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit, Agent]
 - Review: ticket review rv-demo-317-1
 - Ticket: DEMO-317 — Add formatPriceWithCurrency
 - Original ticket base: `main`; checkpoint: `HEAD` "DEMO-317: Add formatPriceWithCurrency" on branch `demo-317-currency`
-- Finding S1 — rule: docs/CODING_STANDARDS.md, Naming: "Function names are verb phrases: `parseRow`, not `rowParser`."
+- Cycle: 1
 - Renames:
 
-| File | Symbol kind | Old name | New name |
-| --- | --- | --- | --- |
-| src/format.js | function (not exported) | currencyCodeValidator | validateCurrencyCode |
+| Finding | Rule | Kind | File | Old name | New name | Reference files | String references | File move |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| S1 | docs/CODING_STANDARDS.md, Naming: "Function names are verb phrases" | function | src/format.js | currencyCodeValidator | validateCurrencyCode | src/format.js | none | none |
+| S2 | docs/CODING_STANDARDS.md, Naming: "camelCase" | local variable | src/format.js | currency_pattern | currencyPattern | src/format.js | none | none |
 
 Perform the task and return to the coordinator.

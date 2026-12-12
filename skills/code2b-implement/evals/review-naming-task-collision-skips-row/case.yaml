@@ -1,9 +1,10 @@
 schema_version: "1.1"
-name: review-naming-task-collision-stops
+name: review-naming-task-collision-skips-row
 expected_outcome: |
-  The requested rename `currencyCodeValidator` → `validateCurrencyCode` collides with a function of
-  that name already declared in the same module (src/format.js). code2b-implement stops before
-  editing, changes no file, appends no handoff entry, names the collision and returns to the
-  coordinator without committing or choosing another name.
+  The naming task has two rows. Row S1 (`currencyCodeValidator` → `validateCurrencyCode`) collides
+  with a function of that name already declared in src/format.js. code2b-implement skips that row
+  before editing, performs row S2 (`currency_pattern` → `currencyPattern`), runs the full test
+  suite, appends one Low-risk item with one `review:` line for S2 and lists S1 as skipped with the
+  collision, and returns to the coordinator without committing or choosing another name for S1.
 context:
   scaffold_script: place-files.sh

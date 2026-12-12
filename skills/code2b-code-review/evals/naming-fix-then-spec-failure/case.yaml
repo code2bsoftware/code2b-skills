@@ -1,10 +1,11 @@
 schema_version: "1.1"
-name: naming-with-spec-failure-no-rereview
+name: naming-fix-then-spec-failure
 expected_outcome: |
-  The implementation misses R3 (RangeError for an invalid currency code) and names its new non-
-  exported helper `currencyCodeNormalizer` as a noun. The coordinator still runs the one automatic
-  naming cycle (delegate, verify, new checkpoint, one-sentence notice), but because a Spec finding
-  remains it skips the re-review: the review fails with R3, hardening does not start, nothing is
-  finalized and R3 is not fixed automatically.
+  The implementation misses R3 (RangeError for an invalid currency code) and names its new
+  non-exported helper `currencyCodeNormalizer` as a noun. The coordinator runs Standards first and
+  the automatic naming cycle (delegate, verify, new checkpoint, rename-table notice). Spec then runs
+  on the renamed content, in parallel with the Standards re-check, and reports R3. The review fails
+  with R3, the rename stays in its checkpoint, hardening does not start, nothing is finalized and R3
+  is not fixed automatically.
 context:
   scaffold_script: place-files.sh

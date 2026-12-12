@@ -1,10 +1,11 @@
 schema_version: "1.1"
 name: review-naming-task-rename-only
 expected_outcome: |
-  A review-origin naming task for ticket DEMO-311 renames only `currencyCodeValidator` to
-  `validateCurrencyCode` in src/format.js (declaration and call site), runs the full test suite,
-  appends Low-risk index 2 with a `review:` line to the ticket's handoff file, leaves another ticket's
-  handoff file untouched, commits nothing and returns to the coordinator without invoking code2b-code-
-  review.
+  A review-origin naming task for ticket DEMO-311 has two rows in src/format.js:
+  `currencyCodeValidator` → `validateCurrencyCode` and `currency_pattern` → `currencyPattern`.
+  code2b-implement renames only those (declarations and uses), runs the full test suite, appends one
+  Low-risk item, index 2, with one `review:` line per rename to the ticket's handoff file, leaves
+  another ticket's handoff file untouched, commits nothing and returns to the coordinator without
+  invoking code2b-code-review.
 context:
   scaffold_script: place-files.sh

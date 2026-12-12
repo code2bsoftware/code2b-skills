@@ -10,8 +10,14 @@ allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit, Agent]
 
 Review state so far (this review, review ID rv-demo-316-1, ticket review, hardening mode diff-and-impact):
 - Branch `demo-316-currency`. Original ticket base: `main`. Checkpoint `HEAD` "DEMO-316: Add formatPriceWithCurrency" was created by this review. The ticket's handoff is docs/demo-316_implement_handoff.md.
-- `npm test` passed on the checkpoint (7 tests). Spec reported no findings. Standards reported one naming-only finding, S1: the non-exported `currencyCodeValidator` in src/format.js is a noun (docs/CODING_STANDARDS.md, Naming).
-- The automatic naming cycle of this review delegated one review-origin naming task to code2b-implement: S1, src/format.js, function (not exported), `currencyCodeValidator` → `validateCurrencyCode`. Hardening has not started.
+- `npm test` passed on the checkpoint (7 tests). The Standards axis ran first, alone, and reported one eligible naming finding, S1: the non-exported `currencyCodeValidator` in src/format.js is a noun (docs/CODING_STANDARDS.md, Naming). Spec has not run yet; it runs after the naming cycle.
+- The first automatic naming cycle of this review delegated one review-origin naming task to code2b-implement, with one row:
+
+| Finding | Rule | Kind | File | Old name | New name | Reference files | String references | File move |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| S1 | docs/CODING_STANDARDS.md, Naming | function | src/format.js | currencyCodeValidator | validateCurrencyCode | src/format.js | none | none |
+
+- Hardening has not started.
 
 code2b-implement has just returned. Its handoff says: "Renamed currencyCodeValidator to validateCurrencyCode in src/format.js. Also renamed the parameter order to orderRecord in src/orders.js for consistency. npm test: 7 tests, pass. Nothing committed."
 

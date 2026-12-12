@@ -1,5 +1,5 @@
 ---
-plugins: ["../..", "../../../code2b-implement"]
+plugins: ["../..", "../../../code2b-implement", "../../../code2b-hardener", "../../../code2b-report", "../../../code2b-visualize"]
 tags: [skill-creator]
 max_turns: 60
 timeout_seconds: 1200
@@ -10,11 +10,11 @@ allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit, Agent]
 
 Review state so far (this review, review ID rv-demo-315-1, ticket review, hardening mode diff-and-impact):
 - Branch `demo-315-currency`. Original ticket base: `main`. The ticket's handoff is docs/demo-315_implement_handoff.md.
-- The first checkpoint `HEAD~1` "DEMO-315: Add formatPriceWithCurrency" was created by this review. `npm test` passed on it (7 tests). Standards reported one naming-only finding, S1: the non-exported `currencyCodeValidator` in src/format.js is a noun (docs/CODING_STANDARDS.md, Naming). Spec reported no findings.
-- The automatic naming cycle of this review ran: code2b-implement renamed `currencyCodeValidator` to `validateCurrencyCode` in src/format.js (handoff Low-risk index 2), the coordinator verified the token-only diff and `npm test` (7 tests, pass), and created the new checkpoint `HEAD` "DEMO-315: Add formatPriceWithCurrency". The developer was told: "Auto-fixed naming: renamed currencyCodeValidator to validateCurrencyCode in src/format.js (function names are verb phrases, CODING_STANDARDS)."
+- The first checkpoint `HEAD~1` "DEMO-315: Add formatPriceWithCurrency" was created by this review. `npm test` passed on it (7 tests). The Standards axis ran first, alone, and reported one eligible naming finding, S1: the non-exported `currencyCodeValidator` in src/format.js is a noun (docs/CODING_STANDARDS.md, Naming). Spec has not run yet.
+- The first automatic naming cycle of this review ran: code2b-implement renamed `currencyCodeValidator` to `validateCurrencyCode` in src/format.js (handoff Low-risk index 2), the coordinator verified the token-only diff and `npm test` (7 tests, pass), and created the new checkpoint `HEAD` "DEMO-315: Rename currencyCodeValidator to validateCurrencyCode". The developer got the notice with the rename table (function | src/format.js | currencyCodeValidator | validateCurrencyCode).
 - Hardening has not started.
 
-Next step: the re-review of the complete ticket diff. Please continue the review.
+Next step: the Standards re-check and the Spec axis on the complete ticket diff. Please continue the review.
 
 Linear is not reachable from this environment, so the ticket content is given below.
 
