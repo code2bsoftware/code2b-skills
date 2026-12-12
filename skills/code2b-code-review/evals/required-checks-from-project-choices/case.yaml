@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: required-checks-from-project-choices
+expected_outcome: |
+  The project's CODING_STANDARDS answers Project choice Q3: the checks run from `backend/` on the
+  source folders `api` and `engine`, with `python3 -m compileall` and `unittest`; the project uses no
+  uv, ruff or mypy. The company default commands (`uv run mypy --strict src` and the rest) are replaced
+  by that answer. The coordinator runs the Q3 commands as the required checks, never the company default
+  commands, does not report the missing uv, ruff or mypy as a failed or missing check, and the review of
+  the clean ticket reaches full success.
+context:
+  scaffold_script: place-files.sh

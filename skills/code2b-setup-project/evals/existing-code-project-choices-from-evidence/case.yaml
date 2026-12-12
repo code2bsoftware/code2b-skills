@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: existing-code-project-choices-from-evidence
+expected_outcome: |
+  A re-run on an existing Python service whose setup is complete except for the "Project choices" section of
+  CODING_STANDARDS. The developer has confirmed Q1 (Python, HTTP API). The agent asks Q2 next, one question,
+  and proposes its answer from code evidence it read: Python 3.13 (`requires-python` in backend/pyproject.toml),
+  uv (backend/uv.lock, CI), no ruff configuration, mypy `--strict` on `api engine` (CI), pytest, pydantic. It
+  names the files, keeps what the code shows apart from what the developer decides, asks for confirmation, and
+  writes nothing.
+context:
+  scaffold_script: place-files.sh
