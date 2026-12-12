@@ -208,8 +208,12 @@ class Version(unittest.TestCase):
         self.assertEqual(match.group(1), self.company_version())
 
     def test_the_approved_source_of_the_outdated_eval_is_the_company_file(self) -> None:
+        # The eval's approved source is the company file as released: without the rule owners'
+        # TODO(owner) drafting comments, which would make the "approved" file say it is a draft.
         approved = EVALS / OUTDATED_CASE / "approved" / "COMPANY_STANDARDS.md"
-        self.assertEqual(read(approved), read(COMPANY))
+        released = re.sub(r"^<!-- TODO\(owner\):.*?-->\n\n", "", read(COMPANY), flags=re.M)
+        self.assertNotIn("TODO(owner)", read(approved))
+        self.assertEqual(read(approved), released)
 
     def test_setup_fixture_copies_carry_the_current_version(self) -> None:
         version = self.company_version()

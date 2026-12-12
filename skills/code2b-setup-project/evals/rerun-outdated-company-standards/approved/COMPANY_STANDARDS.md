@@ -2,8 +2,6 @@
 
 Version: 2026-12-12
 
-<!-- TODO(owner): draft version, not yet approved by both rule owners. On approval, set the release date here and the same value in code2b-setup-project Step 4 ("Current company version"). -->
-
 Company-wide rules for writing code at Code2b. Every repository keeps this file at `docs/COMPANY_STANDARDS.md`. AI coding agents and human engineers follow it when writing backend code, database schema, HTTP APIs, frontend code, and Git history.
 
 Source: https://dev.code2b.co/local/engineering/naming-conventions
@@ -20,8 +18,6 @@ Source: https://dev.code2b.co/local/engineering/naming-conventions
 ## Company destinations
 
 - skill-issues Slack channel: `skill-issues`
-
-<!-- TODO(owner): confirm the Slack channel name above; the research gives no default. -->
 
 ## General principles
 

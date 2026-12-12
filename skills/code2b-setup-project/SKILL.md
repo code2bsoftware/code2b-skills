@@ -156,6 +156,7 @@ Also check each recorded lead's identity line (see "Lead identity"), the CodeRab
 
 - **If something is missing:** offer only the items that are missing, incomplete, outdated, or verified as not working. Do not regenerate complete documents, re-import a COMPANY_STANDARDS copy that is at the current version, ask a Project choices question the section already answers, or recreate working integrations or channels.
 - **If everything is in place:** if every required item is complete and working, report that no setup changes are needed and perform no writes.
+- **Unverifiable dependencies do not hold back other items.** A Linear/Slack MCP integration, a lead identity or `code2b-report` that cannot be verified in this session is reported as unverified, and setup stays incomplete (Step 5, "Partial completion"). Still present every other item this step found, mandatory or optional, each as its own approval item with its exact change (for example the exact `.gitignore` or `.gitattributes` lines, or the CodeRabbit path filters), not as a question whether to propose it.
 
 ## Step 1a: Intake
 
