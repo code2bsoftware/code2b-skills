@@ -1,13 +1,13 @@
 ---
 name: code2b-setup-project
-description: Set up or re-check a repository for the Code2b custom-skill workflow. It fills missing project docs through a developer interview (ADRs, glossary, coding standards), imports the approved company standards, verifies Linear/Slack MCP integrations and the identities of the project's lead developers, migrates old log layouts, and maintains the "Code2b workflow" section of the root CLAUDE.md. Once setup is complete, it offers to hand the session to code2b-tickets. Use it whenever a repository needs Code2b setup, whenever docs/ or a required project document is missing, empty or unusable, whenever the CLAUDE.md workflow section says mandatory setup is incomplete, or whenever the developer wants to re-run, re-verify or repair project setup, reporting destinations, the log layout or the recorded leads (adding, removing or replacing a lead). Also use it as the reference for the shared contract that all Code2b custom skills follow. Do not use it to assess the risk of a specific ticket; that belongs to code2b-ticket-review.
+description: Set up or re-check a repository for the Code2b custom-skill workflow. It fills missing project docs through a developer interview (ADRs, glossary, coding standards), asks the 12 Project choices questions and records the answers in CODING_STANDARDS, imports the approved company standards and re-imports them when the project's copy is an older version, verifies Linear/Slack MCP integrations and the identities of the project's lead developers, migrates old log layouts, and maintains the "Code2b workflow" section of the root CLAUDE.md. Once setup is complete, it offers to hand the session to code2b-tickets. Use it whenever a repository needs Code2b setup, whenever docs/ or a required project document is missing, empty or unusable, whenever the CLAUDE.md workflow section says mandatory setup is incomplete, or whenever the developer wants to re-run, re-verify or repair project setup, reporting destinations, the log layout or the recorded leads (adding, removing or replacing a lead). Also use it as the reference for the shared contract that all Code2b custom skills follow. Do not use it to assess the risk of a specific ticket; that belongs to code2b-ticket-review.
 ---
 
 # code2b-setup-project
 
 This skill prepares a repository for the Code2b custom-skill workflow. It sets up three things:
 
-- **Project documentation**: ADRs, GLOSSARY and CODING_STANDARDS, plus an imported COMPANY_STANDARDS copy.
+- **Project documentation**: ADRs, GLOSSARY and CODING_STANDARDS with its "Project choices" answers, plus an imported COMPANY_STANDARDS copy at the current company version.
 - **Reporting configuration**: the Linear/Slack integrations and the project log layout (`docs/history/`, `docs/retrospective/`).
 - **Shared operating rules**: the contract that every custom skill follows (see "Shared contract for custom skills" below).
 
@@ -102,7 +102,7 @@ Every project document setup writes or changes in `docs/` is written **in Englis
 
 - ADRs in `docs/adr/` (and package-level `*/docs/adr/`);
 - `docs/GLOSSARY.md` (or its glossary map);
-- `docs/CODING_STANDARDS.md`, including its "Integrations" and "Mutation testing" sections.
+- `docs/CODING_STANDARDS.md`, including its "Integrations", "Mutation testing" and "Project choices" sections.
 
 How:
 
@@ -134,8 +134,9 @@ Run this step on every invocation, including first runs and re-runs. Before you 
 - project ADR documentation in `docs/adr/` (and package-level `*/docs/adr/`, if present)
 - `docs/GLOSSARY.md` (or its glossary map)
 - `docs/CODING_STANDARDS.md`
-- the imported `docs/COMPANY_STANDARDS.md` copy
-- the root `CLAUDE.md` entry point with its managed "Code2b workflow" section, including at least one lead developer's name. Accept one or more leads: one `Lead developer:` line per lead, each followed by its `Lead identity:` line once verified; a single-lead record in the old two-line form is valid as it is. Compare the section with the Step 7 template: a bullet that is missing or says less than the template (for example a "Final review" bullet without the automatic naming fixes, or a "Retrospective" bullet that does not name the company rule owners) makes the section outdated, and Step 7 updates it in place
+- the imported `docs/COMPANY_STANDARDS.md` copy, at the current company version: its `Version:` line equals the "Current company version" in Step 4. A copy without a `Version:` line, or with another value, is outdated (Step 4, "Outdated copy")
+- the "Project choices" section of `docs/CODING_STANDARDS.md` answers every question from Q1 to Q12 ([references/project-choices.md](references/project-choices.md), "Checking a project's section"); a question of a stack the project does not use may say `not used`. A missing or incomplete section is completed in Step 3a
+- the root `CLAUDE.md` entry point with its managed "Code2b workflow" section, including at least one lead developer's name. Accept one or more leads: one `Lead developer:` line per lead, each followed by its `Lead identity:` line once verified; a single-lead record in the old two-line form is valid as it is. Compare the section with the Step 7 template: a bullet that is missing or says less than the template (for example a "Final review" bullet without the automatic naming fixes, a "Retrospective" bullet that does not name the company rule owners, or no "Project choices" bullet) makes the section outdated, and Step 7 updates it in place
 - the project name and the verified Linear project (name, stable ID and URL) and team in the "Integrations" section of `docs/CODING_STANDARDS.md`
 - any required Linear project resources
 - the project log layout: no legacy log files in `docs/log/` or `docs/logs/`, and no documentation-issues Canvas left unmigrated (Step 8a)
@@ -153,7 +154,7 @@ Also check each recorded lead's identity line (see "Lead identity"), the CodeRab
 
 **Act on the result:**
 
-- **If something is missing:** offer only the items that are missing, incomplete, outdated, or verified as not working. Do not regenerate complete documents, re-import an existing valid COMPANY_STANDARDS copy, or recreate working integrations or channels.
+- **If something is missing:** offer only the items that are missing, incomplete, outdated, or verified as not working. Do not regenerate complete documents, re-import a COMPANY_STANDARDS copy that is at the current version, ask a Project choices question the section already answers, or recreate working integrations or channels.
 - **If everything is in place:** if every required item is complete and working, report that no setup changes are needed and perform no writes.
 
 ## Step 1a: Intake
@@ -223,11 +224,15 @@ Missing integrations stay explicit dependencies; never treat them as successful 
 
 Use the answers to propose project ADRs, GLOSSARY and CODING_STANDARDS. For a fresh project, the interview establishes future intent. Elicit intended decisions; do not invent an implementation.
 
+The interview ends with the Project choices questions Q1 to Q12 (Step 3a), asked as a new project: Q1 first, then only the questions of the stacks it names.
+
 ### Missing or incomplete documentation, with application code (existing project)
 
 1. **Gather code evidence.** Inspect the existing code, and pass the relevant structure, patterns, dependencies and evidence to the same interview skill.
 2. **Supply an existing-project prompt.** Ask targeted questions about the implementation, its rationale, unclear domain concepts, and legacy constraints, while respecting existing documents.
 3. **Confirm integration details.** Use the project name, Linear project and team, and MCP status from the intake.
+
+The interview ends with the Project choices questions Q1 to Q12 (Step 3a), asked as an existing project: each answer is proposed from code evidence and confirmed by the developer.
 
 For existing code, the interview establishes observed behavior and confirmed intent:
 
@@ -246,20 +251,54 @@ Complete the missing information through the interview before you propose the do
 
 - **Style.** Draft every file per "Writing project documents" (English, `i-have-adhd` invoked first).
 - **Approval.** Present the proposed files, and get developer approval for each one before you write it.
-- **Existing documents.** Setup writes a required document only when it is missing or unusable: its first creation (shared contract item 10). An existing usable document stays as it is; a gap in it is a documentation issue for a verified lead's `code2b-polish` run.
+- **Existing documents.** Setup writes a required document only when it is missing or unusable: its first creation (shared contract item 10). An existing usable document stays as it is; a gap in it is a documentation issue for a verified lead's `code2b-polish` run. The one exception is a missing or incomplete "Project choices" section (Step 3a).
+- **Project choices in a new CODING_STANDARDS.** A CODING_STANDARDS created here includes the "Project choices" section with the confirmed answers, as part of the same approved item.
 - **No filler.** Do not invent ADRs or conventions just to fill a directory.
+
+## Step 3a: Project choices
+
+Rules that fix a project-dependent value are marked *Default (project choice Qn)* in COMPANY_STANDARDS. The project records its answers in the "Project choices" section of `docs/CODING_STANDARDS.md`. The questions, their defaults, what to look for in existing code, and the section template are in [references/project-choices.md](references/project-choices.md).
+
+**When.** On every run where Step 1 found the section missing or incomplete:
+
+- inside the documentation interview, when Step 2 runs (its last part);
+- on its own, after Step 2 would otherwise be skipped (every required document exists and is usable), for example on a re-run of an existing project or after a re-import of a newer company version that added a question.
+
+**How.**
+
+1. Ask the questions as written, one at a time, in order, each with its default answer shown. Ask only the questions the section does not answer yet; never ask an answered question again.
+2. **New project:** ask Q1 first; record `not used` without asking for the questions of stacks Q1 did not name.
+3. **Existing project:** before each question, read the code its "Existing project" line names, propose the answer the code shows with the files as evidence, and ask the developer to confirm or correct it. When the code matches the company default, propose `default`; for a stack Q1 does not name, propose `not used`.
+4. The developer may answer `default`. Never invent an answer the developer did not confirm.
+
+**Write.**
+
+- **Missing answers only.** Setup writes the section, or adds the missing bullets to it, with the developer's approval, as its own approval item, like the "Integrations" section. The preview shows the exact bullets. The text is English and written with `i-have-adhd` ("Writing project documents"), in the template's shape.
+- **A first creation of CODING_STANDARDS** (Step 3) carries the section in the same approved item.
+- **Never change an existing answer.** An answered question is a project rule. When the developer wants another answer, say that a verified lead changes it through `code2b-polish` (shared contract item 10), and leave the answer as it is.
+- **Never edit COMPANY_STANDARDS.** Answers are project rules in CODING_STANDARDS, never edits to the company copy (Step 4, "Copy, never author").
+
+**Redundant overrides.** When the section is written, or after a re-import of a newer company version (Step 4), check CODING_STANDARDS for rules that only restate an answer, or only exempt untouched existing code (now covered by the COMPANY_STANDARDS scope rule, "How agents use this file" rule 5), such as entries of a "Deviations" list. Show each one with the answer or rule that covers it. Setup does not remove them: with the developer's approval, report them as one documentation issue through `code2b-report` (action 4), so that a verified lead's `code2b-polish` run can propose removing them.
+
+Until every question is answered, setup is not complete. Meanwhile the company default applies to an unanswered question.
 
 ## Step 4: Import COMPANY_STANDARDS
 
-After the project-documentation step, if `docs/COMPANY_STANDARDS.md` does not exist, offer the developer two ways to import the approved copy and let them choose:
+**Current company version: `2026-12-12`.** The approved COMPANY_STANDARDS carries this value in its `Version:` line. Change this value only together with a new approved company version, in this skills repository.
 
-1. **The developer places the file.** The developer copies the approved COMPANY_STANDARDS.md into `docs/COMPANY_STANDARDS.md` themselves. When they say it is done, verify that the file exists and is non-empty.
-2. **The harness copies the file from a location.** The developer gives the location of the approved file: a local path on their computer, or a cloud location (for example a URL or a file in a connected drive). Read the source with the tools available in this session (file access for a local path; an authenticated connector for a private cloud location; a fetch only for a public URL). Show the developer the source, the target `docs/COMPANY_STANDARDS.md`, and the start of the content, get approval, then write the content **verbatim**: no edits, summaries or reformatting. After writing, verify that the target matches the source.
+After the project-documentation step, if `docs/COMPANY_STANDARDS.md` does not exist, or exists but is outdated (Step 1), offer the developer two ways to import the approved copy and let them choose:
 
-If the source cannot be read (missing file, no access, no connector for that cloud service), say exactly what failed and offer option 1. Never reconstruct the content from memory, a partial read, or another document. Setup is not complete until `docs/COMPANY_STANDARDS.md` is in place; re-check it on the next run.
+1. **The developer places the file.** The developer copies the approved COMPANY_STANDARDS.md into `docs/COMPANY_STANDARDS.md` themselves. When they say it is done, verify that the file exists, is non-empty, and has the current `Version:` line.
+2. **The harness copies the file from a location.** The developer gives the location of the approved file: a local path on their computer, or a cloud location (for example a URL or a file in a connected drive). Read the source with the tools available in this session (file access for a local path; an authenticated connector for a private cloud location; a fetch only for a public URL). Show the developer the source, the target `docs/COMPANY_STANDARDS.md`, the source's `Version:` line, and the start of the content, get approval, then write the content **verbatim**: no edits, summaries or reformatting. After writing, verify that the target matches the source.
 
-- **Copy, never author.** Generating company rules from the interview or inferring them from code is never an import. COMPANY_STANDARDS comes only from the approved source.
-- **Existing copy.** If the copy already exists, preserve it instead of overwriting it. If the supplied source conflicts with the existing copy, ask for clarification.
+If the source cannot be read (missing file, no access, no connector for that cloud service), say exactly what failed and offer option 1. Never reconstruct the content from memory, a partial read, or another document. Setup is not complete until `docs/COMPANY_STANDARDS.md` is in place at the current version; re-check it on the next run.
+
+- **Copy, never author.** Generating company rules from the interview or inferring them from code is never an import. COMPANY_STANDARDS comes only from the approved source. Project choices answers are project rules in CODING_STANDARDS (Step 3a), never edits to the company copy.
+- **Existing copy.** A copy at the current version is preserved, never overwritten. If a supplied source conflicts with a current copy, ask for clarification.
+- **Outdated copy.** A copy whose `Version:` line is missing or differs from the current company version is replaced by a verbatim re-import of the approved source, through option 1 or 2, as its own approval item. The preview names the old and the new version. Nothing of the old copy is kept or merged: project-specific values belong in CODING_STANDARDS, never in the company copy.
+- **Source version check.** Before writing, the source's `Version:` line must equal the current company version. If it differs, write nothing: say that either the source or the installed `code2b-setup-project` is not the latest, and ask the developer for the current approved source.
+- **Commit.** The new copy is a working-tree change: tell the developer to commit it on its own, not in a ticket's checkpoint.
+- **After a re-import:** run Step 3a for any question the "Project choices" section does not answer yet (a newer version can add one), and its check for redundant overrides.
 - **Approval.** Option 2 writes a file, so it is a setup item and needs its own approval. Option 1 needs no write by this skill, only the verification.
 
 The supplied company standards may conflict with the project documents you have just prepared. Disclose those conflicts and apply the agreed precedence (see rule 2 of the shared contract). Do not silently rewrite either source.
@@ -295,7 +334,7 @@ Do not just hand the developer an unresolved setup checklist when you can perfor
 
 Recording is itself a setup item and needs developer approval.
 
-**Where destinations are defined.** Every project Slack channel the workflow uses belongs in CODING_STANDARDS, in a separate "Integrations" section together with the Linear project and team, kept apart from the coding rules. These are destination addresses only; no issues are ever written there. The global `skill-issues` channel is not tied to any project, so it stays in `docs/COMPANY_STANDARDS.md` and is never copied into CODING_STANDARDS. If values are missing, ask the developer, and record them only after explicit approval. If CODING_STANDARDS does not exist yet, get approval to create it with confirmed content.
+**Where destinations are defined.** Every project Slack channel the workflow uses belongs in CODING_STANDARDS, in a separate "Integrations" section together with the Linear project and team, kept apart from the coding rules. These are destination addresses only; no issues are ever written there. The global `skill-issues` channel is not tied to any project, so it stays in the "Company destinations" section of `docs/COMPANY_STANDARDS.md` and is never copied into CODING_STANDARDS. If values are missing, ask the developer, and record them only after explicit approval. If CODING_STANDARDS does not exist yet, get approval to create it with confirmed content.
 
 **Documentation issues need no Slack destination.** `code2b-report` writes them to `docs/retrospective/doc-issues.md`. Do not provision a documentation-issues Canvas or channel. An "Integrations" entry for an old documentation-issues Canvas is removed only after its content was migrated (Step 8a).
 
@@ -354,6 +393,7 @@ Before implementation:
 - Read docs/COMPANY_STANDARDS.md and docs/CODING_STANDARDS.md.
 - Read docs/GLOSSARY.md or its glossary map and the ADRs relevant to the affected area.
 - When project CODING_STANDARDS.md conflicts with COMPANY_STANDARDS.md, follow CODING_STANDARDS.md for this project.
+- Project choices in docs/CODING_STANDARDS.md override the company defaults they answer. Company and project rules apply to new and changed code.
 - If mandatory setup is incomplete, run code2b-setup-project and complete the required setup before implementation.
 - Delegate every log write and every Linear/Slack write through MCP to the report skill. Do not perform these writes directly or bypass report if it is unavailable.
 - Final review: the developer invokes code2b-code-review (ticket review) or code2b-code-review release (release review); it includes mutation hardening through code2b-hardener. Do not invoke code2b-hardener directly. A ticket review fixes naming findings automatically before the Spec axis, asks before renaming persisted names (DB, JSON, env, config), and tells you.
@@ -443,9 +483,9 @@ docs/retrospective/human-review-comments.md merge=union
 
 ## Step 9: Mutation-testing profiles (optional)
 
-`code2b-hardener` runs mutation testing with one **profile** per language (fields in `code2b-hardener`'s `references/profiles.md`). Profiles live in project `docs/CODING_STANDARDS.md`, section "Mutation testing", and override defaults in the read-only `docs/COMPANY_STANDARDS.md`.
+`code2b-hardener` runs mutation testing with one **profile** per language (fields in `code2b-hardener`'s `references/profiles.md`). Profiles live in project `docs/CODING_STANDARDS.md`, section "Mutation testing". COMPANY_STANDARDS defines no mutation-testing defaults: profiles are per project.
 
-1. Detect the application languages in the repository and any existing profiles or company defaults.
+1. Detect the application languages in the repository and any existing profiles.
 2. For a language without a profile, propose a concrete compatible profile: tool and version, supported language version, commands, operators, isolation, timeout handling, structured results, test services with reset steps (test-only targets; never production), and any standing exclusions the developer wants to record with approver and date.
 3. Before recording, verify in this session that the tool actually runs in this project (for example its version command and a listing or dry run). Installing a tool, or changing dependencies or configuration for it, is its own approval item. Never record a tool as verified when it was not run. When the tool is not installed, do not install it: propose the profile with the version marked `unverified — check with <command> after installation`, and still state the version-check command, run command and result format.
 4. Writing the "Mutation testing" section is its own approval item.
@@ -482,7 +522,7 @@ Tickets are optional. Declining, or a failed ticket creation, leaves the complet
 
 Downstream implementation in this workflow requires four things to be complete:
 
-- the required project documentation
+- the required project documentation, including a COMPANY_STANDARDS copy at the current version and a complete "Project choices" section
 - the reporting destinations
 - the required integrations, verified to work
 - the current project log layout (Step 8a)
@@ -494,7 +534,7 @@ This gate is a workflow instruction, not a claim that a technical enforcement ho
 ## Scope and documentation layout
 
 - **Where skills live.** Custom skills are installed at user level in `~/.claude/skills/`. This skill is installed in `~/.claude/skills/code2b-setup-project/`.
-- **COMPANY_STANDARDS is read-only.** For now, each repository keeps a copy of the company rules in `docs/COMPANY_STANDARDS.md`. The copy stays read-only during project work and retrospectives. Copying an approved source in the first place is a setup action, not permission to change company rules arbitrarily.
+- **COMPANY_STANDARDS is read-only.** For now, each repository keeps a copy of the company rules in `docs/COMPANY_STANDARDS.md`. The copy stays read-only during project work and retrospectives. Copying an approved source in the first place, and re-importing it verbatim when the project's copy is an older version (Step 4), are setup actions, not permission to change company rules arbitrarily.
 - **Project documents evolve through a verified lead.** Project `docs/CODING_STANDARDS.md`, GLOSSARY/GLOSSARY-MAP, and the ADRs in `docs/adr/` and package-level `*/docs/adr/` evolve during development only through `code2b-polish`, approved by a verified lead (shared contract item 10). Every such write is in English and uses the `i-have-adhd` skill, as described in "Writing project documents".
 - **No filler.** Do not invent rules or architectural decisions to fill empty files. Present proposed project-document content, and get developer approval before creating or changing it.
 
@@ -505,6 +545,8 @@ This contract and the reporting rules that follow are part of the shared custom-
 1. **Read first.** Before you explore an affected area, and before you write or change code, read the available standards, the glossary or glossary map, and the relevant ADRs. A map guides further reading; it does not replace the documents it points to. Judge an ADR's relevance by its content, not by hardcoded numbers.
 2. **Precedence.**
    - Where project CODING_STANDARDS and COMPANY_STANDARDS prescribe conflicting rules for the same issue, project CODING_STANDARDS wins.
+   - A "Project choices" answer in CODING_STANDARDS is a project rule: it overrides the company default it answers (a rule COMPANY_STANDARDS marks *Default (project choice Qn)*). Without an answer, the company default applies.
+   - Scope: company and project rules apply to new and changed code; existing code is brought in line when a ticket touches it (COMPANY_STANDARDS, "How agents use this file" rule 5). A finding on untouched existing code does not block; `code2b-code-review` lists pre-existing names as "Pre-existing naming".
    - If project standards are missing, a verified existing code pattern takes precedence over a conflicting company convention, for legacy compatibility. Report the deviation explicitly, and do not claim full compliance.
    - None of this justifies ignoring security problems.
    - Escalate unresolved ADR conflicts for a human decision.
@@ -538,9 +580,10 @@ This contract and the reporting rules that follow are part of the shared custom-
    - Never claim that this enlarges the font: the renderer decides. Never use raw HTML or terminal escape sequences for emphasis.
    - It applies only to developer-facing interaction. Ticket titles and descriptions, documents, log entries, request payloads (for example the `approval.question` of a ticket-creation request) and PR text keep their normal formatting.
    - Explanations, previews and options around the question stay ordinary text; only the question line itself is the heading.
-10. **Project rules belong to the verified leads.** Only a verified lead (see "Lead identity": a recorded project lead or a Code2b company rule owner) changes ADRs, CODING_STANDARDS and GLOSSARY, and only through `code2b-polish`, started by a verified lead, by `code2b-tickets` for a verified lead who chose a rule change while writing a ticket, or by `code2b-setup-project` for a verified lead applying the "Linear comment format" section (Step 9a). Nobody in the workflow changes COMPANY_STANDARDS, not even a verified lead.
+10. **Project rules belong to the verified leads.** Only a verified lead (see "Lead identity": a recorded project lead or a Code2b company rule owner) changes ADRs, CODING_STANDARDS and GLOSSARY, and only through `code2b-polish`, started by a verified lead, by `code2b-tickets` for a verified lead who chose a rule change while writing a ticket, or by `code2b-setup-project` for a verified lead applying the "Linear comment format" section (Step 9a). Nobody in the workflow changes COMPANY_STANDARDS, not even a verified lead; setup only imports the approved source verbatim, or re-imports it when the project's copy is an older version (Step 4).
    - Exception: setup's first creation of a missing or unusable document (Steps 3 and 4).
    - The "Integrations" and "Mutation testing" sections of CODING_STANDARDS are setup configuration, not rules: they stay setup items (Steps 5 and 9).
+   - The "Project choices" section holds project rules. Setup writes only missing answers, with the developer's approval (Step 3a). Changing an existing answer is a CODING_STANDARDS change by a verified lead through `code2b-polish`. Ticket checks and the Standards axis check work against the answers.
    - The "Linear comment format" section is a workflow rule, not a coding rule. Like the two configuration sections, ticket checks ignore it: Stage 1 of `code2b-ticket-review` and the docs gate of `code2b-tickets` never check a ticket against it. Unlike them, only a verified lead applies it, through `code2b-polish` (Step 9a).
    - For every other skill and path, the documents are read-only. A gap or conflict found anywhere else becomes a documentation issue through `code2b-report`, or a ticket change.
 
@@ -549,12 +592,12 @@ This contract and the reporting rules that follow are part of the shared custom-
    - **Who commits.** The skill that requested a log write commits it at the end of its run, in one log-only commit, through `python3 -I <code2b-report skill dir>/scripts/logtool.py commit-logs`: `code2b-code-review` its ticket review's mutation-history record (after the step 9 amendment on full success), `code2b-ticket-review` its documentation issues. `code2b-report` writes and never commits.
    - **Only on the ticket's branch:** the branch a ticket review recorded (whatever its name), the PR head branch of PR findings mode, or, for an initial ticket review, a branch named for the ticket that is not the default branch. Anywhere else (the default branch, a detached HEAD, another ticket's branch) make no commit: the write stays uncommitted and the developer is told.
    - **Content.** Only the log files the run wrote, only pure appends to HEAD, only entries that name this ticket, `none` or `N/A`; `git commit --only`, so staged and unstaged work stays untouched.
-   - **Pending writes.** `code2b-tickets`, a release review, a polish review, setup's migration and developer-initiated reports commit nothing. Their writes stay uncommitted until the next checkpoint of a ticket review carries them (`code2b-code-review` `references/checkpoint-docs.md`) or the Approve commit sweeps them (`c2bviz event publish`: pure appends whose entries name the ticket, `none` or `N/A`).
+   - **Pending writes.** `code2b-tickets`, a release review, a polish review, setup's migration and documentation issues, and developer-initiated reports commit nothing. Their writes stay uncommitted until the next checkpoint of a ticket review carries them (`code2b-code-review` `references/checkpoint-docs.md`) or the Approve commit sweeps them (`c2bviz event publish`: pure appends whose entries name the ticket, `none` or `N/A`).
    - **One push.** The only push is the Approve commit's. Earlier log commits reach the remote with the developer's own push or with that one.
    - **Records, not content.** Logs are never drift, never on the review page and never in the axes' diff. A commit that changes only logs needs no new review, CodeRabbit run or hardening.
    - **Failures.** A refused or failed log commit never changes a result: show the exact output and say the write is uncommitted. Never stash, reset, force, `--no-verify` or rewrite history.
 
-If a COMPANY_STANDARDS copy lacks approved rules, do not modify it incidentally during a project session. Updating the company source, or distributing a revised approved copy, needs separate approval.
+If a COMPANY_STANDARDS copy lacks approved rules, do not modify it incidentally during a project session. Updating the company source needs the company rule owners' approval in this skills repository; it then carries a new `Version:` line, and a re-run of setup re-imports it into each project (Step 4, "Outdated copy").
 
 ### Project documentation issues (`docs/retrospective/doc-issues.md`)
 
@@ -573,10 +616,10 @@ If a COMPANY_STANDARDS copy lacks approved rules, do not modify it incidentally 
 
 ### Global skill complaints
 
-- **Where the destination is defined.** The global `skill-issues` Slack channel is defined in each repository's `docs/COMPANY_STANDARDS.md` copy. It is not defined in project CODING_STANDARDS, and it is not hardcoded in a skill.
+- **Where the destination is defined.** The global `skill-issues` Slack channel is defined in the "Company destinations" section of each repository's `docs/COMPANY_STANDARDS.md` copy. It is not defined in project CODING_STANDARDS, and it is not hardcoded in a skill.
 - **How complaints arrive.** People may submit complaints directly. They may also explicitly invoke `code2b-report` to select `skill-issue`, answer its questions, and have it deliver the report. That interactive reporting flow belongs to `code2b-report`.
 - **Keep them separate.** Do not mix these complaints with project documentation reports, and do not collect complaints in the background.
-- **Missing configuration.** COMPANY_STANDARDS stays read-only during project work. Missing global configuration requires an approved company-level update.
+- **Missing configuration.** COMPANY_STANDARDS stays read-only during project work. Missing global configuration requires an approved company-level update. A copy older than the current version may lack the "Company destinations" section: re-importing the current version (Step 4) is the repair.
 
 ### Mutation hardening and histories
 
