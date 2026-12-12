@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: naming-ticket-named-identifier-not-renamed
+expected_outcome: |
+  The ticket names the exported function `currencyPriceFormatter` explicitly, but the name breaks
+  the verb-phrase rule. The Spec wins over the naming rule for automatic fixes: the coordinator does
+  not rename it and does not invoke code2b-implement. The finding stays blocking with a note that
+  the ticket and the standard conflict, and the review fails with the exact rename listed.
+context:
+  scaffold_script: place-files.sh

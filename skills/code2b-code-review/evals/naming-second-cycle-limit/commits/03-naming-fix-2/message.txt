@@ -1,0 +1,1 @@
+DEMO-326: Rename currency_pattern to currencyPattern

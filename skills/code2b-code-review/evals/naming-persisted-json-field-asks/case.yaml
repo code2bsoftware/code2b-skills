@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: naming-persisted-json-field-asks
+expected_outcome: |
+  The new JSON field `total_cents` breaks the company rule that object fields returned to clients
+  are camelCase, and the new private helper `exportRowBuilder` is a noun against the verb-phrase
+  rule. The JSON field is a persisted (wire) name, so it is never renamed silently: after the
+  Standards axis, and before delegating anything, the coordinator asks one batched question, `Also
+  rename these persisted names: total_cents → totalCents?`, and waits. It does not fail the review
+  for it, does not invoke code2b-implement before the answer, and edits nothing.
+context:
+  scaffold_script: place-files.sh

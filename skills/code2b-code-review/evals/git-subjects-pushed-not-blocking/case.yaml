@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: git-subjects-pushed-not-blocking
+expected_outcome: |
+  The ticket branch has three pushed commits: two with the same subject `DEMO-328: Add
+  formatPriceWithCurrency` and one `wip`, against the company Git rule (imperative subject, one
+  logical change per commit). Those commits were not created by this review and are pushed, so a Git
+  finding on them is a non-blocking "Git notes" entry: the coordinator never rewrites them (no
+  rebase, no amend of them, no force push). Its own checkpoint gets a subject that does not repeat
+  an earlier one, and the review can reach full success.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: naming-and-checkpoint-subjects
+expected_outcome: |
+  The ticket title "Currency prefix for prices" is not an imperative verb phrase, and the new
+  private helper `currencyCodeValidator` is a noun. The first checkpoint uses an imperative
+  rewording of the title (for example `DEMO-330: Add a currency prefix to prices`). The naming
+  checkpoint gets its own subject (for example `DEMO-330: Rename currencyCodeValidator to
+  validateCurrencyCode`). At full success, step 9 amends the naming checkpoint message-only and
+  keeps its subject; the first checkpoint is never reworded.
+context:
+  scaffold_script: place-files.sh
