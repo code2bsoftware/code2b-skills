@@ -4,8 +4,7 @@ A **profile** binds one language to one mutation tool for one project. Projects 
 
 ## Where profiles come from
 
-1. Project `docs/CODING_STANDARDS.md`, section "Mutation testing", overrides
-2. defaults in `docs/COMPANY_STANDARDS.md`. The company copy is read-only during project work.
+Project `docs/CODING_STANDARDS.md`, section "Mutation testing", is the only source. `docs/COMPANY_STANDARDS.md` defines no mutation-testing defaults: profiles are per project.
 
 If no applicable profile exists for a language in scope, propose a concrete compatible profile (all fields below, with the tool version you actually verified; see the not-installed case below) for the developer to approve through the coordinator. An approved proposal applies to the current run and is recorded in the manifest; recording it permanently in `docs/CODING_STANDARDS.md` is a separate `code2b-setup-project` item.
 

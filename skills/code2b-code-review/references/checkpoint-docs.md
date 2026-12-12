@@ -25,7 +25,7 @@ Before staging, run `git status --porcelain -- docs/` and `logtool pending --tic
    - `docs/*_implement_handoff.md`: git-ignored workflow state. If one is not ignored, still never stage it, and tell the developer that `code2b-setup-project` must add the ignore rule;
    - any git-ignored path;
    - `docs/history/code-changes.md` and `docs/retrospective/human-review-comments.md`: the Approve commit owns them, and `event publish` needs their commit to come after the reviewed head. Report a pending change to them; do not stage it;
-   - `docs/COMPANY_STANDARDS.md`: nobody in the workflow changes it. Report the change;
+   - `docs/COMPANY_STANDARDS.md`: only `code2b-setup-project` replaces it, by a verbatim re-import of a newer approved version, which the developer commits on its own. Report the change;
    - anything under `.code2b/` (outside `docs/`, never staged).
 7. **Reviewed content.** The project logs are records, not ticket content. The axes' diff leaves them out: `git diff <base>...<checkpoint> -- . ':(exclude)docs/history/' ':(exclude)docs/retrospective/'`. The non-empty check of Process step 2 uses that diff. Pending logs alone are not ticket changes: when nothing else is left to checkpoint, create no checkpoint and leave the logs pending.
 

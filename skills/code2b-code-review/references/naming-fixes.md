@@ -10,7 +10,7 @@ The coordinator decides this, not the Standards sub-agent. The sub-agent only re
 
 A naming finding is **eligible** when every condition holds:
 
-1. **Documented naming rule.** It cites a naming rule of the project CODING_STANDARDS, or of COMPANY_STANDARDS where the project does not override it: case style, grammar (a verb phrase for a function or method), prefix or suffix, a GLOSSARY term, or a file-name rule. A baseline smell ("Mysterious Name") is never eligible: smells are judgement calls and never block.
+1. **Documented naming rule.** It cites a naming rule of the project CODING_STANDARDS, or of COMPANY_STANDARDS where the project does not override it (a CODING_STANDARDS rule or a "Project choices" answer, for example Q7 for enum values or Q11 for Go file names, overrides it): case style, grammar (a verb phrase for a function or method), prefix or suffix, a GLOSSARY term, or a file-name rule. A baseline smell ("Mysterious Name") is never eligible: smells are judgement calls and never block.
 2. **In this diff.** The ticket introduced the name (`git grep -w <old> <base>` finds no declaration at the original ticket base), or the ticket changed the hunk that declares it. A name whose declaration the ticket did not touch is **pre-existing** (section 1.5).
 3. **The name lives only in this repository's code.** Names that outlive the code go to the persisted-name question (section 1.4).
 4. **The ticket does not name it.** When the ticket text names the identifier (for example "Add `formatPriceWithCurrency`"), the Spec wins over the naming rule. The finding stays blocking, with a note that the ticket and the standard conflict.

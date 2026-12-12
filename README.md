@@ -31,6 +31,14 @@ Claude Code skills that take a project from setup to a reviewed PR. The skill fi
   - **The Approve commit sweeps.** `event publish` also commits pending appends of this ticket, or of no ticket, to `doc-issues.md` and the mutation histories, and names what it leaves out.
   - **Logs are records.** No file under `docs/history/` or `docs/retrospective/` is drift, on the review page or in the axes' diff.
   - **Setup.** The root `.gitattributes` must merge the five logs with `merge=union` (a new mandatory check). CodeRabbit path filters for the two log directories are an optional check.
+- **Project choices (DEV-1076, draft for the rule owners).** COMPANY_STANDARDS keeps every rule about how to write code. Each rule that fixes a project-dependent value (tool, version, path, layout, enum casing under an external contract, HTTP prefix, DB naming, migrations, frontend stack) is marked *Default (project choice Qn)*.
+  - **12 setup questions.** `code2b-setup-project` asks Q1 to Q12 ([`project-choices.md`](skills/code2b-setup-project/references/project-choices.md)) and records the answers in a "Project choices" section of `docs/CODING_STANDARDS.md`. Each default is the previous company value, so answering `default` loses no rule. For existing code, setup proposes each answer from the code first.
+  - **Who writes the answers.** Setup writes missing answers with the developer's approval. Changing an existing answer is a CODING_STANDARDS change by a verified lead through `code2b-polish`.
+  - **Readers.** A Project choices answer is a project rule: ticket review Stage 1, the `code2b-tickets` docs gate and the Standards axis check against it. The required checks of `code2b-code-review` come from the Q3 answer first, then the company default commands.
+  - **Scope rule.** Company and project rules apply to new and changed code; existing code is brought in line when a ticket touches it.
+  - **Version check.** COMPANY_STANDARDS has a `Version:` line. A re-run of setup re-imports an outdated copy verbatim, then asks only the questions not answered yet. Rules made redundant by an answer or the scope rule go to `code2b-polish` as a documentation issue.
+  - **Company destinations.** The `skill-issues` Slack channel is defined in a "Company destinations" section of COMPANY_STANDARDS.
+  - **Also changed.** Branch names follow the Linear branch name (`<user>/dev-<n>-<slug>`). COMPANY_STANDARDS no longer claims mutation-testing defaults: profiles are per project.
 
 ## What's changed in 0.0.3
 
@@ -60,7 +68,7 @@ Claude Code skills that take a project from setup to a reviewed PR. The skill fi
 
 | Skill | Job |
 | --- | --- |
-| [`code2b-setup-project`](skills/code2b-setup-project/SKILL.md) | Project setup; optional handoff to tickets ("Do you wish to create tickets from this session?") |
+| [`code2b-setup-project`](skills/code2b-setup-project/SKILL.md) | Project setup, including the 12 Project choices questions and the COMPANY_STANDARDS version check on every re-run; optional handoff to tickets ("Do you wish to create tickets from this session?") |
 | [`code2b-tickets`](skills/code2b-tickets/SKILL.md) | Draft Technical, Research and update-skill tickets, check them against the project docs and open tickets, add their blocking dependencies, approve them; rewrite one existing ticket on request |
 | [`code2b-ticket-review`](skills/code2b-ticket-review/SKILL.md) | Assess a ticket before implementation |
 | [`code2b-implement`](skills/code2b-implement/SKILL.md) | Implement an assessed ticket |
@@ -97,4 +105,4 @@ Run it from the repository root. If `~/.claude/skills/<skill>` is an older copie
 
 Also install the [Matt Pocock skills](https://github.com/mattpocock/skills) `grill-with-docs`, `wayfinder`, `to-tickets`, `tdd`, `pr`, `retro`, `grilling`, `domain-modeling` and `writing-for-agents`, and the [`i-have-adhd`](https://github.com/ayghri/i-have-adhd) plugin. Then run `code2b-setup-project` in your repository; no ticket is implemented until setup is complete. The human-review page needs VS Code with its `code` CLI and Python 3.
 
-Company baseline: [COMPANY_STANDARDS.md](COMPANY_STANDARDS.md). No skill changes it in a project, not even for a verified lead.
+Company baseline: [COMPANY_STANDARDS.md](COMPANY_STANDARDS.md). No skill changes it in a project, not even for a verified lead. `code2b-setup-project` only imports it verbatim, and re-imports it when the project's copy has an older `Version:` line; a project records its own values as Project choices in CODING_STANDARDS.

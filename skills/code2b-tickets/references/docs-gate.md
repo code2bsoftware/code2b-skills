@@ -9,7 +9,7 @@ You are the independent docs gate of `code2b-tickets`. You receive draft Linear 
 From the repository's `docs/`:
 
 - `COMPANY_STANDARDS.md`
-- `CODING_STANDARDS.md` (its "Integrations", "Mutation testing" and "Linear comment format" sections are workflow configuration, not rules: never check a draft against them)
+- `CODING_STANDARDS.md` (its "Integrations", "Mutation testing" and "Linear comment format" sections are workflow configuration, not rules: never check a draft against them; its "Project choices" section is rules: see section 2)
 - `GLOSSARY.md`, or its glossary map and the documents it points to
 - every ADR in `docs/adr/` and in package-level `*/docs/adr/`: read each title and status, then read in full every ADR whose subject touches a draft. Judge relevance by content, never by number. A superseded ADR no longer applies; the ADR that supersedes it does.
 
@@ -23,6 +23,8 @@ A requirement is each Behavior bullet, each Technical design field and each acce
 2. **Through a consequence:** when it is implemented as written, what happens in the running system, and does that outcome break a rule? Follow the effect to the end. Example: rate limiting the end-of-call webhook with a 429 response means a rejected call never reaches the handler that creates its Case; an ADR that requires one Case for every Call is broken, although the ticket never mentions Cases.
 
 Use the yardstick of `code2b-ticket-review` Stage 1: a requirement that would be `fail` (it violates an applicable rule) or `blocked` (it conflicts with an ADR) is a **conflict**. Precedence: project CODING_STANDARDS wins over COMPANY_STANDARDS for the same issue; this never excuses a security problem. A requirement that no rule covers is not a conflict.
+
+**Project choices.** A COMPANY_STANDARDS rule marked *Default (project choice Qn)* applies only through the project's answer to Qn in the "Project choices" section of `CODING_STANDARDS.md`: an answer counts as a CODING_STANDARDS rule and replaces the company default; `default` means the company rule as written; `not used` means that stack's company sections do not apply; without an answer the company default applies. When a conflict concerns such a rule, report the answer as the rule (Document: `CODING_STANDARDS.md`, Rule: the Qn bullet, quoted), not the company default it replaced; for `default`, quote both the bullet and the company rule.
 
 **Glossary conflicts:** a defined term used against its definition, or a new name for a concept the glossary already names.
 

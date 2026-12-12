@@ -29,7 +29,7 @@ The hardening request contains:
 | Review range | ticket: original ticket base..checkpoint, complete ticket diff; release: release baseline..candidate; polish: polish base..unreferenced snapshot commit, complete polish diff |
 | Criteria | the ticket's requirements and acceptance criteria, the release criteria, or the lead-approved polish requirements |
 | Authorized scope | ticket and polish: the complete diff plus developer-approved expansions; release: the agreed application roots and approved exclusions. A polish diff of documents or configuration without executable behavior is `NOT-APPLICABLE` with its evidence: never a fabricated mutation result or a pass from zero executed tests |
-| Tool profiles | resolved per language from project `docs/CODING_STANDARDS.md` over `docs/COMPANY_STANDARDS.md`, or `none` |
+| Tool profiles | resolved per language from project `docs/CODING_STANDARDS.md` (section "Mutation testing"), or `none` |
 | Budget | authorized active minutes and the minutes already used in this review |
 | Run state | existing run ID (resume), parent run ID (new run continuing earlier work), or `none` |
 | Decisions | developer decisions since the last return (approvals with identity and time) |

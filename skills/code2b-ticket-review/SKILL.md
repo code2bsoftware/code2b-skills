@@ -61,6 +61,7 @@ This delegation authorizes no additional writes. In particular, do not create an
    Select ADRs by subject and content, never by hardcoded numbers. A glossary map guides further reading; it does not replace the relevant documents. The "Integrations", "Mutation testing" and "Linear comment format" sections of CODING_STANDARDS are workflow configuration, not rules: Stage 1 never checks a ticket against them.
 3. **Apply rule precedence.**
    - Project CODING_STANDARDS overrides COMPANY_STANDARDS when they prescribe conflicting rules for the same issue.
+   - A "Project choices" answer in CODING_STANDARDS is a project rule with this precedence: it replaces the company default it answers (a COMPANY_STANDARDS rule marked *Default (project choice Qn)*), so check the requirement against the answer, and cite it (for example: lowercase enum values pass under a Q7 answer that names the external contract fixing them). `not used` means that stack's company sections do not apply. Without an answer, the company default applies.
    - If project standards are missing, a verified existing code pattern takes precedence over a conflicting company convention, for legacy compatibility. Explicitly disclose the deviation and its evidence; do not claim full compliance.
    - This precedence never justifies ignoring security problems.
    - An unresolved ADR conflict is always `blocked` until it has been discussed and resolved with the developer. Report it as a documentation issue (`docs-issues`) through `code2b-report`.

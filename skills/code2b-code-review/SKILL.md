@@ -139,7 +139,7 @@ The spec is the exact Linear ticket resolved in step 1: its requirements and acc
 
 ### 4. Identify the standards sources
 
-Search the repo for every file that documents how code should be written, including the root project instructions, the applicable standards, the glossary, and the relevant ADRs read in step 1. When `CODING_STANDARDS.md` or `CONTRIBUTING.md` exists, it must be on the list. Where project CODING_STANDARDS and COMPANY_STANDARDS conflict, project CODING_STANDARDS takes precedence.
+Search the repo for every file that documents how code should be written, including the root project instructions, the applicable standards, the glossary, and the relevant ADRs read in step 1. When `CODING_STANDARDS.md` or `CONTRIBUTING.md` exists, it must be on the list. Where project CODING_STANDARDS and COMPANY_STANDARDS conflict, project CODING_STANDARDS takes precedence. The "Project choices" section of CODING_STANDARDS is part of it: each answer replaces the company default it answers (a COMPANY_STANDARDS rule marked *Default (project choice Qn)*); `not used` means that stack's company sections do not apply; without an answer the company default applies. Company and project rules apply to new and changed code (COMPANY_STANDARDS scope rule): untouched existing code is not a finding, and a naming finding on a name the ticket did not touch goes to the non-blocking "Pre-existing naming" list (step 8).
 
 On top of whatever the repo documents, the Standards axis always carries the **smell baseline** below: a fixed set of Fowler code smells (_Refactoring_, ch.3) that applies even when a repo documents nothing. Two rules bind it:
 
@@ -165,7 +165,13 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 
 Establish verification evidence for the candidate before the axes and before any hardening.
 
-The required checks are the lint, build and typecheck checks (and any other checks) defined in `docs/CODING_STANDARDS.md` or `docs/COMPANY_STANDARDS.md`, **plus the project's full ordinary test suite in every case**: a standard that names only lint or typecheck never removes the tests. If neither document defines checks, the required checks are the project's typecheck and tests. Run them as needed to establish evidence.
+The required checks are the lint, build and typecheck checks (and any other checks) the standards define, **plus the project's full ordinary test suite in every case**: a standard that names only lint or typecheck never removes the tests. Resolve them in this order:
+
+1. The Q3 answer in the "Project choices" section of `docs/CODING_STANDARDS.md`: its commands, working directory and source paths (for example `uv run mypy --strict api engine` from `backend/`). It replaces the company default commands; never run `mypy --strict src` or the default `grep` paths when the Q3 answer names others. `not used` means no company default commands apply.
+2. Any other checks `docs/CODING_STANDARDS.md` defines.
+3. Without a Q3 answer, the company default commands in `docs/COMPANY_STANDARDS.md` for the stacks the project uses (Q1).
+
+If no document defines checks, the required checks are the project's typecheck and tests. Run them as needed to establish evidence.
 
 - Tests must actually be discovered and executed: read the reported test count. Exit code 0 with no relevant tests is not a pass.
 - Missing evidence, unavailable checks, or a failed required check cannot be represented as a complete pass; report them precisely.
@@ -184,7 +190,7 @@ Run every sub-agent in the foreground, with the model and effort from "Model and
 **Standards sub-agent prompt** should include:
 
 - The full diff command and commit list.
-- The list of standards-source files you found in step 4, the precedence of project CODING_STANDARDS over COMPANY_STANDARDS, **plus the smell baseline from step 4** pasted in full (the sub-agent has no other access to it).
+- The list of standards-source files you found in step 4, the precedence of project CODING_STANDARDS (including its "Project choices" answers) over COMPANY_STANDARDS, the scope rule (new and changed code only), **plus the smell baseline from step 4** pasted in full (the sub-agent has no other access to it).
 - The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard or a relevant architectural decision: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. For each violation of a documented naming rule, report the identifier, its kind, its declared visibility (local, private or exported), the file, the cited rule, one proposed new name, whether the ticket introduced it, changed its declaration or left it untouched (pre-existing), every reference location including strings, and whether it is a persisted name (DB, migration, JSON or wire field, HTTP path, env var, config key, enum value, log or metric key). For each violation of a Git rule on a commit, name the commit SHA. Skip anything tooling enforces. Under 400 words."
 
 **Spec sub-agent prompt** should include:

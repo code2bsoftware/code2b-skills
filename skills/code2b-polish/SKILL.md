@@ -27,7 +27,7 @@ Write every question, approval request or choice addressed to the developer as a
 
 With the lead's individual approval of each change:
 
-- `docs/CODING_STANDARDS.md`: add, clarify, shorten or remove rules;
+- `docs/CODING_STANDARDS.md`: add, clarify, shorten or remove rules, including changing an existing answer in its "Project choices" section (a lead-approved CODING_STANDARDS change; `code2b-setup-project` writes only missing answers);
 - `docs/GLOSSARY.md`, glossary maps and the glossary documents they point to;
 - ADRs (root `docs/adr/` and package-level `*/docs/adr/`), preserving their history (Step 7);
 - lint, CI, hooks and other automated-check configuration, plus the check implementation and its tests;
@@ -35,7 +35,7 @@ With the lead's individual approval of each change:
 
 Never:
 
-- `docs/COMPANY_STANDARDS.md` (read-only; company rules change through the company process);
+- `docs/COMPANY_STANDARDS.md` (read-only; company rules change through the company process, and `code2b-setup-project` re-imports a newer approved version);
 - global skills, including the Code2B skills: project conventions stay in the project;
 - `docs/history/code-changes.md` beyond its `Polish` field, `docs/history/diff_mutations.md`, `docs/history/full_mutations.md`;
 - implementation handoffs, `.code2b/hardener/`, `.code2b/visualize/` sessions, Linear comments, Slack skill-issue reports;
@@ -113,7 +113,8 @@ Load the `retro` instructions (Step 0) and apply its method to the collected evi
 
 - **Navigation**: could the agent find the rule, term or decision it needed? Would a navigation pointer help?
 - **Automated checks**: could a check have caught it? First read the repository's own check commands (`package.json`/build-tool `lint` and `check` scripts, pre-commit configuration, CI workflows): an existing check that is unwired or silently broken is the finding, not a reason to build another. A repository without any guardrail is itself a finding.
-- **Coding standards**: is a rule missing, unclear, too long, or unenforceable? Classify first: a **mechanical** violation (fixed pattern, banned API, import shape, file location) gets a deterministic check; a **judgement** rule belongs in CODING_STANDARDS, which the review agent enforces.
+- **Coding standards**: is a rule missing, unclear, too long, or unenforceable? Classify first: a **mechanical** violation (fixed pattern, banned API, import shape, file location) gets a deterministic check; a **judgement** rule belongs in CODING_STANDARDS, which the review agent enforces. A project-dependent value (a tool, version, path, layout or naming convention that COMPANY_STANDARDS marks *Default (project choice Qn)*) belongs in the Qn answer of the "Project choices" section, not in a separate rule.
+- **Redundant overrides** (also when `code2b-setup-project` reported them after a re-import or after writing Project choices answers): a CODING_STANDARDS rule, such as an entry of a "Deviations" list, that only restates a Project choices answer, or only exempts untouched existing code that the COMPANY_STANDARDS scope rule ("How agents use this file" rule 5) already exempts, is a no-op. Propose removing it, citing the answer or the scope rule. A deviation that is a real project decision stays.
 - **Global AGENTS.md** (here also CLAUDE.md): does an always-loaded file carry steering that belongs in standards or checks? Global files outside the project are reported, never edited.
 - **Tool economy**: did recorded work show expensive or wasteful tool use a project script or configuration could fix?
 - **No-ops**: instructions that change nothing, or say the same thing twice.
