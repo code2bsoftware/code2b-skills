@@ -600,6 +600,24 @@ class PendingLogs(Base):
         self.assertEqual(r.git("rev-parse", "HEAD").strip(), head)
         self.assertIn(DI, r.git("status", "--porcelain"))
 
+    def test_union_merge_of_two_appends_keeps_both_entries_apart(self):
+        # merge=union (setup Step 8b) drops the shared `---` between two appended entries.
+        r = self.repo({".gitattributes": "docs/retrospective/doc-issues.md merge=union\n"})
+        r.git("checkout", "-q", "main")
+        r.git("checkout", "-q", "-b", "a")
+        self.append(r, DI, issue(2, "DEMO-2"))
+        r.git("commit", "-qam", "a")
+        r.git("checkout", "-q", "main")
+        r.git("checkout", "-q", "-b", "b")
+        self.append(r, DI, issue(3, "DEMO-3"))
+        r.git("commit", "-qam", "b")
+        r.git("checkout", "-q", "main")
+        r.git("merge", "-q", "--no-edit", "a")
+        r.git("merge", "-q", "--no-edit", "b")
+        text = r.read(DI)
+        self.assertEqual([e["id"] for e in lt.entries(text, DI)],
+                         ["DI-20261210-0900-01", "DI-20261210-0900-02", "DI-20261210-0900-03"])
+
     def test_git_operation_in_progress_is_refused(self):
         r = self.repo()
         self.append(r, DI, issue(2, "DEMO-7"))

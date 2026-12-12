@@ -231,8 +231,26 @@ ORIGIN_RE = re.compile(r"\((coderabbit-critical|coderabbit-major|elevated)\)\.?\
 TARGET_RE = re.compile(r"^(?P<path>[^:;]+?)::(?P<symbol>[^;()\s]+)\s*\((?P<change>added|modified|deleted)\)$")
 
 
+ENTRY_START_RE = re.compile(r"^(?:- \*\*([^*]+):\*\*|(## ))")
+
+
 def split_entries(text):
-    return re.split(r"^\s*---\s*$", text, flags=re.M)
+    """Entries separated by `---`. A union merge (`.gitattributes` merge=union) of two appends can drop the
+    separator: an entry's first field (or a `## ` record heading) repeating starts a new entry."""
+    out = []
+    for part in re.split(r"^\s*---\s*$", text, flags=re.M):
+        key, cur = None, []
+        for line in part.split("\n"):
+            m = ENTRY_START_RE.match(line)
+            k = (m.group(1) or m.group(2)) if m else None
+            if k and key is None:
+                key = k
+            elif k and k == key:
+                out.append("\n".join(cur))
+                cur = []
+            cur.append(line)
+        out.append("\n".join(cur))
+    return out
 
 
 def parse_risk_items(entry):

@@ -538,6 +538,14 @@ def mutation_record(ticket, nn="01"):
             "- Final outcome: PASS\n\n---\n\n" % (ticket, nn))
 
 
+class SplitEntries(unittest.TestCase):
+    def test_a_dropped_separator_still_splits_entries(self):
+        # What merge=union leaves when two branches append to the same log.
+        text = "# Documentation issues\n\n" + issue("DEMO-401").replace("\n---\n\n", "") + issue("DEMO-9", 2)
+        tickets = [cv.entry_ticket(e) for e in cv.split_entries(text) if e.strip()]
+        self.assertEqual(tickets, ["DEMO-401", "DEMO-9"])
+
+
 class Processing(Base):
     handoff = False
 

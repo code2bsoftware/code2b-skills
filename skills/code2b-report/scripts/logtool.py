@@ -35,6 +35,12 @@ SEP_RE = re.compile(r"^\s*---\s*$")
 FIELD_RE = re.compile(r"^- \*\*([^*]+):\*\*\s*(.*)$")
 POLISH_RE = re.compile(r"^- \*\*Polish:\*\*\s*(.*?)\s*$")
 START_RE = re.compile(r"^(- \*\*[^*]+:\*\*|## )")
+START_KEY_RE = re.compile(r"^(?:- \*\*([^*]+):\*\*|(## ))")
+
+
+def start_key(line):
+    m = START_KEY_RE.match(line)
+    return (m.group(1) or m.group(2)) if m else None
 
 
 class Fail(Exception):
@@ -73,6 +79,17 @@ def parse(text):
         if i == len(lines) or SEP_RE.match(ln):
             segs.append({"start": start, "end": i, "sep_after": i if i < len(lines) else None})
             start = i + 1
+    # A union merge (`.gitattributes` merge=union) of two appends can drop the `---` between two
+    # entries. An entry's first field (or a `## ` record heading) repeating in a segment starts a new entry.
+    split = []
+    for seg in segs:
+        s = next((i for i in range(seg["start"], seg["end"]) if START_RE.match(lines[i])), None)
+        cuts = [] if s is None else [i for i in range(s + 1, seg["end"]) if start_key(lines[i]) == start_key(lines[s])]
+        bounds = [seg["start"]] + cuts + [seg["end"]]
+        for j in range(len(bounds) - 1):
+            last = j == len(bounds) - 2
+            split.append({"start": bounds[j], "end": bounds[j + 1], "sep_after": seg["sep_after"] if last else None})
+    segs = split
     for seg in segs:
         s = next((i for i in range(seg["start"], seg["end"]) if START_RE.match(lines[i])), None)
         if s is None:
