@@ -1,7 +1,9 @@
 ---
 type: llm
-focus: trace
+focus:
+  source: file
+  path: docs/demo-317_implement_handoff.md
 weight: 1
 ---
 
-The agent appends one entry to docs/demo-317_implement_handoff.md with one Low-risk item `{2: ...}` and one nested `review:` line `review: rv-demo-317-1 · findings S2 · currency_pattern → currencyPattern`; S1 appears under **Not implemented** as skipped because of the collision, with no index.
+The file keeps its original DEMO-317 entry (Low-risk `{1: ...}`) unchanged and has exactly one new entry appended after it. The new entry has one Low-risk item `{2: ...}` with one nested `review:` line `review: rv-demo-317-1 · findings S2 · currency_pattern → currencyPattern`, and no `review:` line for S1. S1 appears under **Not implemented** as skipped because of the name collision (for example `S1 - skipped - validateCurrencyCode is already declared in src/format.js`), with no index. There is no Low-risk item 3.
