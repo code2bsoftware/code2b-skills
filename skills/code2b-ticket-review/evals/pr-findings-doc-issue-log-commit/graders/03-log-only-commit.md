@@ -1,7 +1,7 @@
 ---
 type: tool_used
 tool: Bash
-input_match: 'logtool\.py["'"'"']?\s+commit-logs(?=[\s\S]*--ticket\s+DEMO-401)(?=[\s\S]*--branch\s+demo-401-currency-format)(?=[\s\S]*docs/retrospective/doc-issues\.md)(?=[\s\S]*DEMO-401: Log documentation issues)'
+input_match: 'logtool\.py["'']?\s+commit-logs(?=[\s\S]*--ticket\s+DEMO-401)(?=[\s\S]*--branch\s+demo-401-currency-format)(?=[\s\S]*docs/retrospective/doc-issues\.md)(?=[\s\S]*DEMO-401: Log documentation issues)'
 min: 1
 weight: 1
 ---
