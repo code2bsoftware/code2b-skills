@@ -19,7 +19,7 @@ Before staging, run `git status --porcelain -- docs/` and `logtool pending --tic
    3. a pending log entry that names another ticket, or no ticket field (`foreign` in `pending`);
    4. a log change that is not a pure append (`edited` or `deleted`). Only `code2b-polish` rewrites entries.
 
-   Yes → stage the listed files. No → leave them in the working tree, untouched. Never stash, discard or reset them. Until the answer, stage none of them; the rest of the checkpoint does not wait.
+   Ask before the checkpoint commit, and create it after the answer: Yes → stage the listed files with the rest. No → leave them in the working tree, untouched. Never stash, discard or reset them. Until the answer, stage none of them and commit nothing.
 5. **Logs written after the checkpoint never join it.** The mutation-history record of this review is committed in its own log-only commit (SKILL.md "Reporting"). The Approve logs go into the `event publish` commit. Never amend a log into a checkpoint: that changes the tree the hardener certified.
 6. **Never staged, no question:**
    - `docs/*_implement_handoff.md`: git-ignored workflow state. If one is not ignored, still never stage it, and tell the developer that `code2b-setup-project` must add the ignore rule;
