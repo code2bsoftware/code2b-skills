@@ -31,6 +31,18 @@ LOG_PATH = "docs/retrospective/human-review-comments.md"
 LEGACY_LOG_PATHS = ("docs/logs/comments.md", "docs/log/comments.md")
 CHANGES_PATH = "docs/history/code-changes.md"
 LEGACY_CHANGES_PATHS = ("docs/log/code-changes.md", "docs/logs/code-changes.md")
+# Every project log lives under these directories. Logs are records, not reviewed content: they are
+# never drift, never on the review page, and never part of the ticket's diff identity.
+LOG_DIRS = ("docs/history/", "docs/retrospective/")
+# Logs the Approve commit also carries when their pending change is a pure append of this ticket's entries
+# (or of entries that name no ticket).
+SWEEP_PATHS = ("docs/retrospective/doc-issues.md", "docs/history/diff_mutations.md", "docs/history/full_mutations.md")
+NO_TICKET = ("NONE", "N/A")
+MUTATION_HEAD_RE = re.compile(r"^##\s+(\S+)\s+[\u2014\u2013-]+\s+Run\b")
+
+
+def is_log_path(path):
+    return path.startswith(LOG_DIRS)
 STATE_ROOT = ".code2b/visualize"
 SKILL_DIR = Path(__file__).resolve().parent.parent
 ASSETS = SKILL_DIR / "assets"
@@ -397,7 +409,8 @@ def name_status(repo, base, head):
     return out
 
 
-def parse_patch(repo, base, head):
+def parse_patch(repo, base, head, skip_logs=False):
+    """Files and hunks of base...head. With skip_logs, files that live only in the log directories are left out."""
     files = name_status(repo, base, head)
     text = git(repo, "diff", "--no-color", "--no-ext-diff", "--no-textconv", "-M", "-U3",
                "--src-prefix=a/", "--dst-prefix=b/", "%s...%s" % (base, head))
@@ -406,7 +419,9 @@ def parse_patch(repo, base, head):
     if len(sections) != len(files):
         raise Fail("diff sections (%d) do not match changed files (%d)" % (len(sections), len(files)))
     result = []
-    for idx, (meta, sec) in enumerate(zip(files, sections)):
+    pairs = [(m, sec) for m, sec in zip(files, sections)
+             if not (skip_logs and is_log_path(m["old"]) and is_log_path(m["new"]))]
+    for idx, (meta, sec) in enumerate(pairs):
         f = {"id": "f%d" % idx, "status": meta["status"], "old_path": meta["old"],
              "path": meta["new"], "binary": False, "hunks": []}
         hunk = None
@@ -809,15 +824,15 @@ def cmd_build(args):
                 or clearance.get("source") not in ("fetched", "developer-confirmed"):
             raise Fail("CodeRabbit clearance for this head is not established; record it first "
                        "(clearance record)", ticket=ticket, head=head)
-    files = parse_patch(root, base, head)
+    files = parse_patch(root, base, head, skip_logs=True)
     if not files:
-        raise Fail("the reviewed diff is empty", base=base, head=head)
+        raise Fail("the reviewed diff is empty (project logs do not count)", base=base, head=head)
     commits = [ln.split(" ", 1) for ln in git(root, "log", "--reverse", "--format=%H %s",
                                               "%s..%s" % (base, head)).splitlines()]
     covered = set()
     for sha, _ in commits:
         covered |= {p for p in git(root, "diff-tree", "--no-commit-id", "--name-only", "-r",
-                                   "--root", "-m", sha).splitlines()}
+                                   "--root", "-m", sha).splitlines() if not is_log_path(p)}
     diagram = inp.get("diagram") or {"nodes": [], "edges": [], "consequences": []}
     errors = validate_diagram(root, base, head, diagram)
     if errors:
@@ -1078,12 +1093,9 @@ def polish_drift(review):
     rc, st, _ = git(root, "status", "--porcelain", "--untracked-files=all", check=False)
     for line in st.splitlines():
         p = line[3:].split(" -> ")[-1].strip('"')
-        if p and p not in scope and not p.startswith(STATE_ROOT):
+        if p and p not in scope and not p.startswith(STATE_ROOT) and not is_log_path(p):
             out["uncommitted"].append(p)
     return out
-
-
-LOG_PATHS = (LOG_PATH, CHANGES_PATH)
 
 
 def default_ref(root):
@@ -1097,9 +1109,9 @@ def default_ref(root):
 
 
 def diff_patch_id(root, a, b):
-    """Stable patch-id of the diff a..b without the two logs; None when it cannot be computed."""
+    """Stable patch-id of the diff a..b without the project logs; None when it cannot be computed."""
     diff = subprocess.run(["git", "-C", str(root), "diff", "--no-color", "--no-ext-diff", a, b, "--", ".",
-                           *[":(exclude)%s" % p for p in LOG_PATHS]], capture_output=True)
+                           *[":(exclude)%s" % d for d in LOG_DIRS]], capture_output=True)
     if diff.returncode != 0:
         return None
     if not diff.stdout.strip():
@@ -1129,7 +1141,7 @@ def drift(review):
     out = {"committed": [], "uncommitted": [], "upstream": [], "rebased_same_diff": False}
 
     def app_files(names):
-        return [p for p in names.splitlines() if p and p not in LOG_PATHS]
+        return [p for p in names.splitlines() if p and not is_log_path(p)]
 
     rc, names, _ = git(root, "diff", "--name-only", head, "HEAD", check=False)
     out["committed"] = app_files(names) if rc == 0 else ["<HEAD unreadable>"]
@@ -1434,7 +1446,7 @@ def local_date(iso):
     return t.strftime("%m-%d-%Y %H:%M")
 
 
-DOCS_EXCLUDED = ("docs/history/", "docs/retrospective/")
+DOCS_EXCLUDED = LOG_DIRS
 HANDOFF_RE = re.compile(r"^docs/[^/]+_implement_handoff\.md$")
 
 
@@ -1587,9 +1599,44 @@ def introduced_in(root, since, marker, path):
     return shas[-1] if shas else None
 
 
+def sweep(root, ticket):
+    """Pending logs the Approve commit also carries: a pure append to HEAD whose entries all name this
+    ticket, `none` or `N/A`. Returns (paths, left_out); anything else is left out and named, never a failure."""
+    take, left = [], []
+    for path in SWEEP_PATHS:
+        p = Path(root) / path
+        work = p.read_text(encoding="utf-8") if p.exists() else None
+        head = show_file(root, "HEAD", path)
+        if work is None or work == head:
+            continue
+        if git(root, "check-ignore", "-q", path, check=False)[0] == 0:
+            left.append({"path": path, "reason": "git-ignored"})
+            continue
+        if head is not None and not work.startswith(head):
+            left.append({"path": path, "reason": "not a pure append; only code2b-polish rewrites log entries"})
+            continue
+        tickets = []
+        for seg in split_entries(work[len(head or ""):]):
+            body = [ln for ln in seg.splitlines() if ln.strip() and not re.match(r"^# ", ln)]
+            if not body:
+                continue
+            if path == "docs/retrospective/doc-issues.md":
+                tickets.append(entry_ticket(seg))
+            else:
+                m = next((MUTATION_HEAD_RE.match(ln) for ln in body if MUTATION_HEAD_RE.match(ln)), None)
+                tickets.append(m.group(1).upper() if m else None)
+        other = sorted({t or "no ticket field" for t in tickets if t not in NO_TICKET + (ticket.upper(),)})
+        if other:
+            left.append({"path": path, "reason": "entries of another ticket: %s" % ", ".join(other)})
+            continue
+        take.append(path)
+    return take, left
+
+
 def publish(sdir, review, ev, verify_only=False):
-    """Commit and push the log files in one commit: the ticket's change entry (CHANGES_PATH) and the
-    review comments (LOG_PATH). Nothing else is ever committed. Resumable and idempotent."""
+    """Commit and push the log files in one commit: the ticket's change entry (CHANGES_PATH), the
+    review comments (LOG_PATH) and the ticket's pending appends to the other logs (sweep). Nothing else
+    is ever committed. Resumable and idempotent."""
     root, sid, ticket = review["repo"], ev["submission_id"], ev["ticket"]
     legacy_check(root, LEGACY_LOG_PATHS)
     legacy_check(root, LEGACY_CHANGES_PATHS)
@@ -1664,8 +1711,10 @@ def publish(sdir, review, ev, verify_only=False):
     for path in pending:
         if git(root, "check-ignore", "-q", path, check=False)[0] == 0:
             fail("%s is git-ignored; it must be version-controlled" % path)
-    commits = []
+    commits, swept, left_out = [], [], []
     if pending:
+        swept, left_out = sweep(root, ticket)
+        pending += swept
         before = git(root, "rev-parse", "HEAD").strip()
         rc, out, err = git(root, "add", "--", *pending, check=False)
         if rc != 0:
@@ -1707,7 +1756,10 @@ def publish(sdir, review, ev, verify_only=False):
             fail("push reported success but %s does not contain the log commit" % upstream)
     if pushed and not verify_only:
         update_progress(sdir, sid, steps={"committed": commit, "pushed": upstream})
-    return {"committed": commit, "pushed": pushed, "upstream": upstream}
+    out = {"committed": commit, "pushed": pushed, "upstream": upstream}
+    if swept or left_out:
+        out.update(swept=swept, left_out=left_out)
+    return out
 
 
 # ---------------------------------------------------------------- CLI

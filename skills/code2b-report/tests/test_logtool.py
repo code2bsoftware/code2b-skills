@@ -463,5 +463,152 @@ class DocsField(Base):
         self.assertEqual(e[2]["kind"], "correction")  # old correction entries are still read
 
 
+DI = "docs/retrospective/doc-issues.md"
+DM = "docs/history/diff_mutations.md"
+
+
+def issue(n, ticket):
+    return ("- **ID:** DI-20261210-0900-%02d\n- **Date:** 12-10-2026 09:00\n- **Kind:** docs-issue\n"
+            "- **Ticket:** %s\n- **Description:** Issue %d.\n\n---\n\n" % (n, ticket, n))
+
+
+def record(ticket, nn):
+    return ("## %s — Run diff-20261210T090000Z-0a1b2c3d — Record %s\n\n- Event: review-concluded\n"
+            "- Final outcome: PASS\n\n---\n\n" % (ticket, nn))
+
+
+class PendingLogs(Base):
+    """`pending` and `commit-logs`: log-only commits on the ticket's branch, never pushed."""
+
+    def repo(self, files=None):
+        base = {DI: "# Documentation issues\n\n" + issue(1, "DEMO-1"), "src/app.py": "x = 1\n",
+                ".gitignore": "docs/*_implement_handoff.md\n.code2b/\n"}
+        base.update(files or {})
+        r = self.make(base)
+        r.commit_all()
+        r.git("config", "user.name", "Fixture")
+        r.git("config", "user.email", "fixture@example.invalid")
+        remote = r.root.parent / (r.root.name + "-remote.git")
+        subprocess.run(["git", "init", "-q", "--bare", str(remote)], check=True, capture_output=True)
+        self.addCleanup(lambda: subprocess.run(["rm", "-rf", str(remote)]))
+        r.git("remote", "add", "origin", str(remote))
+        r.git("push", "-q", "-u", "origin", "main")
+        r.git("checkout", "-q", "-b", "feature/demo-7")
+        r.git("push", "-q", "-u", "origin", "feature/demo-7")
+        r.remote = remote
+        return r
+
+    def append(self, r, rel, text):
+        p = r.root / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text((p.read_text(encoding="utf-8") if p.exists() else "") + text, encoding="utf-8")
+
+    def commit(self, r, *paths, ticket="DEMO-7", branch="feature/demo-7", message="DEMO-7: Log documentation issues"):
+        return run("commit-logs", "--repo", str(r.root), "--ticket", ticket, "--branch", branch,
+                   "--paths", *paths, "--message", message)
+
+    def test_pending_reports_appends_edits_and_tickets(self):
+        r = self.repo()
+        self.append(r, DI, issue(2, "DEMO-7") + issue(3, "none") + issue(4, "DEMO-9: other"))
+        self.append(r, DM, "# Diff-and-impact mutation history\n\n" + record("N/A", "01") + record("DEMO-7", "01"))
+        code, out = run("pending", "--repo", str(r.root), "--ticket", "demo-7")
+        self.assertEqual(code, 0, out)
+        files = {f["path"]: f for f in out["files"]}
+        self.assertEqual((files[DI]["state"], files[DM]["state"]), ("append", "new"))
+        self.assertEqual([e["ticket"] for e in files[DI]["entries"]], ["DEMO-7", "NONE", "DEMO-9"])
+        self.assertEqual(files[DI]["foreign"], ["DI-20261210-0900-04"])
+        self.assertEqual([e["ticket"] for e in files[DM]["entries"]], ["N/A", "DEMO-7"])
+        self.assertEqual(files[DM]["foreign"], [])
+        self.assertEqual(files[CC]["state"], "absent")
+        self.assertEqual(sorted(out["pending"]), sorted([DI, DM]))
+        self.assertEqual(out["branch"], "feature/demo-7")
+        # Rewriting an existing entry is an edit, not an append.
+        (r.root / DI).write_text(r.read(DI).replace("Issue 1.", "Issue one."), encoding="utf-8")
+        self.assertEqual({f["path"]: f["state"] for f in run("pending", "--repo", str(r.root))[1]["files"]}[DI],
+                         "edited")
+
+    def test_commit_takes_only_the_named_logs_and_never_pushes(self):
+        r = self.repo()
+        self.append(r, DI, issue(2, "DEMO-7") + issue(3, "none"))
+        # Unrelated work, staged and unstaged, must survive untouched and stay out of the commit.
+        (r.root / "notes.txt").write_text("staged\n", encoding="utf-8")
+        r.git("add", "notes.txt")
+        (r.root / "src/app.py").write_text("x = 2\n", encoding="utf-8")
+        before = r.git("rev-parse", "HEAD").strip()
+        code, out = self.commit(r, DI)
+        self.assertEqual(code, 0, out)
+        self.assertEqual(out["paths"], [DI])
+        self.assertFalse(out["pushed"])
+        self.assertEqual(r.git("rev-parse", "HEAD^").strip(), before)
+        self.assertEqual(r.git("diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD").split(), [DI])
+        self.assertEqual(r.git("log", "-1", "--format=%s").strip(), "DEMO-7: Log documentation issues")
+        self.assertEqual(r.git("diff", "--cached", "--name-only").strip(), "notes.txt")
+        self.assertEqual(r.git("diff", "--name-only").strip(), "src/app.py")
+        remote_head = subprocess.run(["git", "-C", str(r.remote), "rev-parse", "feature/demo-7"],
+                                     capture_output=True, text=True).stdout.strip()
+        self.assertEqual(remote_head, before)
+        # Nothing left: a second run is a skip, not a second commit.
+        code, again = self.commit(r, DI)
+        self.assertEqual((code, again["skipped"]), (0, True))
+        self.assertEqual(r.git("rev-parse", "HEAD^").strip(), before)
+
+    def test_a_new_log_file_is_added(self):
+        r = self.repo()
+        self.append(r, DM, "# Diff-and-impact mutation history\n\n" + record("DEMO-7", "01"))
+        code, out = self.commit(r, DM, message="DEMO-7: Log mutation history (diff-20261210T090000Z-0a1b2c3d record 01)")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(out["entries"][DM], [r.read(DM).splitlines()[2]])
+        self.assertEqual(r.git("status", "--porcelain").strip(), "")
+
+    def test_refusals_commit_nothing(self):
+        r = self.repo()
+        head = r.git("rev-parse", "HEAD").strip()
+        self.append(r, DI, issue(2, "DEMO-9"))
+        code, out = self.commit(r, DI)
+        self.assertEqual(code, 2)
+        self.assertIn("another ticket", out["problems"][0])
+        (r.root / DI).write_text(r.read(DI).replace("Issue 1.", "Changed."), encoding="utf-8")
+        code, out = self.commit(r, DI)
+        self.assertEqual(code, 2)
+        self.assertIn("not a pure append", out["problems"][0])
+        r.git("checkout", "--", DI)
+        code, out = self.commit(r, "src/app.py")
+        self.assertEqual(code, 2)
+        self.assertEqual(out["refused"], ["src/app.py"])
+        # --ticket none accepts only entries that name no ticket.
+        self.append(r, DI, issue(5, "DEMO-7"))
+        code, out = self.commit(r, DI, ticket="none")
+        self.assertEqual(code, 2)
+        self.assertEqual(r.git("rev-parse", "HEAD").strip(), head)
+
+    def test_ignored_log_is_refused(self):
+        r = self.repo({".gitignore": "docs/history/\n"})
+        self.append(r, DM, record("DEMO-7", "01"))
+        code, out = self.commit(r, DM)
+        self.assertEqual(code, 2)
+        self.assertIn("git-ignored", out["problems"][0])
+
+    def test_other_branch_and_detached_head_are_skipped(self):
+        r = self.repo()
+        self.append(r, DI, issue(2, "DEMO-7"))
+        head = r.git("rev-parse", "HEAD").strip()
+        code, out = self.commit(r, DI, branch="main")
+        self.assertEqual((code, out["skipped"], out["pending"]), (0, True, [DI]))
+        r.git("checkout", "-q", "--detach")
+        code, out = self.commit(r, DI)
+        self.assertEqual((code, out["reason"]), (0, "detached HEAD"))
+        self.assertEqual(r.git("rev-parse", "HEAD").strip(), head)
+        self.assertIn(DI, r.git("status", "--porcelain"))
+
+    def test_git_operation_in_progress_is_refused(self):
+        r = self.repo()
+        self.append(r, DI, issue(2, "DEMO-7"))
+        git_dir = Path(r.git("rev-parse", "--absolute-git-dir").strip())
+        (git_dir / "MERGE_HEAD").write_text(r.git("rev-parse", "HEAD"), encoding="utf-8")
+        code, out = self.commit(r, DI)
+        self.assertEqual(code, 2)
+        self.assertIn("MERGE_HEAD", out["error"])
+
+
 if __name__ == "__main__":
     unittest.main()
