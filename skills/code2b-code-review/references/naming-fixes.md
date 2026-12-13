@@ -129,7 +129,7 @@ Because every cycle runs before hardening, the hardening gate runs once, on cont
    - **New naming findings** in the re-check: run the second cycle (section 2) for them, steps 2 to 6. Then go to step 8.
    - Otherwise continue with hardening (Process step 7) and aggregation (step 8).
 8. **After a second cycle,** run only the Standards axis again on the complete ticket diff. The Spec result of step 7 still applies: a rename verified by the word diff changes no behavior, and the ticket-named guard (section 1.1, item 4) keeps every identifier the Spec names out of the cycle. Then continue with hardening and aggregation.
-9. **A naming finding remains.** A third-pass finding, a skipped row, a declined persisted name or a finding that was never eligible is an ordinary blocking finding: the review fails and lists it as an exact rename.
+9. **A naming finding remains.** A third-pass finding, a skipped row, a declined persisted name or a finding that was never eligible is an ordinary blocking finding: the review fails and lists it as an exact rename: one `old → new` per finding, never alternatives or a restructuring. For a row skipped on a collision, the new name is one that does not collide (section 1, item 5).
 
 **Other failure paths:**
 
