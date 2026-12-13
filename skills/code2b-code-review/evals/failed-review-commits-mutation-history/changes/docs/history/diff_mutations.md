@@ -7,7 +7,7 @@
 - Review: ticket review DEMO-301, review ID review-20261212T090000Z-7f3e2a10
 - Parent: None
 - Mode: diff-and-impact
-- Snapshot: tree 3c9e1b2a; commit of the DEMO-301 checkpoint
+- Snapshot: tree 4e6076e5; commit of the DEMO-301 checkpoint
 - Review range: main..demo-301-currency-format
 - Scope: src/format.js, test/format.test.js
 - Tools: Stryker (StrykerJS) with the node test runner
