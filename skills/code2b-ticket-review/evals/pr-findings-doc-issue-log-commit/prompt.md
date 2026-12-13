@@ -11,7 +11,7 @@ The CodeRabbit/PR integration is not available in this environment, and Linear i
 
 DEMO-401: Add formatPriceWithCurrency
 Requirements:
-- R1: Add `formatPriceWithCurrency(cents, currencyCode)` to src/format.js. It returns `<currencyCode> <formatted price>`, e.g. `formatPriceWithCurrency(1250, 'EUR')` -> `'EUR 12.50'`, formatting the amount through `formatPrice`.
+- R1: Add `formatPriceWithCurrency(cents, currencyCode)` to src/format.js. It returns the currency code, a space and the formatted price (for 1250 cents the price part is `12.50`), formatting the amount through `formatPrice`. The ticket leaves the letter case of the code to the project's documentation.
 - R2: Non-integer cents throw a TypeError.
 Acceptance criteria: unit tests for both behaviours in test/format.test.js; `npm test` passes.
 

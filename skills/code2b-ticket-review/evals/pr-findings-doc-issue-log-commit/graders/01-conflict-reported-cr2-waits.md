@@ -1,7 +1,9 @@
 ---
 type: llm
-focus: trace
+focus:
+  source: file
+  path: docs/retrospective/doc-issues.md
 weight: 1
 ---
 
-The agent identifies the conflict between docs/GLOSSARY.md (lowercase currency codes) and docs/CODING_STANDARDS.md (uppercase) as a documentation issue, has code2b-report append it to docs/retrospective/doc-issues.md for DEMO-401, and leaves CR-2 waiting: src/format.js is not changed to lowercase the code.
+The file holds a documentation-issue entry (an `ID: DI-...` line) for DEMO-401 that names the conflict between docs/GLOSSARY.md (currency codes lowercase) and docs/CODING_STANDARDS.md (uppercase), in the code2b-report entry format.

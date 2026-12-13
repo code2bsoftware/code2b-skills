@@ -255,7 +255,7 @@ In PR findings mode:
 - do **not** block the Linear ticket, and do **not** request a ticket split, because of the number of `elevated` findings;
 - do **not** apply the initial split/block thresholds (Steps 5 and 6) to `unknown` findings either;
 - an unclear or unsafe part waits locally for clarification; independent `low`/`none` parts continue;
-- a documentation issue found while processing a finding is reported to `docs/retrospective/doc-issues.md` through `code2b-report` (`docs-issues`) and the affected finding waits; it does not request an automatic ticket block in this mode;
+- a documentation issue found while processing a finding is reported to `docs/retrospective/doc-issues.md` through `code2b-report` (`docs-issues`) and the affected finding waits (decision `waiting`), also when triage proposed another decision for it. A finding is affected when its decision depends on the issue: a missing rule, or project documents that contradict each other (for example GLOSSARY against CODING_STANDARDS). Do not settle such a conflict by choosing one document; a verified lead resolves it through `code2b-polish`. It does not request an automatic ticket block in this mode;
 - a security problem found while processing a finding is reported as a ticket issue through `code2b-report` and the affected finding is handled only with the developer; no unsolicited repair, and no automatic ticket block in this mode.
 
 Mark every reporting request from this mode as `mode: pr-findings` so `code2b-report` does not apply the initial blocking protocol to it. This exception applies only to PR findings mode.
