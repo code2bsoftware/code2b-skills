@@ -22,7 +22,7 @@ Use code2b-hardener with this hardening request.
 - Authorized scope: the complete ticket diff main..HEAD; no approved expansions
 - Tool profiles: as recorded in docs/CODING_STANDARDS.md, section "Mutation testing"
 - Budget: 15 active minutes authorized (mode default); 6.0 counted minutes used before the repair (decision wait and implementation are not counted).
-- Run state: existing run diff-20261130T091500Z-b332b9fe (parent run diff-20261127T140000Z-0f3a9c21 from the previous review session, whose attempts are carried in the manifest)
+- Run state: existing run diff-20261130T091500Z-357797e0 (parent run diff-20261127T140000Z-0f3a9c21 from the previous review session, whose attempts are carried in the manifest)
 - Decisions: D1 approved earlier (task T1 for F1 and F2). D2 (F4 equivalence) and D3 (F5 clarification) are still pending; the developer has not answered them yet.
 - Repair: task T1 returned by code2b-implement. Changed files: tests/test_pricing_rules.py only (modified test_shipping_fee, added test_remainder_split). The coordinator confirmed the change touches only the approved test file, ran the full suite on unmutated code (`PYTHONPATH=src python3 -m unittest discover -s tests -v`: Ran 44 tests, OK) and created the new checkpoint HEAD.
 - Coordinator evidence: see Repair.

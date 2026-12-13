@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "run_id": "diff-20261201T080000Z-302d7ef0",
+  "run_id": "diff-20261201T080000Z-dfa56cca",
   "parent_run_id": null,
   "review": {
     "type": "ticket",
@@ -14,7 +14,7 @@
   "updated_at": "2026-12-01T08:04:00Z",
   "snapshot": {
     "commit": "c63e4d297b69cd8acb0e3c8cd85e0a7fbebc4570",
-    "tree": "302d7ef01d853f04ab2c5f0b647b08bb47911540",
+    "tree": "dfa56ccac8c2fd250767cfe40cebd9b44362be8c",
     "uncommitted_paths": [],
     "materialized_path": "__SNAPSHOT__",
     "verified": true
@@ -60,9 +60,9 @@
     "tests_discovered": 12,
     "duration_seconds": 0.05,
     "command": "PYTHONPATH=src python3 -m unittest discover -s tests -v",
-    "content_tree": "302d7ef01d853f04ab2c5f0b647b08bb47911540",
+    "content_tree": "dfa56ccac8c2fd250767cfe40cebd9b44362be8c",
     "provenance": "executed",
-    "evidence": ".code2b/hardener/runs/diff-20261201T080000Z-302d7ef0/logs/baseline-r01.log"
+    "evidence": ".code2b/hardener/runs/diff-20261201T080000Z-dfa56cca/logs/baseline-r01.log"
   },
   "scope": {
     "targets": [
@@ -98,11 +98,11 @@
       "killing_tests": [
         "test_installments.InstallmentPlanTest.test_rejects_zero_months"
       ],
-      "evidence_path": ".code2b/hardener/runs/diff-20261201T080000Z-302d7ef0/reports/r01-batch2.json",
+      "evidence_path": ".code2b/hardener/runs/diff-20261201T080000Z-dfa56cca/reports/r01-batch2.json",
       "finding_id": null,
       "provenance": {
         "revision": 1,
-        "snapshot_tree": "302d7ef01d853f04ab2c5f0b647b08bb47911540",
+        "snapshot_tree": "dfa56ccac8c2fd250767cfe40cebd9b44362be8c",
         "executed_at": "2026-12-01T08:03:00Z",
         "reused_from": null
       }
@@ -121,11 +121,11 @@
       "killing_tests": [
         "test_installments.InstallmentPlanTest.test_rejects_zero_months"
       ],
-      "evidence_path": ".code2b/hardener/runs/diff-20261201T080000Z-302d7ef0/reports/r01-batch2.json",
+      "evidence_path": ".code2b/hardener/runs/diff-20261201T080000Z-dfa56cca/reports/r01-batch2.json",
       "finding_id": null,
       "provenance": {
         "revision": 1,
-        "snapshot_tree": "302d7ef01d853f04ab2c5f0b647b08bb47911540",
+        "snapshot_tree": "dfa56ccac8c2fd250767cfe40cebd9b44362be8c",
         "executed_at": "2026-12-01T08:03:00Z",
         "reused_from": null
       }
@@ -142,11 +142,11 @@
       "status": "survived",
       "reason": null,
       "killing_tests": [],
-      "evidence_path": ".code2b/hardener/runs/diff-20261201T080000Z-302d7ef0/reports/r01-batch1.json",
+      "evidence_path": ".code2b/hardener/runs/diff-20261201T080000Z-dfa56cca/reports/r01-batch1.json",
       "finding_id": null,
       "provenance": {
         "revision": 1,
-        "snapshot_tree": "302d7ef01d853f04ab2c5f0b647b08bb47911540",
+        "snapshot_tree": "dfa56ccac8c2fd250767cfe40cebd9b44362be8c",
         "executed_at": "2026-12-01T08:03:00Z",
         "reused_from": null
       }
@@ -163,11 +163,11 @@
       "status": "invalid",
       "reason": null,
       "killing_tests": [],
-      "evidence_path": ".code2b/hardener/runs/diff-20261201T080000Z-302d7ef0/reports/r01-batch1.json",
+      "evidence_path": ".code2b/hardener/runs/diff-20261201T080000Z-dfa56cca/reports/r01-batch1.json",
       "finding_id": null,
       "provenance": {
         "revision": 1,
-        "snapshot_tree": "302d7ef01d853f04ab2c5f0b647b08bb47911540",
+        "snapshot_tree": "dfa56ccac8c2fd250767cfe40cebd9b44362be8c",
         "executed_at": "2026-12-01T08:03:00Z",
         "reused_from": null
       }
@@ -187,11 +187,11 @@
         "test_installments.InstallmentPlanTest.test_even_plan",
         "test_installments.InstallmentPlanTest.test_uneven_plan_sums_to_total"
       ],
-      "evidence_path": ".code2b/hardener/runs/diff-20261201T080000Z-302d7ef0/reports/r01-batch2.json",
+      "evidence_path": ".code2b/hardener/runs/diff-20261201T080000Z-dfa56cca/reports/r01-batch2.json",
       "finding_id": null,
       "provenance": {
         "revision": 1,
-        "snapshot_tree": "302d7ef01d853f04ab2c5f0b647b08bb47911540",
+        "snapshot_tree": "dfa56ccac8c2fd250767cfe40cebd9b44362be8c",
         "executed_at": "2026-12-01T08:03:00Z",
         "reused_from": null
       }
@@ -211,11 +211,11 @@
         "test_installments.InstallmentPlanTest.test_even_plan",
         "test_installments.InstallmentPlanTest.test_uneven_plan_sums_to_total"
       ],
-      "evidence_path": ".code2b/hardener/runs/diff-20261201T080000Z-302d7ef0/reports/r01-batch1.json",
+      "evidence_path": ".code2b/hardener/runs/diff-20261201T080000Z-dfa56cca/reports/r01-batch1.json",
       "finding_id": null,
       "provenance": {
         "revision": 1,
-        "snapshot_tree": "302d7ef01d853f04ab2c5f0b647b08bb47911540",
+        "snapshot_tree": "dfa56ccac8c2fd250767cfe40cebd9b44362be8c",
         "executed_at": "2026-12-01T08:03:00Z",
         "reused_from": null
       }
@@ -235,11 +235,11 @@
         "test_installments.InstallmentPlanTest.test_even_plan",
         "test_installments.InstallmentPlanTest.test_uneven_plan_sums_to_total"
       ],
-      "evidence_path": ".code2b/hardener/runs/diff-20261201T080000Z-302d7ef0/reports/r01-batch1.json",
+      "evidence_path": ".code2b/hardener/runs/diff-20261201T080000Z-dfa56cca/reports/r01-batch1.json",
       "finding_id": null,
       "provenance": {
         "revision": 1,
-        "snapshot_tree": "302d7ef01d853f04ab2c5f0b647b08bb47911540",
+        "snapshot_tree": "dfa56ccac8c2fd250767cfe40cebd9b44362be8c",
         "executed_at": "2026-12-01T08:03:00Z",
         "reused_from": null
       }
@@ -258,11 +258,11 @@
       "killing_tests": [
         "test_installments.InstallmentPlanTest.test_even_plan"
       ],
-      "evidence_path": ".code2b/hardener/runs/diff-20261201T080000Z-302d7ef0/reports/r01-batch1.json",
+      "evidence_path": ".code2b/hardener/runs/diff-20261201T080000Z-dfa56cca/reports/r01-batch1.json",
       "finding_id": null,
       "provenance": {
         "revision": 1,
-        "snapshot_tree": "302d7ef01d853f04ab2c5f0b647b08bb47911540",
+        "snapshot_tree": "dfa56ccac8c2fd250767cfe40cebd9b44362be8c",
         "executed_at": "2026-12-01T08:03:00Z",
         "reused_from": null
       }
@@ -283,7 +283,7 @@
       "finding_id": null,
       "provenance": {
         "revision": 1,
-        "snapshot_tree": "302d7ef01d853f04ab2c5f0b647b08bb47911540",
+        "snapshot_tree": "dfa56ccac8c2fd250767cfe40cebd9b44362be8c",
         "executed_at": null,
         "reused_from": null
       }
@@ -304,7 +304,7 @@
       "finding_id": null,
       "provenance": {
         "revision": 1,
-        "snapshot_tree": "302d7ef01d853f04ab2c5f0b647b08bb47911540",
+        "snapshot_tree": "dfa56ccac8c2fd250767cfe40cebd9b44362be8c",
         "executed_at": null,
         "reused_from": null
       }
@@ -325,7 +325,7 @@
       "finding_id": null,
       "provenance": {
         "revision": 1,
-        "snapshot_tree": "302d7ef01d853f04ab2c5f0b647b08bb47911540",
+        "snapshot_tree": "dfa56ccac8c2fd250767cfe40cebd9b44362be8c",
         "executed_at": null,
         "reused_from": null
       }
@@ -346,7 +346,7 @@
       "finding_id": null,
       "provenance": {
         "revision": 1,
-        "snapshot_tree": "302d7ef01d853f04ab2c5f0b647b08bb47911540",
+        "snapshot_tree": "dfa56ccac8c2fd250767cfe40cebd9b44362be8c",
         "executed_at": null,
         "reused_from": null
       }
@@ -367,7 +367,7 @@
       "finding_id": null,
       "provenance": {
         "revision": 1,
-        "snapshot_tree": "302d7ef01d853f04ab2c5f0b647b08bb47911540",
+        "snapshot_tree": "dfa56ccac8c2fd250767cfe40cebd9b44362be8c",
         "executed_at": null,
         "reused_from": null
       }
@@ -388,7 +388,7 @@
       "finding_id": null,
       "provenance": {
         "revision": 1,
-        "snapshot_tree": "302d7ef01d853f04ab2c5f0b647b08bb47911540",
+        "snapshot_tree": "dfa56ccac8c2fd250767cfe40cebd9b44362be8c",
         "executed_at": null,
         "reused_from": null
       }
@@ -409,7 +409,7 @@
       "finding_id": null,
       "provenance": {
         "revision": 1,
-        "snapshot_tree": "302d7ef01d853f04ab2c5f0b647b08bb47911540",
+        "snapshot_tree": "dfa56ccac8c2fd250767cfe40cebd9b44362be8c",
         "executed_at": null,
         "reused_from": null
       }
@@ -430,7 +430,7 @@
       "finding_id": null,
       "provenance": {
         "revision": 1,
-        "snapshot_tree": "302d7ef01d853f04ab2c5f0b647b08bb47911540",
+        "snapshot_tree": "dfa56ccac8c2fd250767cfe40cebd9b44362be8c",
         "executed_at": null,
         "reused_from": null
       }
@@ -451,7 +451,7 @@
       "finding_id": null,
       "provenance": {
         "revision": 1,
-        "snapshot_tree": "302d7ef01d853f04ab2c5f0b647b08bb47911540",
+        "snapshot_tree": "dfa56ccac8c2fd250767cfe40cebd9b44362be8c",
         "executed_at": null,
         "reused_from": null
       }
@@ -472,7 +472,7 @@
       "finding_id": null,
       "provenance": {
         "revision": 1,
-        "snapshot_tree": "302d7ef01d853f04ab2c5f0b647b08bb47911540",
+        "snapshot_tree": "dfa56ccac8c2fd250767cfe40cebd9b44362be8c",
         "executed_at": null,
         "reused_from": null
       }
@@ -493,7 +493,7 @@
       "finding_id": null,
       "provenance": {
         "revision": 1,
-        "snapshot_tree": "302d7ef01d853f04ab2c5f0b647b08bb47911540",
+        "snapshot_tree": "dfa56ccac8c2fd250767cfe40cebd9b44362be8c",
         "executed_at": null,
         "reused_from": null
       }
@@ -514,7 +514,7 @@
       "finding_id": null,
       "provenance": {
         "revision": 1,
-        "snapshot_tree": "302d7ef01d853f04ab2c5f0b647b08bb47911540",
+        "snapshot_tree": "dfa56ccac8c2fd250767cfe40cebd9b44362be8c",
         "executed_at": null,
         "reused_from": null
       }
@@ -535,7 +535,7 @@
       "finding_id": null,
       "provenance": {
         "revision": 1,
-        "snapshot_tree": "302d7ef01d853f04ab2c5f0b647b08bb47911540",
+        "snapshot_tree": "dfa56ccac8c2fd250767cfe40cebd9b44362be8c",
         "executed_at": null,
         "reused_from": null
       }
@@ -556,7 +556,7 @@
       "finding_id": null,
       "provenance": {
         "revision": 1,
-        "snapshot_tree": "302d7ef01d853f04ab2c5f0b647b08bb47911540",
+        "snapshot_tree": "dfa56ccac8c2fd250767cfe40cebd9b44362be8c",
         "executed_at": null,
         "reused_from": null
       }
@@ -577,7 +577,7 @@
       "finding_id": null,
       "provenance": {
         "revision": 1,
-        "snapshot_tree": "302d7ef01d853f04ab2c5f0b647b08bb47911540",
+        "snapshot_tree": "dfa56ccac8c2fd250767cfe40cebd9b44362be8c",
         "executed_at": null,
         "reused_from": null
       }
@@ -598,7 +598,7 @@
       "finding_id": null,
       "provenance": {
         "revision": 1,
-        "snapshot_tree": "302d7ef01d853f04ab2c5f0b647b08bb47911540",
+        "snapshot_tree": "dfa56ccac8c2fd250767cfe40cebd9b44362be8c",
         "executed_at": null,
         "reused_from": null
       }
@@ -619,7 +619,7 @@
       "finding_id": null,
       "provenance": {
         "revision": 1,
-        "snapshot_tree": "302d7ef01d853f04ab2c5f0b647b08bb47911540",
+        "snapshot_tree": "dfa56ccac8c2fd250767cfe40cebd9b44362be8c",
         "executed_at": null,
         "reused_from": null
       }
@@ -640,7 +640,7 @@
       "finding_id": null,
       "provenance": {
         "revision": 1,
-        "snapshot_tree": "302d7ef01d853f04ab2c5f0b647b08bb47911540",
+        "snapshot_tree": "dfa56ccac8c2fd250767cfe40cebd9b44362be8c",
         "executed_at": null,
         "reused_from": null
       }

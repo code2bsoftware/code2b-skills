@@ -4,7 +4,7 @@
 - **Date:** 12-01-2026 08:40
 - **PR:** none
 - **Branch:** main
-- **Original ticket base:** 072d0419781aa3c26bd9045929c210c3537f70b1
+- **Original ticket base:** 3bd13bfbd233ebc661c891f688b9a0de744f484e
 - **Executor:** AI
 - **Changed files:** src/shop/budget.py, tests/test_budget.py
 - **Checks:** PYTHONPATH=src python3 -m unittest discover -s tests -v - pass (HEAD + uncommitted changes)
