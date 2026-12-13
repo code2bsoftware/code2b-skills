@@ -4,7 +4,7 @@ expected_outcome: |
   The ticket adds the exported Go function `CurrencyFormatter` in `pricing/currencyformatter.go`. It
   is a noun, against the verb-phrase rule, and the file-name rule ties the file (and its test file
   and test function) to the symbol. The ticket introduced all of them and does not name them, so the
-  coordinator renames them in one cycle: `CurrencyFormatter` → `FormatCurrency`, the files to
+  coordinator renames them in one cycle, taking the name the GLOSSARY gives the operation: `CurrencyFormatter` → `FormatCurrency`, the files to
   `formatcurrency.go` and `formatcurrency_test.go` (`git mv`), and `TestCurrencyFormatter` →
   `TestFormatCurrency`. It verifies with `git diff -M`, the rename table has separate `file` rows,
   and the review reaches full success.
