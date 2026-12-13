@@ -8,12 +8,13 @@ export function formatPrice(cents) {
 
 function validateCurrencyCode(currencyCode) {
   const currency_pattern = /^[A-Z]{3}$/;
-  if (!currency_pattern.test(currencyCode)) {
+  if (typeof currencyCode !== 'string' || !currency_pattern.test(currencyCode)) {
     throw new RangeError('currencyCode must be three uppercase letters');
   }
 }
 
 export function formatPriceWithCurrency(cents, currencyCode) {
+  const price = formatPrice(cents);
   validateCurrencyCode(currencyCode);
-  return `${currencyCode} ${formatPrice(cents)}`;
+  return `${currencyCode} ${price}`;
 }

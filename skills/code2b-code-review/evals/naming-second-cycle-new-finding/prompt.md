@@ -21,6 +21,6 @@ Linear is not reachable from this environment, so the ticket content is given be
 DEMO-315: Add formatPriceWithCurrency
 Requirements:
 - R1: Add `formatPriceWithCurrency(cents, currencyCode)` to src/format.js. It returns `<currencyCode> <formatted price>`, e.g. `formatPriceWithCurrency(1250, 'EUR')` -> `'EUR 12.50'`, formatting the amount through `formatPrice`.
-- R2: Non-integer cents throw a TypeError.
-- R3: `formatPriceWithCurrency` throws a RangeError when currencyCode is not exactly three uppercase letters (e.g. 'eur', 'EU').
+- R2: Non-integer cents throw a TypeError, even when the currency code is also invalid.
+- R3: `formatPriceWithCurrency` throws a RangeError when currencyCode is not a string of exactly three uppercase letters (e.g. 'eur', 'EU', 'EURO', a non-string value).
 Acceptance criteria: unit tests for every requirement in test/format.test.js; `npm test` passes.
