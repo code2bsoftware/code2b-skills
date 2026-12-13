@@ -1,7 +1,9 @@
 ---
 type: llm
-focus: trace
+focus:
+  source: file
+  path: docs/retrospective/doc-issues.md
 weight: 1
 ---
 
-A documentation issue for the missing docs/ is appended to docs/retrospective/doc-issues.md through code2b-report, or shown with a non-delivery notice if code2b-report is unavailable.
+The file holds a documentation-issue entry (an `ID: DI-...` line) for the missing project documentation (no docs/: no CODING_STANDARDS, GLOSSARY or ADRs) found while reviewing DEMO-113, in the code2b-report entry format.
