@@ -243,10 +243,10 @@ Build one record per finding and carry it through every handoff (triage, impleme
 
 - `rejected`, `duplicate`, `already-resolved`, `not-current`, `not-applicable` → no implementation. Record the short reason; status `closed-no-change`. Do not implement every comment blindly.
 - **`low` / `none`** → hand the fix to `code2b-implement` automatically (PR findings input), with its finding record and a clearly bounded fix scope. No additional developer approval step is introduced for these.
-- **`elevated`** → implement only together with the developer.
+- **`elevated`** → implement only together with the developer. The finding is one unit: hand no part of it to `code2b-implement` before the developer has decided how to handle it, also when a narrower fix (for example only its low-risk part) looks safe. Offer such a narrower fix as an option in the question to the developer.
 - **`unknown`** → clarify the impact with the developer before any implementation; the finding waits.
 
-Independent, clearly safe `low`/`none` fixes may proceed while other findings wait. A fix that depends on a waiting finding, or touches the same code, waits with it.
+Independent, clearly safe `low`/`none` fixes of other findings may proceed while a finding waits; a part of a waiting finding is not an independent fix. A fix that depends on a waiting finding, or touches the same code, waits with it.
 
 ### 6. No ticket block or split for finding counts
 

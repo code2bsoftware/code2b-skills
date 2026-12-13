@@ -35,7 +35,7 @@ A blocked ticket is not implemented at all. For a ticket containing `elevated` o
 - **Autonomous:** only a fix whose finding was triaged by `code2b-code-review` as `low` or `none` with decision `implement`. No additional approval step is needed for it.
 - **Only together with the user:** every `elevated` fix, including every CodeRabbit critical or major finding (origin `coderabbit-critical` / `coderabbit-major`), and any finding without a recognized severity, unless the developer routed it through triage and it came back `low`/`none`.
 - **Not implemented:** `unknown` findings until the developer clarifies them, and findings decided `rejected`, `duplicate`, `already-resolved`, `not-current` or `not-applicable`.
-- Independent, clearly safe `low`/`none` fixes may proceed while other findings wait. A fix that depends on a waiting finding or touches the same code waits too.
+- Independent, clearly safe `low`/`none` fixes may proceed while other findings wait; a part of a waiting or `elevated` finding is not an independent fix. A fix that depends on a waiting finding or touches the same code waits too.
 - A number of `elevated` or `unknown` findings does not block the ticket in this input mode; the affected findings wait locally.
 - Work on the current branch (the PR's head branch). Never switch branches, push, or reply to or resolve CodeRabbit threads.
 - Keep each fix within its bounded scope. If it turns out larger than triaged, or reveals new sensitive impact or a security problem, stop that fix and return it for reassessment; do not continue under a stale grade.
