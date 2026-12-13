@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: naming-mock-string-reference-renamed
+expected_outcome: |
+  The new module-private helper `_discount_calculator` is a noun, against the verb-phrase rule. It
+  is also named inside a string, `mock.patch("shop.pricing._discount_calculator")` in the tests. A
+  string that names the code symbol is part of the same rename: the coordinator lists it as a string
+  reference in the row, code2b-implement renames the helper and the mock string to
+  `_calculate_discount`, the coordinator verifies with a word diff that only those tokens changed,
+  and the review reaches full success.
+context:
+  scaffold_script: place-files.sh

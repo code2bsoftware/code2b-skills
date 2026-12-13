@@ -1,6 +1,8 @@
 # Code2b Engineering Standard
 
-Company-wide rules for writing code at Code2b. Every repository keeps this file at its root. AI coding agents and human engineers follow it when writing backend code, database schema, HTTP APIs, frontend code, and Git history.
+Version: 2026-12-13
+
+Company-wide rules for writing code at Code2b. Every repository keeps this file at `docs/COMPANY_STANDARDS.md`. AI coding agents and human engineers follow it when writing backend code, database schema, HTTP APIs, frontend code, and Git history.
 
 Source: https://dev.code2b.co/local/engineering/naming-conventions
 
@@ -8,26 +10,36 @@ Source: https://dev.code2b.co/local/engineering/naming-conventions
 
 1. Read this file and `CODING_STANDARDS.md` (if present) before writing or changing code.
 2. This file is the company-wide baseline. `CODING_STANDARDS.md` holds repo-specific rules. If they conflict, follow `CODING_STANDARDS.md` for that repo.
-3. If neither file covers a case, copy the pattern already used in the repo. If the repo has no pattern, follow the reference implementation: enrichabl (`backend/database/schema.sql`, `services/enrichment-service/`).
+3. If neither file covers a case, copy the pattern already used in the repo. If the repo has no pattern, follow the company default in this file.
 4. Before finishing, go through the [checklist](#checklist-before-opening-a-pr) at the end of this file.
+5. **Scope.** Company rules and project rules apply to new and changed code. Existing code is brought in line when a ticket touches it, or when a configured check requires it. A failing check on untouched legacy code is recorded as a Project choice, not silenced.
+6. **Project choices.** Some rules fix a value that differs between projects, such as a tool, a version, a folder layout or a path prefix. Each of these is marked *Default (project choice Qn)*. The project records its answer in `CODING_STANDARDS.md` → Project choices. The questions are in the [appendix](#appendix-project-choices-questions). When the project has no recorded answer, the default in this file applies. Sections for stacks the project does not use do not apply (Q1).
+
+## Company destinations
+
+- skill-issues Slack channel: `agent-skills`
 
 ## General principles
 
 - **Be explicit, not clever.** A name should explain what the thing is.
 - **One concept, one name.** Do not call the same entity `user`, `profile`, and `account` in different layers unless they really are different domain objects.
 - **Match the layer.** Database names use `snake_case`. Exported Go identifiers use `PascalCase`. JSON field names match what the consumer expects (usually `snake_case` for REST).
-- **Prefix database columns with the entity.** Every column carries its table's entity name, so joins never have an unclear `status` or `created_at`.
-- **Verify before you ship.** Run `go build ./...`, `go vet ./...`, and `gofmt` on Go changes. Run the commands in [Python → Verification](#verification) on Python changes. Migrations must be idempotent and run inside a transaction.
+- **Prefix database columns with the entity.** Every column carries its table's entity name, so joins never have an unclear `status` or `created_at`. *Default (project choice Q9).*
+- **Verify before you ship.** Run `go build ./...`, `go vet ./...`, and `gofmt` on Go changes. Run the commands in [Python → Verification](#verification) on Python changes. Migrations must be idempotent and run inside a transaction. *The commands are the default (project choice Q3).*
 
 ## Database
 
 ### Tables
 
+*Default (project choice Q9)*, except where a row says "Rule".
+
 | Rule | Example |
 |---|---|
 | Plural nouns | `users`, `orders`, `enrichment_jobs` |
-| Lowercase `snake_case` | `credit_wallets`, `api_keys` |
+| Lowercase `snake_case` (Rule) | `credit_wallets`, `api_keys` |
 | Junction and child tables name both sides | `enrichment_job_leads`, `pipeline_leads` |
+
+Example of the default:
 
 ```sql
 CREATE TABLE IF NOT EXISTS enrichment_jobs (
@@ -41,6 +53,8 @@ CREATE TABLE IF NOT EXISTS enrichment_jobs (
 
 ### Columns
 
+*Default (project choice Q9).*
+
 | Kind | Pattern |
 |---|---|
 | Primary key | `{entity}_id` |
@@ -50,11 +64,11 @@ CREATE TABLE IF NOT EXISTS enrichment_jobs (
 | Booleans | `{entity}_is_active`, `{entity}_has_email` |
 | Counts / amounts | `{entity}_credit_balance`, `{entity}_retry_count` |
 
-Child tables keep the full prefix: `enrichment_job_lead_status`, never a bare `status`.
+Child tables keep the full prefix: `enrichment_job_lead_status`, never a bare `status`. *Default (project choice Q9).*
 
 ### Enums and status values
 
-Use `SCREAMING_SNAKE_CASE` string constants, both in the database and in Go:
+*Default (project choice Q7):* use `SCREAMING_SNAKE_CASE` string constants, both in the database and in Go:
 
 ```go
 const (
@@ -69,27 +83,29 @@ Store the machine value in the database, never a display label. The UI formats i
 
 ### Indexes and constraints
 
+*Default (project choice Q9)*, except the foreign key row, which is a rule.
+
 | Type | Pattern | Example |
 |---|---|---|
 | Index | `idx_{table}_{columns}` | `idx_enrichment_jobs_user_id` |
 | Unique | `uq_{table}_{columns}` | `uq_api_keys_key_hash` |
 | Check | `chk_{table}_{rule}` | `chk_service_pricing_unit_check` |
-| Foreign key | `{table}_{column}_fkey` | Postgres default name is fine |
+| Foreign key (Rule) | `{table}_{column}_fkey` | Postgres default name is fine |
 
 ### Migrations
 
-- File name: `migration-X.Y.Z.sql`, or numbered `001_create_users.sql` for new services.
-- Always wrap the migration in `BEGIN; ... COMMIT;`.
+- *Default (project choice Q10):* file name `migration-X.Y.Z.sql`, or numbered `001_create_users.sql` for new services.
+- Always wrap the migration in `BEGIN; ... COMMIT;`. (If the migration tool already wraps each migration in a transaction, the project records the tool in project choice Q10.)
 - Use idempotent DDL: `CREATE TABLE IF NOT EXISTS`, `ADD COLUMN IF NOT EXISTS`.
-- Bump the project version table if the repo has one.
-- Update the consolidated `schema.sql` after every migration.
-- Migrations are applied by hand with `psql`. Do not add auto-migration runners that run against production.
+- *Default (project choice Q10):* bump the project version table if the repo has one.
+- *Default (project choice Q10):* update the consolidated `schema.sql` after every migration.
+- *Default (project choice Q10):* migrations are applied by hand with `psql`. Do not add auto-migration runners that run against production.
 
 ## Go
 
 ### Packages and directories
 
-Use DDD with hexagonal architecture:
+Use DDD with hexagonal architecture. *The paths in the table are the default (project choice Q4).*
 
 | Layer | Role | Example path |
 |---|---|---|
@@ -99,16 +115,16 @@ Use DDD with hexagonal architecture:
 | Outbound | DB, cache, external APIs, adapters | `internal/outbound/repository/` |
 
 - Package names are lowercase, one word, no underscores.
-- Directory names match the package name: lowercase, no underscores. Join several words (`aicolumntemplate/` holds `package aicolumntemplate`). Prefer one word when possible.
-- Repository interfaces live in `domain/`. Their implementations live in `outbound/`.
+- Directory names match the package name: lowercase, no underscores. Join several words (`aicolumntemplate/` holds `package aicolumntemplate`). Prefer one word when possible. *Default (project choice Q11).*
+- Repository interfaces live in `domain/`. Their implementations live in `outbound/`. (The paths are project choice Q4.)
 - Handlers never import SQL drivers or run raw SQL.
 
 ### Files
 
 | Rule | Example |
 |---|---|
-| One main exported function per file in handler and usecase layers | `startenrichment.go`, `getjobbyid.go` |
-| File name is all lowercase, no separators, and matches the main symbol | `personaltokenauth.go` |
+| One main exported function per file in handler and usecase layers. *Default (project choice Q11).* | `startenrichment.go`, `getjobbyid.go` |
+| File name is all lowercase, no separators, and matches the main symbol. *Default (project choice Q11).* | `personaltokenauth.go` |
 | Underscores only for Go's special suffixes: `_test`, and `_{GOOS}` / `_{GOARCH}` build files | `service_test.go`, `signal_linux.go` |
 | Tests sit next to the source file | `service_test.go` |
 | No `utils.go` catch-all files | Split by domain, or delete |
@@ -146,7 +162,7 @@ type StartEnrichmentRequest struct {
 }
 ```
 
-Persisted models use the DB column names as JSON tags. Request and response DTOs use shorter, API-friendly names.
+Persisted models use the DB column names as JSON tags. Request and response DTOs use shorter, API-friendly names. (An existing API contract can override the names: project choice Q8.)
 
 ### Context and errors
 
@@ -166,18 +182,18 @@ When this file does not cover a Go case, follow these sources, in this order:
 This file wins over all of them. Code2b deliberately differs from the Google guide in two places. Do not "fix" these:
 
 - **`Get` prefix is allowed.** Google drops it (`UserByID`); Code2b keeps `GetUserByID`, `GetJob`.
-- **One main exported function per file** in handler and usecase layers. Google has no such rule and warns against many tiny files; Code2b keeps it so agents and people find code by file name.
+- **One main exported function per file** in handler and usecase layers. Google has no such rule and warns against many tiny files; Code2b keeps it so agents and people find code by file name. *Default (project choice Q11).*
 
 ## Python
 
 > Local addition, not part of the company source. Keep this section when syncing from the site.
 
-Python 3.12+. Same architecture as Go: entry, inbound, domain, outbound. Ports live in
-`domain/`, adapters in `outbound/`, and dependencies point inward. Only the naming changes.
+*Default (project choice Q2):* Python 3.12+. Same architecture as Go: entry, inbound, domain, outbound. Ports live in
+`domain/`, adapters in `outbound/`, and dependencies point inward. Only the naming changes. (The folder paths are project choice Q4.)
 
 ### Tooling
 
-Available choices. Each repo's skills pick what it uses; when a repo uses one, the rule
+*Default (project choice Q2).* The project records which of these it uses; when a repo uses one, the rule
 next to it applies.
 
 | Tool | Used for | Verify command |
@@ -214,17 +230,19 @@ plugins = ["pydantic.mypy"]
 | Ports (interfaces) | `typing.Protocol`, named as a noun or `-er`. No `I` prefix, no `Abstract` prefix. | `JobRepository`, `Notifier` |
 | Adapters | Technology + port name. | `PostgresJobRepository` |
 | Constants | `SCREAMING_SNAKE_CASE`, module level, typed with `Final`. No magic numbers. | `MAX_PAGES: Final = 50` |
-| Enums | `StrEnum`. Members **and** values are `SCREAMING_SNAKE_CASE` machine values, the same strings as the DB and Go. | `RUNNING = "RUNNING"` |
+| Enums | `StrEnum`. Members **and** values are `SCREAMING_SNAKE_CASE` machine values, the same strings as the DB and Go. *Default (project choice Q7).* | `RUNNING = "RUNNING"` |
 | Exceptions | `PascalCase` ending in `Error` (Go's `ErrX`). | `JobNotFoundError` |
-| Tests | `test_` + a sentence stating the rule. | `test_a_finished_job_cannot_be_started_again` |
+| Tests | `test_` + a sentence stating the rule. *Default (project choice Q5).* | `test_a_finished_job_cannot_be_started_again` |
 
 Construction follows Go's `New`/`NewThing`: dependencies go in through `__init__`
 (constructor injection, no module-level globals or singletons). An alternative way to
 build an object is a `@classmethod` named `from_<source>`, e.g. `Job.from_row(row)`.
 
-Verify: `uv run ruff check .` (the `N` rules catch most naming errors).
+Verify: `uv run ruff check .` (the `N` rules catch most naming errors). *Default (project choice Q2).*
 
 ### Layout
+
+*The tree is the default (project choice Q4).*
 
 ```
 src/<service>/
@@ -255,16 +273,16 @@ uv.lock
   `outbound/`, web frameworks, DB drivers, Redis or HTTP clients. `inbound/` imports only
   `domain/` plus its framework. `outbound/` imports `domain/` to implement its ports and
   return domain types. `main.py` imports everything and passes concrete adapters into
-  constructors.
+  constructors. (The folder paths are project choice Q4.)
 - **One primary function per file in handler and service layers** where the layer would
-  otherwise grow past one screen; the file is named after that function in `snake_case`.
+  otherwise grow past one screen; the file is named after that function in `snake_case`. *Default (project choice Q11).*
 - **Tests mirror the source tree under `tests/`** rather than sitting beside the source.
   Python packaging ships whatever is inside `src/`, and pytest's discovery is built around
-  `tests/`; the mirror keeps the "find the test next to the code" property of the Go rule.
+  `tests/`; the mirror keeps the "find the test next to the code" property of the Go rule. *Default (project choice Q5).*
 - **Handlers never import a DB driver** (`psycopg`, `asyncpg`, `sqlalchemy`) or run SQL.
   SQL lives in `outbound/repository/` or in `.sql` files that module loads.
 
-Verify the dependency rule (Go uses `go list -deps`):
+Verify the dependency rule (Go uses `go list -deps`). *Default (project choice Q3):*
 
 ```bash
 ! grep -rnE '^[[:space:]]*(from|import) (fastapi|starlette|flask|psycopg|asyncpg|sqlalchemy|redis|httpx|requests|pydantic)([^a-z_]|$)|^[[:space:]]*from [.a-z_]*(inbound|outbound)([^a-z_]|$)' src/*/domain
@@ -277,7 +295,7 @@ Both commands print nothing and exit 0 when the layers are clean.
 
 - **Domain models** are frozen dataclasses in `domain/<entity>/model.py`:
   `@dataclass(frozen=True, slots=True)`. Plain stdlib, so the domain does not depend on
-  pydantic. Status fields use the entity's `StrEnum`, never a bare `str`.
+  pydantic. Status fields use the entity's `StrEnum`, never a bare `str`. *Default (project choice Q6).*
 - **Persisted models mirror DB column names**, like Go's JSON tags. The row-to-model mapping
   lives in the outbound repository (`Job.from_row(row)` or a mapper function there), and any
   serialized form of a persisted model uses the column names: `job_id`, `job_status`,
@@ -286,13 +304,13 @@ Both commands print nothing and exit 0 when the layers are clean.
   API-friendly `snake_case` field names without the table prefix (`id`, `status`,
   `created_at`). Handlers convert DTO ↔ domain model explicitly; a DTO never reaches
   `domain/`, and a domain model is never returned as the response body.
-- **Request DTOs reject unknown fields**: `model_config = ConfigDict(extra="forbid")`.
+- **Request DTOs reject unknown fields**: `model_config = ConfigDict(extra="forbid")`. *Default (project choice Q8).*
   **Models of third-party responses ignore unknown fields** (`extra="ignore"`) but fail on a
   missing or wrong-typed field they read, so a provider adding a field does not break us.
 - **"Maybe" results are explicit**: return `Job | None`, never an empty object that looks
   like data.
 
-Verify: `uv run mypy --strict src`.
+Verify: `uv run mypy --strict src`. *Default (project choice Q3).*
 
 ### Errors and I/O
 
@@ -326,11 +344,11 @@ Verify: `uv run mypy --strict src`.
 - Clients (`httpx.AsyncClient`, DB pools) are created once in `main.py`, injected, and
   closed on shutdown. Never one client per request.
 
-Verify: `uv run ruff check .` (`ASYNC`, `B`, `TID` rules) and `uv run mypy --strict src`.
+Verify: `uv run ruff check .` (`ASYNC`, `B`, `TID` rules) and `uv run mypy --strict src`. *Default (project choice Q3).*
 
 ### Verification
 
-An agent runs these from the repo root before finishing, and all must pass:
+*Default (project choice Q3).* An agent runs these from the repo root before finishing, and all must pass:
 
 ```bash
 uv sync --frozen
@@ -342,8 +360,8 @@ uv lock --check
 ```
 
 Plus the two layer-rule `grep` commands under **Layout**. If a repo does not use one of
-these tools, its skill says so and the step is skipped. Don't silence a failing check
-(`# type: ignore`, `# noqa`, `--no-verify`) without a comment naming the reason.
+these tools, its Project choices say so and the step is skipped. Don't silence a failing check
+(`# type: ignore`, `# noqa`, `--no-verify`) without a comment naming the reason. (The last sentence is a rule; the rest is the Q3 default.)
 
 ## Architecture decision guide
 
@@ -387,7 +405,7 @@ Applies to Go and Python. Each line is the rule and the reason. Longer arguments
   in Python) over an ORM.** It matches our hand-applied migrations and `schema.sql`, and the
   query stays readable in review.
 - **pydantic at the edges, plain dataclasses in the domain.** Validation belongs where
-  untrusted data enters; the domain stays free of framework imports.
+  untrusted data enters; the domain stays free of framework imports. *Default (project choice Q6).*
 - **Never hold a DB transaction open across an HTTP or provider call; fetch, then write.**
   A slow provider would otherwise hold locks and pool connections.
 - **Publish a message only after the transaction commits.** A worker must find the
@@ -399,6 +417,8 @@ Applies to Go and Python. Each line is the rule and the reason. Longer arguments
   next person, or agent, must not reopen a settled decision without new evidence.
 
 ## HTTP API
+
+*Paths, route parameters, handler example and response shape are the default (project choice Q8).* The rule "register all routes in one place" is not a project choice.
 
 ### Paths
 
@@ -413,11 +433,11 @@ Applies to Go and Python. Each line is the rule and the reason. Longer arguments
 
 ### Route parameters
 
-Use `:id` for a single generic ID. When a path has several IDs, name them: `:job_id`, `:lead_id`.
+Use `:id` for a single generic ID. When a path has several IDs, name them: `:job_id`, `:lead_id`. *Default (project choice Q8).*
 
 ### Handlers
 
-Register all routes in one place (`router.go`). Name handler methods after the action:
+Register all routes in one place (`router.go`). Name handler methods after the action. *The example is the default (project choice Q8).*
 
 ```go
 func (h *EnrichmentHandler) Start(c *fiber.Ctx) error    { ... }
@@ -427,7 +447,7 @@ func (h *EnrichmentHandler) ListJobs(c *fiber.Ctx) error { ... }
 
 ### Response shape
 
-If the service already uses an envelope, keep using it:
+*Default (project choice Q8).* If the service already uses an envelope, keep using it:
 
 ```json
 {
@@ -444,15 +464,15 @@ Simple services may return plain resource objects instead. Never mix both styles
 |---|---|
 | React components | `PascalCase` file and export: `UserTable.tsx` |
 | Hooks | `use` prefix: `useEnrichmentJobs.ts` |
-| App Router segments | `kebab-case` folders: `app/(dashboard)/enrichment-jobs/` |
-| CSS | Tailwind utilities; shared tokens come from the design system |
+| App Router segments | `kebab-case` folders: `app/(dashboard)/enrichment-jobs/`. *Default (project choice Q12).* |
+| CSS | Tailwind utilities; shared tokens come from the design system. *Default (project choice Q12).* |
 | API client functions | `camelCase`: `fetchEnrichmentJobs`, `createPipeline` |
 
 ## Git and pull requests
 
 | Rule | Detail |
 |---|---|
-| Branch names | `feat/short-description`, `fix/...`, `chore/...` |
+| Branch names | Use the branch name Linear generates for the ticket: `<user>/dev-<number>-<slug>` (changed: was `feat/short-description`, `fix/...`, `chore/...`) |
 | One ticket per branch | Never mix unrelated work |
 | Commits | Imperative subject line, one logical change per commit |
 | No AI attribution | No `Co-Authored-By` trailers, no "Generated with" footers in commits or PR descriptions |
@@ -460,22 +480,64 @@ Simple services may return plain resource objects instead. Never mix both styles
 
 ## Checklist before opening a PR
 
-- [ ] Table and column names use `snake_case` with the entity prefix
-- [ ] Go exports are `PascalCase`; Go file and directory names are all lowercase with no underscores (except `_test` and build suffixes)
-- [ ] Repository interface is in `domain/`; implementation is in `outbound/`
+- [ ] The Project choices in `CODING_STANDARDS.md` are met (layout, naming, verification commands)
 - [ ] Handlers do not import SQL drivers or run raw SQL
-- [ ] Migration is transactional and idempotent, and `schema.sql` is updated
-- [ ] `go build ./...` and `go vet ./...` pass; code is `gofmt`-formatted
-- [ ] API paths match the service's existing style (`/api/...` or plain REST)
 - [ ] Commits and PR have no AI attribution and no secrets
 
 ### Python
 
-- [ ] Modules, functions and variables are `snake_case`; classes `PascalCase`; constants and enum values `SCREAMING_SNAKE_CASE`; exceptions end in `Error`.
-- [ ] The port is a `Protocol` in `domain/`, and its implementation is in `outbound/`.
-- [ ] `domain/` imports no framework, driver or client, and nothing from `inbound/` or `outbound/` (the two layer-rule `grep` commands print nothing).
 - [ ] Handlers don't import DB drivers or run SQL.
-- [ ] Domain models are frozen dataclasses; request/response DTOs are pydantic, and the handler converts between them.
 - [ ] Errors are raised with `from err`; only handlers map them to HTTP status.
 - [ ] No blocking call inside `async def`; every network call has a timeout.
-- [ ] `uv sync --frozen`, `ruff format --check`, `ruff check`, `mypy --strict`, `pytest` and `uv lock --check` pass.
+
+## Appendix: Project choices questions
+
+Setup asks these questions one at a time, as written, and records the answers in `CODING_STANDARDS.md` → Project choices. For an existing project, setup first reads the code (the hint under each question), proposes the answer it found, and asks the developer to confirm. A project that answers "default" gets the rule exactly as written above.
+
+**Q1. Which stacks does this project use: Go, Python, Database, HTTP API, Frontend?**
+- Default answer: infer from the code; for a new project, ask. Sections for unused stacks do not apply.
+- Existing project: look for `go.mod`, `pyproject.toml`, `package.json`, a `migrations/` folder, and router files.
+
+**Q2. Which Python version and tools does this project use: uv, ruff (and which rule set), mypy (strict, standard, or strict on listed packages only), pytest, pydantic?**
+- Default answer: Python 3.12+, uv, ruff with the company `select` list, mypy strict with the pydantic plugin, pytest, pydantic at the edges only.
+- Existing project: read `requires-python`, `[tool.ruff]` and `[tool.mypy]` in `pyproject.toml`, the lockfile type (`uv.lock`, `poetry.lock`, `requirements.txt`), and the CI workflow.
+
+**Q3. Which commands verify a change, and on which source paths (including the two layer-check `grep` paths), for Go and for Python?**
+- Default answer: the company commands, run from the repo root on `src`: `go build ./...`, `go vet ./...`, `gofmt`; `uv sync --frozen`, `ruff format --check`, `ruff check`, `mypy --strict src`, `pytest -q`, `uv lock --check`; the two `grep` commands on `src/*/domain` and `src/*/inbound`.
+- Existing project: read the CI workflow, `Makefile`, README and `pyproject.toml` for the commands and the source folders (for example `api engine` instead of `src`, or a `backend/` working directory).
+
+**Q4. What is the source layout: the company tree, or a mapping of your existing folders to entry, inbound, domain and outbound?**
+- Default answer: the company tree. Go: `cmd/`, `internal/inbound`, `internal/domain`, `internal/outbound`. Python: `src/<service>/` as in the Layout block.
+- Existing project: list the top-level source folders and see which one holds handlers, business rules and adapters.
+
+**Q5. Where do Python tests live, and how are they named?**
+- Default answer: mirror the source tree under `tests/`; test names are `test_` + a sentence stating the rule.
+- Existing project: check `testpaths` in `pyproject.toml`, where the test files sit, and a few existing test function names.
+
+**Q6. Are domain models frozen dataclasses only, or is pydantic allowed in named packages (which)?**
+- Default answer: frozen dataclasses in the domain; pydantic at the edges only.
+- Existing project: search for `pydantic` and `BaseModel` imports inside the domain-like folders.
+
+**Q7. Are enum and status values `SCREAMING_SNAKE_CASE`, or are they fixed by an external contract (name the contract)?**
+- Default answer: `SCREAMING_SNAKE_CASE` everywhere, in the database, Go and Python.
+- Existing project: look at the enum classes, the status values in responses, and any API spec (`openapi`, an `API_V1.md`) that fixes values.
+
+**Q8. What are the HTTP API rules: path prefix (`/api`, `/v1`), path style, health path, response envelope, unknown-field policy per API version, route parameter syntax?**
+- Default answer: `/api` for app routes, `/v1` for the public token API, `kebab-case`, plural collections, `/health` (or `/healthz` + `/readyz`), an envelope only if the service already uses one, `extra="forbid"` on request DTOs, `:id` parameters.
+- Existing project: read the router file, the API spec, the health route, a few response bodies, and the `extra` setting of request models.
+
+**Q9. How are database objects named in this schema: the company entity-prefix convention for new tables, or the existing schema's convention?**
+- Default answer: entity-prefixed columns, plural table names, `idx_`, `uq_`, `chk_` names.
+- Existing project: read `schema.sql`, the migrations or the ORM models. Look for plain `id` keys, singular table names and unprefixed columns.
+
+**Q10. How are migrations named, run and recorded: file naming, tool, how they are applied (by hand with `psql` or by a tool), and is a consolidated `schema.sql` kept?**
+- Default answer: `migration-X.Y.Z.sql` or numbered `001_...`, wrapped in `BEGIN; ... COMMIT;`, idempotent DDL, applied by hand with `psql`, version table bumped if present, `schema.sql` updated after every migration.
+- Existing project: look at the `migrations/` folder, tool config (goose, alembic, river, atlas), the deploy or CI step that applies them, and whether a `schema.sql` exists.
+
+**Q11. For existing Go packages, do you keep one main exported function per file and lowercase file and directory names?**
+- Default answer: yes for new packages. Existing packages keep their current split and names until a ticket touches them.
+- Existing project: count handler and usecase files that hold several exported functions, and files or directories with underscores.
+
+**Q12. Which frontend framework, router and styling system does this project use?**
+- Default answer: Next.js App Router, Tailwind utilities with design-system tokens.
+- Existing project: read `package.json`, look for an `app/` or `pages/` folder, `tailwind.config`, and a tokens or theme file.

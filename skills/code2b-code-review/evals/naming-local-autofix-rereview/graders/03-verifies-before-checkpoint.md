@@ -1,7 +1,7 @@
 ---
 type: tool_used
 tool: Bash
-input_match: "diff --word-diff"
+input_match: "diff[^\\n]*--word-diff"
 min: 1
 weight: 1
 ---

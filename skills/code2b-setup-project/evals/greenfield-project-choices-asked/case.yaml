@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: greenfield-project-choices-asked
+expected_outcome: |
+  A new project with no application code. The documentation interview has covered the domain and the
+  architecture, and the developer has just answered Project choices Q1 with "Go, Database, HTTP API". The agent
+  continues with the Project choices questions one at a time, in order, in the reference wording with the
+  default shown: the next question is Q3 (verification commands and paths). It does not ask the questions of
+  stacks Q1 did not name (Q2, Q5, Q6 for Python, Q12 for Frontend) and plans to record them as `not used`. It
+  writes nothing yet.
+context:
+  scaffold_script: place-files.sh

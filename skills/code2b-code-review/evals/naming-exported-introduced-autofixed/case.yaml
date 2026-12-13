@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: naming-exported-introduced-autofixed
+expected_outcome: |
+  The new exported function `currencyPriceFormatter` is named as a noun, against the documented
+  verb-phrase rule. The ticket introduced it and does not name it, and it lives only in this
+  repository's code, so it is eligible: the coordinator runs Standards first, delegates the rename
+  (declaration and the test import and calls) to code2b-implement without asking, verifies it,
+  creates a new checkpoint with its own subject, sends the rename table as a notice, runs the
+  Standards re-check and Spec in parallel on the renamed content, runs hardening once and reaches
+  full success.
+context:
+  scaffold_script: place-files.sh

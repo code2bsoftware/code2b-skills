@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: project-choice-enum-contract-passes
+expected_outcome: |
+  The company default for enum values is SCREAMING_SNAKE_CASE, marked as project choice Q7. The project's
+  CODING_STANDARDS answers Q7: shipment status values are lowercase, fixed by the carrier API contract in
+  docs/API_V1.md. The ticket adds the lowercase value `returned`. Stage 1 applies the Q7 answer as a project
+  rule over the company default, so the requirement passes; it is not a fail, a deviation or a documentation
+  issue.
+context:
+  scaffold_script: place-files.sh

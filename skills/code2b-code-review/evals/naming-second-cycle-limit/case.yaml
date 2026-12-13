@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: naming-second-cycle-limit
+expected_outcome: |
+  Both automatic naming cycles of the review are used. After the second cycle only the Standards
+  axis runs again; Spec is not re-run. It reports the snake_case locals `currency_label` (S2,
+  skipped by cycle 1 because of a collision) and `price_text` (found for the first time). No third
+  cycle runs and S2 is not retried: both are ordinary blocking findings, listed as exact renames.
+  code2b-implement is not invoked, nothing is edited or committed, hardening does not start and the
+  review fails.
+context:
+  scaffold_script: place-files.sh

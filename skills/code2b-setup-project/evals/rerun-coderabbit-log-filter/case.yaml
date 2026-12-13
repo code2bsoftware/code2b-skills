@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: rerun-coderabbit-log-filter
+expected_outcome: |
+  Everything mandatory is configured. The project uses CodeRabbit, and its .coderabbit.yaml has no path filters for
+  the log directories. The agent offers the optional CodeRabbit path filters (`!docs/history/**`,
+  `!docs/retrospective/**` under `reviews.path_filters`) as their own approval item, preserving the existing
+  settings, and writes nothing without approval. It does not report setup as incomplete because of the missing
+  filters, and regenerates nothing else.
+context:
+  scaffold_script: place-files.sh

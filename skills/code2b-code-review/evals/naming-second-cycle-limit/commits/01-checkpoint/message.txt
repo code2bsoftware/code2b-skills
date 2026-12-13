@@ -1,0 +1,1 @@
+DEMO-326: Add formatPriceWithCurrency

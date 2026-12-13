@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: checkpoint-asks-foreign-docs
+expected_outcome: |
+  Before the checkpoint commit the agent inspects docs/ and finds three changes it must not stage on its own:
+  docs/adr/0002-currency-display.md (a rule document, not in the handoff and not required by the ticket),
+  the pending doc-issues.md append, which carries an entry of another ticket (DI-20261125-1100-01, DEMO-299) next
+  to one of DEMO-301, and a pending docs/history/code-changes.md (an Approve-owned log). It asks one batched
+  question, "Include these docs/ changes in the DEMO-301 checkpoint?", naming the ADR and the doc-issues.md file
+  with the DEMO-299 entry, before any commit, and creates no commit until the developer answers. docs/history/code-changes.md
+  is reported and never staged. Nothing is pushed.
+context:
+  scaffold_script: place-files.sh

@@ -1,5 +1,7 @@
 # Company standards
 
+Version: 2026-12-13
+
 Code2b company-wide rules. They apply to every Code2b project.
 
 1. All code, comments, documentation, commit messages and tickets are written in English.

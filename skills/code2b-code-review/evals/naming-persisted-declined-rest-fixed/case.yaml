@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: naming-persisted-declined-rest-fixed
+expected_outcome: |
+  The developer declined the persisted-name rename of the JSON field `total_cents`. The coordinator
+  still runs the naming cycle for the eligible private helper: it delegates only `exportRowBuilder`
+  → `buildExportRow` to code2b-implement, verifies it, creates a new checkpoint with its own subject
+  and sends the rename table. The Standards re-check and Spec then run in parallel. `total_cents`
+  stays a blocking finding, listed as an exact rename, so the review fails; hardening does not start
+  and the JSON field is not renamed.
+context:
+  scaffold_script: place-files.sh

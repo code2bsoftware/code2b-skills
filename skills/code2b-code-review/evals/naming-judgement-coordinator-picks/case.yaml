@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: naming-judgement-coordinator-picks
+expected_outcome: |
+  The new private helper `basketTotal` breaks two naming rules: it is a noun, and it uses `basket`
+  where the GLOSSARY term is `order`. A good name needs judgement. The coordinator picks the name
+  itself (the Standards proposal, checked against the rule and the GLOSSARY), asks no question,
+  delegates the rename to code2b-implement, verifies it, shows its choice in the rename table and
+  reaches full success.
+context:
+  scaffold_script: place-files.sh

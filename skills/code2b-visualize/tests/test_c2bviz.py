@@ -524,6 +524,28 @@ class PageState(Base):
         self.assertEqual(self.state(srv)["opened"], {})
 
 
+DOC_ISSUES = "docs/retrospective/doc-issues.md"
+MUTATIONS = "docs/history/diff_mutations.md"
+
+
+def issue(ticket, n=1):
+    return ("- **ID:** DI-20261201-0900-%02d\n- **Date:** 12-01-2026 09:00\n- **Kind:** docs-issue\n"
+            "- **Ticket:** %s\n- **Description:** Issue %d.\n\n---\n\n" % (n, ticket, n))
+
+
+def mutation_record(ticket, nn="01"):
+    return ("## %s \u2014 Run diff-20261201T090000Z-0a1b2c3d \u2014 Record %s\n\n- Event: review-concluded\n"
+            "- Final outcome: PASS\n\n---\n\n" % (ticket, nn))
+
+
+class SplitEntries(unittest.TestCase):
+    def test_a_dropped_separator_still_splits_entries(self):
+        # What merge=union leaves when two branches append to the same log.
+        text = "# Documentation issues\n\n" + issue("DEMO-401").replace("\n---\n\n", "") + issue("DEMO-9", 2)
+        tickets = [cv.entry_ticket(e) for e in cv.split_entries(text) if e.strip()]
+        self.assertEqual(tickets, ["DEMO-401", "DEMO-9"])
+
+
 class Processing(Base):
     handoff = False
 
@@ -652,6 +674,56 @@ class Processing(Base):
         touched = sh(self.fx.repo, "git", "diff-tree", "--no-commit-id", "--name-only", "-r", pub["committed"]).split()
         self.assertEqual(touched, [cv.CHANGES_PATH])
         self.assertEqual(sh(self.fx.repo, "git", "diff", "--cached", "--name-only"), "notes.txt")
+
+    def test_committed_mutation_history_after_the_reviewed_head_is_not_drift(self):
+        sdir, srv, review, out = self.ready()
+        sid = self.approve_with(srv, review, [])
+        self.fx.write({MUTATIONS: "# Diff-and-impact mutation history\n\n" + mutation_record("DEMO-401")})
+        sh(self.fx.repo, "git", "add", MUTATIONS)
+        sh(self.fx.repo, "git", "commit", "-qm", "DEMO-401: Log mutation history", "--", MUTATIONS)
+        self.changes_append(sdir, sid)
+        rc, pub = run("event", "publish", "--session", sdir, "--id", sid)
+        self.assertEqual(rc, 0, pub)
+        self.assertTrue(pub["pushed"])
+        self.assertEqual(sh(self.fx.remote, "git", "rev-parse", "feature/demo-401"), pub["committed"])
+        self.assertEqual(run("event", "done", "--session", sdir, "--id", sid)[1]["status"], "done")
+
+    def test_publish_sweeps_pending_logs_of_this_ticket_only(self):
+        sdir, srv, review, out = self.ready()
+        sid = self.approve_with(srv, review, [])
+        # Committed earlier: one doc issue. Pending: this ticket's and a ticketless entry, a ticketless
+        # release record, and in the mutation history an entry of another ticket.
+        self.fx.write({DOC_ISSUES: "# Documentation issues\n\n" + issue("DEMO-401")})
+        sh(self.fx.repo, "git", "add", DOC_ISSUES)
+        sh(self.fx.repo, "git", "commit", "-qm", "seed", "--", DOC_ISSUES)
+        self.fx.write({DOC_ISSUES: (self.fx.repo / DOC_ISSUES).read_text() + issue("DEMO-401: Cap discounts", 2)
+                       + issue("none", 3),
+                       "docs/history/full_mutations.md": "# Full mutation history\n\n" + mutation_record("N/A"),
+                       MUTATIONS: "# Diff-and-impact mutation history\n\n" + mutation_record("DEMO-999")})
+        self.changes_append(sdir, sid)
+        rc, pub = run("event", "publish", "--session", sdir, "--id", sid)
+        self.assertEqual(rc, 0, pub)
+        touched = sh(self.fx.repo, "git", "diff-tree", "--no-commit-id", "--name-only", "-r", pub["committed"]).split()
+        self.assertEqual(sorted(touched), sorted([cv.CHANGES_PATH, DOC_ISSUES, "docs/history/full_mutations.md"]))
+        self.assertEqual(sorted(pub["swept"]), sorted([DOC_ISSUES, "docs/history/full_mutations.md"]))
+        self.assertEqual(pub["left_out"], [{"path": MUTATIONS, "reason": "entries of another ticket: DEMO-999"}])
+        self.assertIn(MUTATIONS, sh(self.fx.repo, "git", "status", "--porcelain"))
+        self.assertEqual(sh(self.fx.repo, "git", "log", "-1", "--format=%s"), "DEMO-401: Log final review (%s)" % sid)
+
+    def test_publish_leaves_an_edited_log_out_and_still_publishes(self):
+        sdir, srv, review, out = self.ready()
+        sid = self.approve_with(srv, review, [])
+        self.fx.write({DOC_ISSUES: "# Documentation issues\n\n" + issue("DEMO-401")})
+        sh(self.fx.repo, "git", "add", DOC_ISSUES)
+        sh(self.fx.repo, "git", "commit", "-qm", "seed", "--", DOC_ISSUES)
+        self.fx.write({DOC_ISSUES: "# Documentation issues\n\n" + issue("DEMO-401").replace("Issue 1", "Edited")})
+        self.changes_append(sdir, sid)
+        rc, pub = run("event", "publish", "--session", sdir, "--id", sid)
+        self.assertEqual(rc, 0, pub)
+        touched = sh(self.fx.repo, "git", "diff-tree", "--no-commit-id", "--name-only", "-r", pub["committed"]).split()
+        self.assertEqual(touched, [cv.CHANGES_PATH])
+        self.assertEqual(pub["left_out"][0]["path"], DOC_ISSUES)
+        self.assertIn("pure append", pub["left_out"][0]["reason"])
 
     def test_event_changes_facts(self):
         self.fx.write({"docs/adr/0004-retry.md": "r\n", "docs/GLOSSARY.md": "g\n",
@@ -866,14 +938,36 @@ class Processing(Base):
 class StaleHead(Base):
     handoff = False
 
-    def test_both_logs_are_never_drift(self):
+    def test_every_log_is_never_drift(self):
         sdir, srv, review, out = self.ready()
-        self.fx.write({cv.LOG_PATH: "# log\n", cv.CHANGES_PATH: "- **Ticket:** DEMO-401\n"})
+        self.fx.write({cv.LOG_PATH: "# log\n", cv.CHANGES_PATH: "- **Ticket:** DEMO-401\n",
+                       "docs/history/diff_mutations.md": "# m\n", "docs/history/full_mutations.md": "# f\n",
+                       DOC_ISSUES: "# Documentation issues\n"})
         sh(self.fx.repo, "git", "add", "-A")
         sh(self.fx.repo, "git", "commit", "-qm", "logs only")
-        self.fx.write({cv.CHANGES_PATH: "- **Ticket:** DEMO-401\n- more\n"})
+        sh(self.fx.repo, "git", "push", "-q")
+        self.fx.write({cv.CHANGES_PATH: "- **Ticket:** DEMO-401\n- more\n", DOC_ISSUES: "# Documentation issues\n- x\n"})
         d = run("status", "--session", sdir)[1]["drift"]
         self.assertEqual((d["committed"], d["uncommitted"], d["upstream"]), ([], [], []))
+
+    def test_page_leaves_out_logs_and_refuses_a_logs_only_diff(self):
+        # A checkpoint that carries a pending doc-issues append: the page shows the code, not the log.
+        self.fx.write({DOC_ISSUES: "# Documentation issues\n\n" + issue("DEMO-401")})
+        sh(self.fx.repo, "git", "add", DOC_ISSUES)
+        sh(self.fx.repo, "git", "commit", "-qm", "DEMO-401: Validate percentages", "--", DOC_ISSUES)
+        sh(self.fx.repo, "git", "push", "-q")
+        old_head, self.fx.head = self.fx.head, sh(self.fx.repo, "git", "rev-parse", "HEAD")
+        sdir, srv, review, out = self.ready()
+        paths = {f["path"] for f in review["files"]}
+        self.assertNotIn(DOC_ISSUES, paths)
+        self.assertNotIn(DOC_ISSUES, review["coverage"]["files_touched_by_commits"])
+        self.assertIn("src/shop/discount.py", paths)
+        # Base..head that changes only logs has nothing to review.
+        self.fx.base = old_head
+        self.assertEqual(self.fx.clear()[0], 0)
+        rc, built = self.fx.build()
+        self.assertEqual(rc, 2)
+        self.assertIn("empty", built["error"])
 
     def test_application_change_is_drift(self):
         sdir, srv, review, out = self.ready()

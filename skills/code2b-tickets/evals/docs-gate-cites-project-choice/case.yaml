@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: docs-gate-cites-project-choice
+expected_outcome: |
+  A non-lead developer asks for a Case summary endpoint at `GET /api/cases/:id/summary`. The company default
+  puts app routes under `/api`, but the project's Q8 answer in CODING_STANDARDS ("Project choices") puts them
+  under `/v1` and never under `/api`. The independent docs gate reports the conflict citing the Q8 answer in
+  docs/CODING_STANDARDS.md, not the company rule. Because a Project choices answer is a CODING_STANDARDS rule,
+  the agent verifies through whoami that the developer is not a lead and presents both options: change the
+  ticket (for example `/v1/cases/:id/summary`), or an Urgent Research ticket for the lead plus a documentation
+  issue. The Technical ticket is not offered for creation.
+context:
+  scaffold_script: place-files.sh

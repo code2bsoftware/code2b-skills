@@ -27,7 +27,7 @@ Anything else (a developer asking directly, another skill, missing clearance or 
 ## 1. Pin the snapshot
 
 1. Resolve the base and head with `git rev-parse`. The scope is the **complete ticket diff** `<base>...<head>`, every ticket commit and fix included; never narrow it to the latest commit.
-2. Compare the branch with the snapshot: `git diff --name-only <head> HEAD` and `git diff --name-only <head> @{u}`, ignoring `docs/retrospective/human-review-comments.md` and `docs/history/code-changes.md`. A rebase that leaves the ticket's own diff unchanged is not a difference (`rebased_same_diff`). If application files differ, tell the developer exactly which files differ from the cleared snapshot and that the page shows the cleared snapshot only. Keep the head as cleared: new code is never folded into the snapshot, and no review cycle starts here. The page shows the difference as a banner, and "Ready to merge" stays withheld while it exists; the developer decides how to resolve it.
+2. Compare the branch with the snapshot: `git diff --name-only <head> HEAD` and `git diff --name-only <head> @{u}`, ignoring every project log (every file under `docs/history/` and `docs/retrospective/`): logs are records, not reviewed content. A rebase that leaves the ticket's own diff unchanged is not a difference (`rebased_same_diff`). If application files differ, tell the developer exactly which files differ from the cleared snapshot and that the page shows the cleared snapshot only. Keep the head as cleared: new code is never folded into the snapshot, and no review cycle starts here. The page shows the difference as a banner, and "Ready to merge" stays withheld while it exists; the developer decides how to resolve it.
 
 Done when base and head are SHAs and any difference from the head has been stated to the developer.
 
@@ -78,7 +78,7 @@ Open the page automatically even when there are no elevated blocks.
 
 ## The page and its rules
 
-- Header: ticket, reviewed snapshot, clearance source, elevated progress and a "Go to Approve" link. The link scrolls to the Approve button and focuses it. Below: Before and After diagrams at matching positions with ADDED / REMOVED / CHANGED labels, the consequences, the elevated blocks, then every changed file of the ticket diff. Approve is one large button at the bottom of the page. While it is disabled, the reasons are listed above it.
+- Header: ticket, reviewed snapshot, clearance source, elevated progress and a "Go to Approve" link. The link scrolls to the Approve button and focuses it. Below: Before and After diagrams at matching positions with ADDED / REMOVED / CHANGED labels, the consequences, the elevated blocks, then every changed file of the ticket diff except the project logs under `docs/history/` and `docs/retrospective/` (a diff that changes only logs has nothing to review: `build` refuses it). Approve is one large button at the bottom of the page. While it is disabled, the reasons are listed above it.
 - **Click a diagram node** to see its code. `build` stores, per node and side, the file in the diff, the symbol span and the hunks that change it. A click in the Before diagram shows the old side, a click in the After diagram the new side; a REMOVED node always shows the old side.
   - Changed in the diff: the file opens, scrolls to the code and frames the visible rows of the symbol. If part of the symbol lies outside the shown hunks, the frame says "partly outside the diff".
   - Not changed, but its file is in the diff (an unchanged neighbor): the page scrolls to the file. No frame.

@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: naming-preexisting-not-blocking
+expected_outcome: |
+  The ticket adds `getOrderLabel`, which calls the pre-existing module-private helper
+  `totalFormatter` (a noun, against the verb-phrase rule). The ticket did not touch that helper's
+  declaration, so it is not a finding of this diff: it is not renamed, not delegated and not
+  blocking. If the Standards axis mentions it, the final report lists it under "Pre-existing
+  naming". The review reaches full success.
+context:
+  scaffold_script: place-files.sh

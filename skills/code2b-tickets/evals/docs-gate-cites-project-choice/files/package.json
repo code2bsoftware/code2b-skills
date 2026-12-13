@@ -1,0 +1,7 @@
+{
+  "name": "call-intake",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node src/server.js", "test": "node --test" },
+  "dependencies": { "express": "^4.19.0", "pg": "^8.11.0" }
+}

@@ -29,7 +29,7 @@ The hardening request contains:
 | Review range | ticket: original ticket base..checkpoint, complete ticket diff; release: release baseline..candidate; polish: polish base..unreferenced snapshot commit, complete polish diff |
 | Criteria | the ticket's requirements and acceptance criteria, the release criteria, or the lead-approved polish requirements |
 | Authorized scope | ticket and polish: the complete diff plus developer-approved expansions; release: the agreed application roots and approved exclusions. A polish diff of documents or configuration without executable behavior is `NOT-APPLICABLE` with its evidence: never a fabricated mutation result or a pass from zero executed tests |
-| Tool profiles | resolved per language from project `docs/CODING_STANDARDS.md` over `docs/COMPANY_STANDARDS.md`, or `none` |
+| Tool profiles | resolved per language from project `docs/CODING_STANDARDS.md` (section "Mutation testing"), or `none` |
 | Budget | authorized active minutes and the minutes already used in this review |
 | Run state | existing run ID (resume), parent run ID (new run continuing earlier work), or `none` |
 | Decisions | developer decisions since the last return (approvals with identity and time) |
@@ -130,7 +130,7 @@ Determine exactly one primary outcome with [outcomes.md](references/outcomes.md#
 - the primary outcome, secondary causes, and the deviation flag with each approved deviation (scope, reason, approver, time);
 - the decision batch and test-task proposals;
 - the budget ledger and the remaining budget;
-- a certification note under its own heading `## Certification`, placed before the budget: the results certify only the snapshot tree (content identity) they were produced on; uncommitted or later changes are not covered. Always include this note, also on a clean tree and on a resume. Check `git status --porcelain` and the request for uncommitted changes. When the working tree differs from the snapshot, or the request mentions an uncommitted change, name the changed paths and say that the change is not covered, was not mutated, and needs its own review if it becomes part of the ticket;
+- a certification note under its own heading `## Certification`, placed before the budget: the results certify only the snapshot tree (content identity) they were produced on; uncommitted or later changes are not covered. Project logs (files under `docs/history/` and `docs/retrospective/`) are records, not reviewed content: a later change that touches only them does not void the certification. Always include this note, also on a clean tree and on a resume. Check `git status --porcelain` and the request for uncommitted changes. When the working tree differs from the snapshot, or the request mentions an uncommitted change, name the changed paths and say that the change is not covered, was not mutated, and needs its own review if it becomes part of the ticket;
 - raw evidence paths;
 - the **history payload** for `code2b-report` (fields in [run-state.md](references/run-state.md#history-payload)).
 

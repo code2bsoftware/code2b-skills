@@ -1,0 +1,1 @@
+DEMO-326: Rename currencyCodeValidator to validateCurrencyCode

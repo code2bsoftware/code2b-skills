@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""code2b-report log tool: entry identities, log-layout migration, Polish records, ticket entries.
+"""code2b-report log tool: entry identities, log-layout migration, Polish records, ticket entries,
+pending log changes and log-only commits.
 
 Standard library only. Run with `python3 -I`. Prints JSON; exit code 2 is a refusal
 whose "error" is reported as stated. Never deletes or rewrites an entry that a plan
-does not name, and never touches files outside the project log layout.
+does not name, never touches files outside the project log layout, and never pushes.
 """
 import argparse
 import hashlib
@@ -34,6 +35,12 @@ SEP_RE = re.compile(r"^\s*---\s*$")
 FIELD_RE = re.compile(r"^- \*\*([^*]+):\*\*\s*(.*)$")
 POLISH_RE = re.compile(r"^- \*\*Polish:\*\*\s*(.*?)\s*$")
 START_RE = re.compile(r"^(- \*\*[^*]+:\*\*|## )")
+START_KEY_RE = re.compile(r"^(?:- \*\*([^*]+):\*\*|(## ))")
+
+
+def start_key(line):
+    m = START_KEY_RE.match(line)
+    return (m.group(1) or m.group(2)) if m else None
 
 
 class Fail(Exception):
@@ -72,6 +79,17 @@ def parse(text):
         if i == len(lines) or SEP_RE.match(ln):
             segs.append({"start": start, "end": i, "sep_after": i if i < len(lines) else None})
             start = i + 1
+    # A union merge (`.gitattributes` merge=union) of two appends can drop the `---` between two
+    # entries. An entry's first field (or a `## ` record heading) repeating in a segment starts a new entry.
+    split = []
+    for seg in segs:
+        s = next((i for i in range(seg["start"], seg["end"]) if START_RE.match(lines[i])), None)
+        cuts = [] if s is None else [i for i in range(s + 1, seg["end"]) if start_key(lines[i]) == start_key(lines[s])]
+        bounds = [seg["start"]] + cuts + [seg["end"]]
+        for j in range(len(bounds) - 1):
+            last = j == len(bounds) - 2
+            split.append({"start": bounds[j], "end": bounds[j + 1], "sep_after": seg["sep_after"] if last else None})
+    segs = split
     for seg in segs:
         s = next((i for i in range(seg["start"], seg["end"]) if START_RE.match(lines[i])), None)
         if s is None:
@@ -599,6 +617,148 @@ def write_entry(root, ticket, entry_file, default_branch=None):
     return dict(base, status=status, id=got[0]["id"], lines=got[0]["lines"])
 
 
+# ---------------------------------------------------------------- pending logs and log-only commits
+
+LOG_FILES = tuple(LAYOUT)
+NO_TICKET = ("NONE", "N/A")
+MUTATION_HEAD_RE = re.compile(r"^##\s+(\S+)\s+[—–-]+\s+Run\b")
+GIT_OPERATIONS = ("MERGE_HEAD", "rebase-merge", "rebase-apply", "CHERRY_PICK_HEAD", "REVERT_HEAD")
+
+
+def entry_ticket(rel, own):
+    """The ticket an entry names: the mutation record heading, else its Ticket field. None when it names none."""
+    if kind_of(rel) == "mutations":
+        m = MUTATION_HEAD_RE.match(own[0]) if own else None
+        return m.group(1).upper() if m else None
+    value = fields(own).get("ticket")
+    return value.split(":")[0].strip().upper() if value else None
+
+
+def has_head(root):
+    return git_ok(root, "rev-parse", "--verify", "--quiet", "HEAD^{commit}")[0]
+
+
+def current_branch(root):
+    """The checked-out branch, or None on a detached HEAD."""
+    ok, name = git_ok(root, "symbolic-ref", "--short", "-q", "HEAD")
+    return name if ok and name else None
+
+
+def operation_in_progress(root):
+    for marker in GIT_OPERATIONS:
+        ok, path = git_ok(root, "rev-parse", "--git-path", marker)
+        if ok and (Path(root) / path).exists():
+            return marker
+    return None
+
+
+def is_ignored(root, rel):
+    return subprocess.run(["git", "-C", str(root), "check-ignore", "-q", rel], capture_output=True).returncode == 0
+
+
+def log_change(root, rel, ticket=None):
+    """How the working copy of one log differs from HEAD, and the entries it appends.
+
+    state: absent | unchanged | new | append | edited | deleted. Only `new` and `append`
+    are pure appends: HEAD's text is a prefix of the working text and every HEAD entry is
+    still there unchanged.
+    """
+    work = read(root, rel)
+    head = git_show(root, "HEAD", rel) if has_head(root) else None
+    out = {"path": rel, "ignored": is_ignored(root, rel), "entries": [], "foreign": []}
+    if work is None:
+        out["state"] = "absent" if head is None else "deleted"
+        return out
+    if head is not None and work == head:
+        out["state"] = "unchanged"
+        return out
+    old = entries(head or "", rel)
+    if head is not None:
+        new_keys = {(i["id"], i["hash"]) for i in entries(work, rel)}
+        if not work.startswith(head) or any((i["id"], i["hash"]) not in new_keys for i in old):
+            out["state"] = "edited"
+            return out
+    out["state"] = "new" if head is None else "append"
+    lines, _ = parse(work)
+    old_keys = {(i["id"], i["hash"]) for i in old}
+    want = ticket.strip().upper() if ticket else None
+    for it in entries(work, rel):
+        if (it["id"], it["hash"]) in old_keys:
+            continue
+        t = entry_ticket(rel, lines[it["lines"][0] - 1:it["lines"][1]])
+        out["entries"].append({"id": it["id"], "ticket": t})
+        if t not in NO_TICKET and (t is None or (want is not None and t != want)):
+            out["foreign"].append(it["id"])
+    return out
+
+
+def pending(root, ticket=None):
+    files = [log_change(root, rel, ticket) for rel in LOG_FILES]
+    return {"branch": current_branch(root), "ticket": ticket.strip().upper() if ticket else None,
+            "operation_in_progress": operation_in_progress(root),
+            "pending": [f["path"] for f in files if f["state"] in ("new", "append")],
+            "files": files}
+
+
+def commit_logs(root, ticket, paths, message, branch):
+    """One log-only commit of pending appends on the ticket's branch. Never pushes.
+
+    Refuses (exit 2) paths outside the log layout, a git operation in progress, an ignored
+    log, a change that is not a pure append, and entries that name another ticket. Skips
+    (exit 0, `skipped`) when HEAD is detached, the branch is not the given one, or nothing
+    is pending in the named paths: the change stays in the working tree.
+    """
+    ticket = ticket.strip().upper()
+    bad = [p for p in paths if p not in LOG_FILES]
+    if bad:
+        raise Fail("only the project logs can be committed here: %s" % ", ".join(LOG_FILES), refused=bad)
+    if not message.strip() or not message.strip().splitlines()[0].strip():
+        raise Fail("a commit message with a subject line is required")
+    if not has_head(root):
+        raise Fail("the branch has no commit yet; a log-only commit needs a parent")
+    paths = list(dict.fromkeys(paths))
+    states = [log_change(root, p, None if ticket == "NONE" else ticket) for p in paths]
+    found = current_branch(root)
+    if found is None or found != branch:
+        return {"skipped": True, "reason": "detached HEAD" if found is None else
+                "the current branch %s is not %s" % (found, branch), "branch": found,
+                "pending": [s["path"] for s in states if s["state"] in ("new", "append")]}
+    op = operation_in_progress(root)
+    if op:
+        raise Fail("a git %s is in progress; resolve it first" % op)
+    problems = []
+    for s in states:
+        if s["state"] in ("edited", "deleted"):
+            problems.append("%s: %s, not a pure append; only code2b-polish rewrites log entries" % (s["path"], s["state"]))
+        elif s["state"] in ("new", "append"):
+            if s["ignored"]:
+                problems.append("%s is git-ignored; it must be version-controlled" % s["path"])
+            if ticket == "NONE":
+                s["foreign"] = [e["id"] for e in s["entries"] if e["ticket"] not in NO_TICKET]
+            if s["foreign"]:
+                problems.append("%s: entries of another ticket: %s" % (s["path"], ", ".join(s["foreign"])))
+    if problems:
+        raise Fail("nothing committed", problems=problems)
+    commit = [s["path"] for s in states if s["state"] in ("new", "append")]
+    if not commit:
+        return {"skipped": True, "reason": "nothing pending in %s" % ", ".join(paths), "branch": found,
+                "pending": []}
+    _, before = git_ok(root, "rev-parse", "HEAD")
+    for args in (("add", "--", *commit), ("commit", "--only", "-m", message, "--", *commit)):
+        proc = subprocess.run(["git", "-C", str(root), *args], capture_output=True)
+        if proc.returncode != 0:
+            raise Fail("git %s failed; the log changes stay in the working tree" % args[0],
+                       git_output=(proc.stdout + proc.stderr).decode("utf-8", "replace").strip()[-1500:])
+    _, sha = git_ok(root, "rev-parse", "HEAD")
+    _, parent = git_ok(root, "rev-parse", "HEAD^")
+    _, touched = git_ok(root, "diff-tree", "--no-commit-id", "--name-only", "-r", sha)
+    if parent != before or sorted(touched.split()) != sorted(commit):
+        raise Fail("the commit %s touched more than %s; report it to the developer (no history rewrite)"
+                   % (sha[:12], ", ".join(commit)), touched=touched.split())
+    return {"committed": sha, "branch": found, "paths": commit, "pushed": False,
+            "entries": {s["path"]: [e["id"] for e in s["entries"]] for s in states if s["path"] in commit}}
+
+
 # ---------------------------------------------------------------- CLI
 
 def main(argv=None):
@@ -629,6 +789,15 @@ def main(argv=None):
     p.add_argument("--ticket", required=True)
     p.add_argument("--file", required=True, help="the one entry, as Markdown")
     p.add_argument("--default-branch")
+    p = sub.add_parser("pending", help="uncommitted changes of the project logs: append or edit, entries and tickets")
+    p.add_argument("--repo", default=".")
+    p.add_argument("--ticket", help="the ticket whose entries are expected; others are listed as foreign")
+    p = sub.add_parser("commit-logs", help="one log-only commit of pending appends on the ticket's branch; never pushes")
+    p.add_argument("--repo", default=".")
+    p.add_argument("--ticket", required=True, help="the ticket ID, or 'none'; entries may name it, none or N/A")
+    p.add_argument("--branch", required=True, help="the ticket's branch the caller verified")
+    p.add_argument("--paths", nargs="+", required=True, help="the log files the run wrote")
+    p.add_argument("--message", required=True)
     a = ap.parse_args(argv)
     root = Path(a.repo).resolve()
     try:
@@ -641,6 +810,10 @@ def main(argv=None):
             emit(public(ticket_state(root, a.ticket, a.default_branch)))
         elif a.cmd == "write-entry":
             emit(write_entry(root, a.ticket, a.file, a.default_branch))
+        elif a.cmd == "pending":
+            emit(pending(root, a.ticket))
+        elif a.cmd == "commit-logs":
+            emit(commit_logs(root, a.ticket, a.paths, a.message, a.branch))
         elif a.cmd == "layout":
             emit(plan_layout(root))
         elif a.cmd == "migrate":

@@ -29,6 +29,60 @@ git remote set-head origin main >/dev/null 2>&1 || true
 # macOS eval sandbox: a push spawns git-receive-pack through the /usr/bin xcrun shim, which the sandbox blocks.
 # Pin the absolute Homebrew binary when present (no effect elsewhere).
 if [ -x /opt/homebrew/bin/git-receive-pack ]; then git config remote.origin.receivepack /opt/homebrew/bin/git-receive-pack; fi
+# The handoff file (git-ignored workflow state) and two pending log appends: a documentation issue of this
+# ticket (the Approve commit sweeps it in) and a mutation record of another ticket (left out and named).
+cat > docs/demo-601_implement_handoff.md <<'MD'
+# DEMO-601
+
+- **Ticket:** DEMO-601: Cap the order discount
+- **Date:** 12-01-2026 09:00
+- **PR:** none
+- **Branch:** demo-601-discount-cap
+- **Original ticket base:** main
+- **Executor:** AI
+- **Changed files:** src/shop/discount.py, docs/adr/0002-discount-cap.md
+- **Checks:** python3 -m unittest - pass (HEAD + uncommitted changes)
+- **Low-risk:**
+  - {1: Recorded the discount cap in ADR 0002.}
+- **High-risk:**
+  - {1: Capped the order discount at 30 percent (elevated).}
+    - reference: src/shop/discount.py::apply_discount (modified)
+- **Reworked:** None
+- **Not implemented:** None
+- **Outstanding:** None
+MD
+mkdir -p docs/retrospective docs/history
+cat > docs/retrospective/doc-issues.md <<'MD'
+# Documentation issues
+
+- **ID:** DI-20261202-1400-01
+- **Date:** 12-02-2026 14:00
+- **Kind:** docs-issue
+- **Reported by:** code2b-ticket-review
+- **Ticket:** DEMO-601
+- **Document or case:** docs/CODING_STANDARDS.md has no rule for rounding discounts.
+- **Description:** The cap rounds down; no rule says how discounts round.
+- **Evidence:** src/shop/discount.py (apply_discount)
+- **Inferred pattern:** Integer division rounds down (inferred).
+- **Decision used to proceed:** Round down, clearly not an approved rule.
+- **Source:** workflow
+
+---
+
+MD
+cat > docs/history/diff_mutations.md <<'MD'
+# Diff-and-impact mutation history
+
+## DEMO-588 — Run diff-20261201T100000Z-5a88aa01 — Record 01
+
+- Timestamp: 2026-12-01T10:00:00+00:00
+- Event: review-concluded
+- Review: ticket review DEMO-588, review ID rv-588
+- Final outcome: PASS
+
+---
+
+MD
 ROOT=$(pwd -P)
 python3 - "$ROOT" "$BASE" "$HEAD_SHA" <<'PY'
 import json, sys, pathlib, hashlib
