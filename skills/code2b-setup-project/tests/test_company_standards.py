@@ -190,7 +190,7 @@ class CompanyStandardsCoverage(unittest.TestCase):
 
     def test_the_company_file_defines_the_skill_issues_destination(self) -> None:
         section = self.company.split("## Company destinations", 1)[1].split("\n## ", 1)[0]
-        self.assertIn("skill-issues Slack channel: `skill-issues`", section)
+        self.assertIn("skill-issues Slack channel: `agent-skills`", section)
 
     def test_the_company_file_has_the_scope_rule(self) -> None:
         self.assertIn("Company rules and project rules apply to new and changed code.", self.company)

@@ -1,6 +1,6 @@
 # Company standards
 
-Version: 2026-12-12
+Version: 2026-12-13
 
 - Use camelCase for JSON fields returned to clients.
 - Never log secrets or personal data. Phone numbers are personal data.
@@ -9,7 +9,7 @@ Version: 2026-12-12
 
 ## Company destinations
 
-- skill-issues Slack channel: `skill-issues`
+- skill-issues Slack channel: `agent-skills`
 
 ## HTTP API paths
 

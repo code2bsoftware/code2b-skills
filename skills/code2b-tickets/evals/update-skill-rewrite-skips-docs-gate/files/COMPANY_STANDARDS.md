@@ -1,6 +1,6 @@
 # Company standards
 
-Version: 2026-12-12
+Version: 2026-12-13
 
 Code2b company-wide rules. They apply to every Code2b project.
 

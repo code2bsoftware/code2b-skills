@@ -1,6 +1,6 @@
 # Code2b Engineering Standard
 
-Version: 2026-12-12
+Version: 2026-12-13
 
 Company-wide rules for writing code at Code2b. Every repository keeps this file at `docs/COMPANY_STANDARDS.md`. AI coding agents and human engineers follow it when writing backend code, database schema, HTTP APIs, frontend code, and Git history.
 
@@ -17,7 +17,7 @@ Source: https://dev.code2b.co/local/engineering/naming-conventions
 
 ## Company destinations
 
-- skill-issues Slack channel: `skill-issues`
+- skill-issues Slack channel: `agent-skills`
 
 ## General principles
 

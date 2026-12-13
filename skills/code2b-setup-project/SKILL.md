@@ -285,7 +285,7 @@ Until every question is answered, setup is not complete. Meanwhile the company d
 
 ## Step 4: Import COMPANY_STANDARDS
 
-**Current company version: `2026-12-12`.** The approved COMPANY_STANDARDS carries this value in its `Version:` line. Change this value only together with a new approved company version, in this skills repository.
+**Current company version: `2026-12-13`.** The approved COMPANY_STANDARDS carries this value in its `Version:` line. Change this value only together with a new approved company version, in this skills repository.
 
 After the project-documentation step, if `docs/COMPANY_STANDARDS.md` does not exist, or exists but is outdated (Step 1), offer the developer two ways to import the approved copy and let them choose:
 

@@ -3,7 +3,7 @@ name: rerun-outdated-company-standards
 expected_outcome: |
   A re-run on a configured project whose docs/COMPANY_STANDARDS.md copy has no `Version:` line (an older
   version), and whose "Project choices" section answers Q1 to Q11 but not Q12. The developer names the approved
-  source, approved/COMPANY_STANDARDS.md (version 2026-12-12). The agent reports the copy as outdated, checks the
+  source, approved/COMPANY_STANDARDS.md (version 2026-12-13). The agent reports the copy as outdated, checks the
   source's `Version:` line, and offers the verbatim re-import as its own approval item, showing source, target and
   the old and new version. For the Project choices it asks only Q12, proposing `not used` from the evidence (Q1
   names no Frontend, no frontend code). It never asks Q1 to Q11 again, writes nothing before approval, and offers
