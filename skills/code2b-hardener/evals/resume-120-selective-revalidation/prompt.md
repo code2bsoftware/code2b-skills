@@ -1,4 +1,5 @@
 ---
+plugins: ["../.."]
 tags: [skill-creator, hardening]
 max_turns: 60
 timeout_seconds: 1200
