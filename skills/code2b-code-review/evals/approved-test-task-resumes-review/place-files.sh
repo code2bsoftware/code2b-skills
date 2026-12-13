@@ -13,6 +13,7 @@ cp -R "$SRC/files/." .
 git init -q -b main
 git config user.name "Eval Runner"
 git config user.email "eval-runner@example.invalid"
+git config commit.gpgsign false
 git add -A
 git commit -q -m "Initial demo-shop"
 if [ -d "$SRC/commits" ]; then
