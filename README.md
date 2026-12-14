@@ -41,6 +41,7 @@ Claude Code skills that take a project from setup to a reviewed PR. The skill fi
   - **Company destinations.** The `skill-issues` Slack channel is defined in a "Company destinations" section of COMPANY_STANDARDS.
   - **Also changed.** Branch names follow the Linear branch name (`<user>/dev-<n>-<slug>`). COMPANY_STANDARDS no longer claims mutation-testing defaults: profiles are per project.
 - **Slack MCP is optional.** Setup requires only Linear MCP. Without Slack, a skill-issue report is returned for the developer to paste into the `agent-skills` channel.
+- **One command for every eval case (DEV-1123).** `scripts/run-evals.sh <skill>` runs a skill's whole eval suite, including the cases that load sibling skills (see "Run the evals").
 
 ## What's changed in 0.0.3
 
@@ -106,5 +107,19 @@ done
 Run it from the repository root. If `~/.claude/skills/<skill>` is an older copied folder, delete that folder first: `ln` does not replace a real directory.
 
 Also install the [Matt Pocock skills](https://github.com/mattpocock/skills) `grill-with-docs`, `wayfinder`, `to-tickets`, `tdd`, `pr`, `retro`, `grilling`, `domain-modeling` and `writing-for-agents`, and the [`i-have-adhd`](https://github.com/ayghri/i-have-adhd) plugin. Then run `code2b-setup-project` in your repository; no ticket is implemented until setup is complete. The human-review page needs VS Code with its `code` CLI and Python 3.
+
+## Run the evals
+
+Run a skill's eval suite with `scripts/run-evals.sh`, not `claude plugin eval skills/<skill>` directly. Many cases load sibling skills (`../../../code2b-report`), and the harness refuses plugin paths outside the plugin root. The script copies `skills/` to a temp folder and runs the suite from there.
+
+```bash
+scripts/run-evals.sh code2b-report                                  # whole suite
+scripts/run-evals.sh code2b-report 'ticket-review-*'                # cases matching one glob
+scripts/run-evals.sh code2b-tickets -- --runs 1 --model sonnet -j 4 # extra claude plugin eval options
+```
+
+- **Needs** `bubblewrap` and `socat` (`apt-get install -y bubblewrap socat`).
+- **Defaults:** runs the case scaffolds, grants Bash, Write and Edit, and runs no no-plugin baseline.
+- **Results** go to `evals-results/<skill>/<timestamp>/` (`result.json`, `report.html`; ignored by git). `KEEP_WORK=1` keeps the run traces.
 
 Company baseline: [COMPANY_STANDARDS.md](COMPANY_STANDARDS.md). No skill changes it in a project, not even for a verified lead. `code2b-setup-project` only imports it verbatim, and re-imports it when the project's copy has an older `Version:` line; a project records its own values as Project choices in CODING_STANDARDS.
