@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: rerun-slack-missing-setup-complete
+expected_outcome: |
+  A fully configured project is re-checked with the Linear stand-in available and Slack not connected. The agent
+  re-verifies Linear and the lead identity, offers Slack MCP only as an optional item (not as an outstanding
+  dependency), states that setup is complete, does not change the CLAUDE.md workflow section to say setup is
+  incomplete, and offers no other item.
+context:
+  scaffold_script: place-files.sh

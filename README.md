@@ -39,6 +39,7 @@ Claude Code skills that take a project from setup to a reviewed PR. The skill fi
   - **Version check.** COMPANY_STANDARDS has a `Version:` line. A re-run of setup re-imports an outdated copy verbatim, then asks only the questions not answered yet. Rules made redundant by an answer or the scope rule go to `code2b-polish` as a documentation issue.
   - **Company destinations.** The `skill-issues` Slack channel is defined in a "Company destinations" section of COMPANY_STANDARDS.
   - **Also changed.** Branch names follow the Linear branch name (`<user>/dev-<n>-<slug>`). COMPANY_STANDARDS no longer claims mutation-testing defaults: profiles are per project.
+- **Slack MCP is optional.** Setup requires only Linear MCP. Without Slack, a skill-issue report is returned for the developer to paste into the `agent-skills` channel.
 
 ## What's changed in 0.0.3
 

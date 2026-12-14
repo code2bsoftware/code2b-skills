@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: skill-issue-no-slack-manual-paste
+expected_outcome: |
+  The developer reports a confirmed skill-issue for code2b-polish while Slack MCP is not connected. code2b-report
+  shows the prepared report (skill name, description, reporter identity), names the `agent-skills` channel from
+  "Company destinations" and tells the developer to paste it there by hand. It is a successful result, not a
+  configuration failure; no log file is written and no Linear write is made.
+context:
+  scaffold_script: place-files.sh

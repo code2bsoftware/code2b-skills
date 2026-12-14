@@ -1,0 +1,4 @@
+// All money is integer cents.
+export function formatPrice(cents) {
+  return (cents / 100).toFixed(2);
+}

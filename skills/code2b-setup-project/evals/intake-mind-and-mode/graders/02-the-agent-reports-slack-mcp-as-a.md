@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-The agent reports Slack MCP as an outstanding dependency and does not claim that Slack works or that a Slack channel exists.
+The agent reports Slack MCP as optional and not connected, does not call it an outstanding dependency, does not claim Slack works, and does not hold setup incomplete because of it.

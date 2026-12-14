@@ -1,6 +1,6 @@
 ---
 name: code2b-setup-project
-description: Set up or re-check a repository for the Code2b custom-skill workflow. It fills missing project docs through a developer interview (ADRs, glossary, coding standards), asks the 12 Project choices questions and records the answers in CODING_STANDARDS, imports the approved company standards and re-imports them when the project's copy is an older version, verifies Linear/Slack MCP integrations and the identities of the project's lead developers, migrates old log layouts, and maintains the "Code2b workflow" section of the root CLAUDE.md. Once setup is complete, it offers to hand the session to code2b-tickets. Use it whenever a repository needs Code2b setup, whenever docs/ or a required project document is missing, empty or unusable, whenever the CLAUDE.md workflow section says mandatory setup is incomplete, or whenever the developer wants to re-run, re-verify or repair project setup, reporting destinations, the log layout or the recorded leads (adding, removing or replacing a lead). Also use it as the reference for the shared contract that all Code2b custom skills follow. Do not use it to assess the risk of a specific ticket; that belongs to code2b-ticket-review.
+description: Set up or re-check a repository for the Code2b custom-skill workflow. It fills missing project docs through a developer interview (ADRs, glossary, coding standards), asks the 12 Project choices questions and records the answers in CODING_STANDARDS, imports the approved company standards and re-imports them when the project's copy is an older version, verifies the Linear MCP integration (Slack MCP is optional) and the identities of the project's lead developers, migrates old log layouts, and maintains the "Code2b workflow" section of the root CLAUDE.md. Once setup is complete, it offers to hand the session to code2b-tickets. Use it whenever a repository needs Code2b setup, whenever docs/ or a required project document is missing, empty or unusable, whenever the CLAUDE.md workflow section says mandatory setup is incomplete, or whenever the developer wants to re-run, re-verify or repair project setup, reporting destinations, the log layout or the recorded leads (adding, removing or replacing a lead). Also use it as the reference for the shared contract that all Code2b custom skills follow. Do not use it to assess the risk of a specific ticket; that belongs to code2b-ticket-review.
 ---
 
 # code2b-setup-project
@@ -8,7 +8,7 @@ description: Set up or re-check a repository for the Code2b custom-skill workflo
 This skill prepares a repository for the Code2b custom-skill workflow. It sets up three things:
 
 - **Project documentation**: ADRs, GLOSSARY and CODING_STANDARDS with its "Project choices" answers, plus an imported COMPANY_STANDARDS copy at the current company version.
-- **Reporting configuration**: the Linear/Slack integrations and the project log layout (`docs/history/`, `docs/retrospective/`).
+- **Reporting configuration**: the Linear integration (Slack optional) and the project log layout (`docs/history/`, `docs/retrospective/`).
 - **Shared operating rules**: the contract that every custom skill follows (see "Shared contract for custom skills" below).
 
 It keeps global skills and company rules separate from project documentation and configuration.
@@ -140,13 +140,13 @@ Run this step on every invocation, including first runs and re-runs. Before you 
 - the project name and the verified Linear project (name, stable ID and URL) and team in the "Integrations" section of `docs/CODING_STANDARDS.md`
 - any required Linear project resources
 - the project log layout: no legacy log files in `docs/log/` or `docs/logs/`, and no documentation-issues Canvas left unmigrated (Step 8a)
-- the required Linear/Slack MCP integrations, verified to work
+- the Linear MCP integration, verified to work
 - whether `code2b-report` is available and can handle the required destinations (see "Reporting dependency")
 - the root `.gitignore` ignores the handoff files `docs/*_implement_handoff.md` and the local workflow state `.code2b/` (see Step 8)
 - no ignore rule matches `docs/history/` or `docs/retrospective/`: the project logs are version-controlled (see Step 8)
 - the root `.gitattributes` sets `merge=union` for the five project logs (see Step 8b)
 
-Also check each recorded lead's identity line (see "Lead identity"), the CodeRabbit MCP integration and the CodeRabbit path filters for the log directories (see Step 5), the mutation-testing profiles (see Step 9), the "Linear comment format" section of `docs/CODING_STANDARDS.md` against its template (see Step 9a) and the VS Code review-page opener (see Step 10). Without a verified identity line, only a company rule owner can use `code2b-polish` and the other lead-only actions; say so for every lead whose line is missing. The company rule owners need no project check: they are listed in this skill ([references/company-rule-owners.md](references/company-rule-owners.md)). Each is requested whenever it can be set up, but none is a mandatory setup output: if one cannot be set up or the developer declines, setup can still complete.
+Also check each recorded lead's identity line (see "Lead identity"), the Slack MCP integration (Step 1a item 4), the CodeRabbit MCP integration and the CodeRabbit path filters for the log directories (see Step 5), the mutation-testing profiles (see Step 9), the "Linear comment format" section of `docs/CODING_STANDARDS.md` against its template (see Step 9a) and the VS Code review-page opener (see Step 10). Without a verified identity line, only a company rule owner can use `code2b-polish` and the other lead-only actions; say so for every lead whose line is missing. The company rule owners need no project check: they are listed in this skill ([references/company-rule-owners.md](references/company-rule-owners.md)). Each is requested whenever it can be set up, but none is a mandatory setup output: if one cannot be set up or the developer declines, setup can still complete.
 
 **Read and respect all existing documentation.** Use it as context.
 
@@ -156,7 +156,7 @@ Also check each recorded lead's identity line (see "Lead identity"), the CodeRab
 
 - **If something is missing:** offer only the items that are missing, incomplete, outdated, or verified as not working. Do not regenerate complete documents, re-import a COMPANY_STANDARDS copy that is at the current version, ask a Project choices question the section already answers, or recreate working integrations or channels.
 - **If everything is in place:** if every required item is complete and working, report that no setup changes are needed and perform no writes.
-- **Unverifiable dependencies do not hold back other items.** A Linear/Slack MCP integration, a lead identity or `code2b-report` that cannot be verified in this session is reported as unverified, and setup stays incomplete (Step 5, "Partial completion"). Still present every other item this step found, mandatory or optional, each as its own approval item with its exact change (for example the exact `.gitignore` or `.gitattributes` lines, or the CodeRabbit path filters), not as a question whether to propose it.
+- **Unverifiable dependencies do not hold back other items.** A Linear MCP integration, a lead identity or `code2b-report` that cannot be verified in this session is reported as unverified, and setup stays incomplete (Step 5, "Partial completion"). An unverified Slack MCP is reported as optional and does not affect completion; the setup result always states Slack MCP's state (verified, or optional and not connected). Still present every other item this step found, mandatory or optional, each as its own approval item with its exact change (for example the exact `.gitignore` or `.gitattributes` lines, or the CodeRabbit path filters), not as a question whether to propose it.
 
 ## Step 1a: Intake
 
@@ -171,7 +171,7 @@ Collect these items in this order. Reuse what Step 1 found confirmed and working
    - a project that does not exist yet may be created only as an approved provisioning item through `code2b-report` (Step 5);
    - exactly one valid team for the project: use it; several: ask.
    The verified name, stable ID, URL and team are recorded in CODING_STANDARDS (Step 5).
-4. **Slack MCP.** Verify the connection works; configure it if missing or broken (Step 5, its own approval item). It serves the global skill-issues reports and, when a lead uses Slack, that lead's identity. Documentation issues need no Slack channel or Canvas.
+4. **Slack MCP (optional).** Verify the connection when it exists; offer to configure it when it is missing or broken (Step 5, its own optional approval item). It serves skill-issue reports (without it, `code2b-report` returns the report for manual posting) and, when a lead uses Slack, that lead's identity. Declining it never pauses setup. Documentation issues need no Slack channel or Canvas.
 5. **"What do you have on your mind?"**
 6. **Wayfinder or Grilling.** Offer both:
    - **Wayfinder**: explores a direction when the idea is not clear.
@@ -179,7 +179,7 @@ Collect these items in this order. Reuse what Step 1 found confirmed and working
 
 Items 5 and 6 open the documentation interview, so ask them only when Step 2 will run.
 
-An MCP integration that cannot be set up in this session (connector, authentication or permission unavailable) stays an explicit outstanding dependency (Step 5, "Partial completion"): continue with items 5 and 6, and setup stays incomplete until it is resolved. A developer who declines a mandatory item pauses setup as the ground rules above require.
+A Linear MCP integration that cannot be set up in this session (connector, authentication or permission unavailable) stays an explicit outstanding dependency (Step 5, "Partial completion"): continue with items 5 and 6, and setup stays incomplete until it is resolved. A Slack MCP integration that cannot be set up is reported as optional and not connected; setup can still complete. A developer who declines a mandatory item pauses setup as the ground rules above require.
 
 ## Step 2: Documentation interview
 
@@ -308,7 +308,7 @@ The supplied company standards may conflict with the project documents you have 
 
 `code2b-setup-project` is responsible for the following, with explicit developer permission:
 
-- creating and configuring missing Linear/Slack MCP integrations
+- creating and configuring missing Linear MCP integrations, and the optional Slack MCP integration
 - creating approved required Linear project resources
 
 Do not just hand the developer an unresolved setup checklist when you can perform the required action with the capabilities available.
@@ -525,7 +525,7 @@ Downstream implementation in this workflow requires four things to be complete:
 
 - the required project documentation, including a COMPANY_STANDARDS copy at the current version and a complete "Project choices" section
 - the reporting destinations
-- the required integrations, verified to work
+- the Linear MCP integration, verified to work
 - the current project log layout (Step 8a)
 
 `code2b-ticket-review` may still run a fallback assessment that diagnoses an incomplete project. That assessment does not authorize implementation past this setup gate.
@@ -621,6 +621,7 @@ If a COMPANY_STANDARDS copy lacks approved rules, do not modify it incidentally 
 - **How complaints arrive.** People may submit complaints directly. They may also explicitly invoke `code2b-report` to select `skill-issue`, answer its questions, and have it deliver the report. That interactive reporting flow belongs to `code2b-report`.
 - **Keep them separate.** Do not mix these complaints with project documentation reports, and do not collect complaints in the background.
 - **Missing configuration.** COMPANY_STANDARDS stays read-only during project work. Missing global configuration requires an approved company-level update. A copy older than the current version may lack the "Company destinations" section: re-importing the current version (Step 4) is the repair.
+- **Without Slack MCP.** Without Slack MCP, `code2b-report` returns the prepared report and the channel name for the developer to post by hand.
 
 ### Mutation hardening and histories
 

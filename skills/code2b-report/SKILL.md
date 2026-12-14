@@ -40,7 +40,7 @@ Write every question, approval request or choice addressed to the developer as a
 
 Before any write to one of these files, run `python3 -I scripts/logtool.py layout` (this skill's directory) from the repository root. If a legacy file exists for the target (for example `docs/log/code-changes.md`, `docs/logs/comments.md`), do not write to either location: return the prepared entry and state that the log-layout migration (a `code2b-setup-project` item, executed through action 8) is outstanding. Writing beside an old file would split the history.
 
-**Never guess a missing destination.** If a Slack destination or the required MCP server is not configured:
+**Never guess a missing destination.** Exception: a skill-issue report without Slack MCP follows action 5 (manual posting) and is not a configuration failure. Otherwise, if a Slack destination or the required MCP server is not configured:
 
 - stop only that delivery;
 - return a configuration failure together with the prepared report;
@@ -335,7 +335,11 @@ CODING_STANDARDS is a rulebook, never an issue log: no documentation issue is wr
 
 ### 5. Publish developer-submitted skill issues and authorized Slack messages
 
-After a developer selects `skill-issue`, provides the required information, and explicitly confirms the preview, publish a concise report through Slack MCP to the configured global skill-issues destination. Include the skill name, the problem description, and the reporting developer's identity (subject to the identity rule below). Do not infer complaints from unrelated conversations or collect them in the background.
+After a developer selects `skill-issue`, provides the required information, and explicitly confirms the preview, prepare a concise report with the skill name, the problem description, and the reporting developer's identity (subject to the identity rule below). Do not infer complaints from unrelated conversations or collect them in the background. Then:
+
+- **Slack MCP connected and the `skill-issues` destination resolved:** publish the report through Slack MCP to that destination.
+- **Slack MCP not connected:** show the prepared report and the channel name from "Company destinations", followed by exactly this sentence: "Slack MCP is not connected. Paste this report into the `<channel>` Slack channel." This is a successful result, not a configuration failure or a failed delivery: report the status as "ready for manual posting", do not say the report could not be delivered, and write no log file and make no Linear write.
+- **No resolvable `skill-issues` destination in COMPANY_STANDARDS:** the "Never guess a missing destination" rule applies unchanged.
 
 Other caller-requested Slack messages require an explicit destination, content, and workflow authorization. Validate the destination before sending. This capability does not authorize unsolicited broadcasts or replacing a `doc-issues.md` entry with a channel message.
 
@@ -409,4 +413,4 @@ Do not blindly retry an ambiguous remote write: it may already have succeeded. V
 
 ## Capability dependencies
 
-Before treating an action as available, verify the Linear and Slack MCP operations actually present, their permissions, and the team's Linear workflow statuses (a blocked status, or the backlog status as fallback). For action 7, verify only what it needs: Linear issue creation with project, priority and assignee, the native blocking relationship, the team's statuses and status update for a `dependency-scan` dependency, and issue comments for the blocking fallback; Slack only when that fallback reaches it. Action 10 needs issue read and update and the native blocking relationship, with the same fallback. A missing capability is reported as an explicit dependency, never assumed to exist.
+Before treating an action as available, verify the Linear MCP operations actually present, their permissions, and the team's Linear workflow statuses (a blocked status, or the backlog status as fallback). For action 7, verify only what it needs: Linear issue creation with project, priority and assignee, the native blocking relationship, the team's statuses and status update for a `dependency-scan` dependency, and issue comments for the blocking fallback; Slack only when that fallback reaches it. Action 10 needs issue read and update and the native blocking relationship, with the same fallback. Verify Slack MCP only when it is connected, for skill-issue delivery or the blocking fallback. A missing capability is reported as an explicit dependency, never assumed to exist.
