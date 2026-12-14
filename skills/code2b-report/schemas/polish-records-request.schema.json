@@ -38,8 +38,8 @@
         "additionalProperties": false,
         "required": ["file", "entry", "hash", "from", "to"],
         "properties": {
-          "file": { "enum": ["docs/history/code-changes.md", "docs/retrospective/doc-issues.md", "docs/retrospective/human-review-comments.md"] },
-          "entry": { "type": "string", "minLength": 1, "description": "Entry identity from logtool entries, captured when the run read its sources." },
+          "file": { "type": "string", "pattern": "^docs/(history/code-changes|retrospective/doc-issues|retrospective/human-review-comments)/[^/]+\\.md$", "description": "The entry file, relative to the repository root." },
+          "entry": { "type": "string", "minLength": 1, "description": "Entry identity from logtool entries, captured when the run read its sources: the entry file's path, equal to file." },
           "hash": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "Content hash captured with the identity (the Polish line is not part of it)." },
           "from": { "enum": ["None", "unfinished", "finished", "declined", "blocked", "half-done"] },
           "to": { "enum": ["unfinished", "finished", "declined", "blocked", "half-done"] },
@@ -59,8 +59,8 @@
         "additionalProperties": false,
         "required": ["file", "entry", "hash"],
         "properties": {
-          "file": { "enum": ["docs/retrospective/doc-issues.md", "docs/retrospective/human-review-comments.md"] },
-          "entry": { "type": "string", "minLength": 1 },
+          "file": { "type": "string", "pattern": "^docs/retrospective/(doc-issues|human-review-comments)/[^/]+\\.md$", "description": "The entry file to delete." },
+          "entry": { "type": "string", "minLength": 1, "description": "The entry file's path, equal to file." },
           "hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
         }
       }

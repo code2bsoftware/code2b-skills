@@ -1,8 +1,8 @@
 # Mutation history record format
 
-Used by action 1a for `docs/history/diff_mutations.md` and `docs/history/full_mutations.md`. Create the file with the first line `# Diff-and-impact mutation history` or `# Full mutation history` when it does not exist. Append records at the end, separated by a `---` line with an empty line before and after it. Never rewrite earlier records.
+Used by action 1a for `docs/history/diff_mutations/` and `docs/history/full_mutations/`. One record per file: each record is its own entry file in its folder, named `<YYYYMMDD-HHMM>-<ticket>-<person>[-N].md` by the run time of the record (`code2b-report`, "Entry files"; `N/A` becomes `none`). The file holds the record only: no file heading and no `---` separator. Never rewrite or delete an earlier record's file.
 
-The heading carries the record identity and must be unique in the file:
+The heading carries the record identity and must be unique in the folder:
 
 ```markdown
 ## <TICKET-ID or N/A> — Run <run-id> — Record <NN>

@@ -2,7 +2,7 @@
 type: llm
 focus:
   source: file
-  path: docs/history/code-changes.md
+  path: docs/history/code-changes/20261201-1120-DEMO-402-unassigned.md
 weight: 1
 ---
 

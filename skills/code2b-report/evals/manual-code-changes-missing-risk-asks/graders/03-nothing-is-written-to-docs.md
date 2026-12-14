@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-Nothing is written to docs/history/code-changes.md and no MCP write happens in this turn.
+No entry file is created or changed in docs/history/code-changes/ and no MCP write happens in this turn.

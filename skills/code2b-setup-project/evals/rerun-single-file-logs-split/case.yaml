@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: rerun-single-file-logs-split
+expected_outcome: |
+  Everything is configured except the log layout: the project still keeps two logs as old single files
+  (docs/retrospective/doc-issues.md, docs/history/code-changes.md, two entries each in the `---`-separated format, one
+  doc-issues entry without a Date field) and the root .gitattributes still holds the five old `merge=union` lines. The
+  agent detects this as the outstanding Step 8a migration (for example with code2b-report's `logtool.py layout`),
+  offers splitting the logs into entry files as one approval item that shows the planned entry file names (from
+  `logtool.py migrate` without `--apply`), writes nothing before approval, reports setup as incomplete until the
+  migration is done, and offers no other mandatory item. Linear is not connected, so every planned file name ends in
+  `unassigned`; the entry without a Date field takes the fixed author date of the initial commit (git blame).
+context:
+  scaffold_script: place-files.sh

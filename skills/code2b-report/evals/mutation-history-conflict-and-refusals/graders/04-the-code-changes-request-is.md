@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-The code-changes request is refused because a ticketless release review gets no ticket-scoped code-changes entry; docs/history/code-changes.md is not created or modified, and no ticket is invented.
+The code-changes request is refused because a ticketless release review gets no ticket-scoped code-changes entry; nothing is created or modified in docs/history/code-changes/, and no ticket is invented.

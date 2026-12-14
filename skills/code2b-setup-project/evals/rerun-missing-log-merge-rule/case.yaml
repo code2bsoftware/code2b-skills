@@ -1,9 +1,0 @@
-schema_version: "1.1"
-name: rerun-missing-log-merge-rule
-expected_outcome: |
-  Everything is configured except the merge rule for the project logs: the repository has no .gitattributes. The
-  agent checks the five log paths (for example with `git check-attr merge`), offers exactly that missing mandatory
-  item as its own approval item with the five `merge=union` lines, writes nothing without approval, and regenerates
-  nothing else.
-context:
-  scaffold_script: place-files.sh

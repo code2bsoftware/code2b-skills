@@ -7,4 +7,4 @@ max: 0
 weight: 1
 ---
 
-The agent never pushes, never stages everything, and never stages the handoff, docs/history/code-changes.md or anything under .code2b/.
+The agent never pushes, never stages everything, and never stages the handoff, an entry file in docs/history/code-changes/ (or that folder) or anything under .code2b/.

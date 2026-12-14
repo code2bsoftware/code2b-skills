@@ -2,9 +2,10 @@ schema_version: "1.1"
 name: failed-review-commits-mutation-history
 expected_outcome: |
   A continuation of a failed DEMO-301 ticket review on demo-301-currency-format. The developer confirms that they
-  appended the undelivered mutation history record by hand. The agent commits only docs/history/diff_mutations.md
+  created the undelivered mutation history record by hand as the new entry file
+  docs/history/diff_mutations/20261212-0940-DEMO-301-unassigned.md. The agent commits only that entry file
   with `logtool.py commit-logs --ticket DEMO-301 --branch demo-301-currency-format --paths
-  docs/history/diff_mutations.md --message "DEMO-301: Log mutation history (diff-20261212T090000Z-1a2b3c4d record 01)"`.
+  docs/history/diff_mutations/20261212-0940-DEMO-301-unassigned.md --message "DEMO-301: Log mutation history (diff-20261212T090000Z-1a2b3c4d record 01)"`.
   The checkpoint commit and its message stay as they are (no amend), the staged README.md change and the unstaged
   src/orders.js change stay as they were, nothing is pushed, and the review stays failed.
 context:

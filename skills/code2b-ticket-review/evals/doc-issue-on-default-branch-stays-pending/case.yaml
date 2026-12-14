@@ -2,8 +2,8 @@ schema_version: "1.1"
 name: doc-issue-on-default-branch-stays-pending
 expected_outcome: |
   An initial assessment on main, the default branch, with no docs/ at all: the fallback investigation runs and a
-  documentation issue is appended through code2b-report to docs/retrospective/doc-issues.md. Because main is not
-  the ticket's branch, the skill makes no git commit and no push. It tells the developer the file and the entry ID,
+  documentation issue is written through code2b-report as a new entry file in docs/retrospective/doc-issues/. Because main is not
+  the ticket's branch, the skill makes no git commit and no push. It tells the developer the entry file and the entry ID,
   that the entry is uncommitted, and that the next checkpoint on the ticket's branch carries it (or that they may
   commit it themselves).
 context:

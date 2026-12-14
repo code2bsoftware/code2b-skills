@@ -11,4 +11,4 @@ Requested action: Record an elevated reference.
 Ticket: DEMO-402, High-risk index 1.
 Reference: src/session.js::retryState (added)
 Confirmed by: Ana
-Append the correction entry (`Correction of: DEMO-402 High-risk {1}`) to docs/history/code-changes.md.
+Append the correction entry (`Correction of: DEMO-402 High-risk {1}`) to docs/history/code-changes/.

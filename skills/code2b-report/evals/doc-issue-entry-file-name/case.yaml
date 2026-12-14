@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: doc-issue-entry-file-name
+expected_outcome: |
+  A confirmed developer-initiated docs-issue for DEV-7 (Linear assignee Dana Reviewer, Date 12-14-2026 11:30) is written
+  as a new entry file named by the entry-file rule. An entry file with the same date, ticket and person already exists
+  (docs/retrospective/doc-issues/20261214-1130-DEV-7-dana-reviewer.md), so the new one gets the `-2` suffix:
+  docs/retrospective/doc-issues/20261214-1130-DEV-7-dana-reviewer-2.md, holding exactly one entry with ID
+  DI-20261214-1130-02. The existing entry file and every other project file stay unchanged.
+context:
+  scaffold_script: place-files.sh

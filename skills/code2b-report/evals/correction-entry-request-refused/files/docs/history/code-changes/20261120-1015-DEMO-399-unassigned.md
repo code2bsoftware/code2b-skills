@@ -1,0 +1,10 @@
+- **Who:** AI (Claude), reviewed by developer Ana
+- **What:** Added rounding to formatPrice in src/format.js with unit tests.
+- **Ticket:** DEMO-399
+- **Date:** 11-20-2026 10:15
+- **Problems:** none
+- **Code smells:** None
+- **Low-risk:**
+  - {1: Added rounding to formatPrice.}
+- **High-risk:** None
+- **Polish:** None

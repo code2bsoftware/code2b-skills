@@ -21,7 +21,7 @@ Read the root project instructions, standards, glossary and relevant ADRs (Proce
 The polish commit is made later, once, by `code2b-polish`. The review pins an immutable snapshot that changes no branch, HEAD, index or working tree:
 
 1. HEAD is the polish base on the recorded branch. If HEAD moved, stop and return to `code2b-polish` to re-establish the scope.
-2. The **polish paths** are the handoff's changed files, plus test files from approved hardening tasks. None of them may be a pre-existing change, ignored, under `.code2b/`, a handoff, a mutation history, `docs/history/code-changes.md` or a `docs/retrospective/` file (the records are verified separately, step 6). Any other working-tree difference stays outside the snapshot.
+2. The **polish paths** are the handoff's changed files, plus test files from approved hardening tasks. None of them may be a pre-existing change, ignored, under `.code2b/`, a handoff, a mutation history, a `docs/history/code-changes/` entry file or a `docs/retrospective/` file (the records are verified separately, step 6). Any other working-tree difference stays outside the snapshot.
 3. Build the snapshot:
    ```bash
    GIT_INDEX_FILE=<tmp> git read-tree <base>
@@ -56,7 +56,7 @@ Zero executed tests is never a test pass.
 
 ## 7. Hardening
 
-Always invoke `code2b-hardener` ([hardening-loop.md](hardening-loop.md)) with review type `polish`, review ID = the run ID, ticket `N/A`, mode `diff-and-impact`, the snapshot S and T, range `<base>..S`, and the approved requirements as criteria. It establishes applicability: `NOT-APPLICABLE` with evidence for documents or configuration without executable behavior, mutation testing for application code and check implementations. Approved test-only tasks go to `code2b-implement` as hardener-origin tasks with handoff `.code2b/polish/<run-id>/implement_handoff.md`; after verifying the repair, pin a new snapshot (step 3) and re-run both axes on the complete diff. The mutation-history record goes to `docs/history/diff_mutations.md` through `code2b-report` (review type `polish`, ticket `N/A`, review ID = run ID).
+Always invoke `code2b-hardener` ([hardening-loop.md](hardening-loop.md)) with review type `polish`, review ID = the run ID, ticket `N/A`, mode `diff-and-impact`, the snapshot S and T, range `<base>..S`, and the approved requirements as criteria. It establishes applicability: `NOT-APPLICABLE` with evidence for documents or configuration without executable behavior, mutation testing for application code and check implementations. Approved test-only tasks go to `code2b-implement` as hardener-origin tasks with handoff `.code2b/polish/<run-id>/implement_handoff.md`; after verifying the repair, pin a new snapshot (step 3) and re-run both axes on the complete diff. The mutation-history record goes to `docs/history/diff_mutations/` through `code2b-report` (review type `polish`, ticket `N/A`, review ID = run ID).
 
 ## 8. Result
 
@@ -67,4 +67,4 @@ Present the result as in Process step 8, with the run ID, the polish base, snaps
 - **Full success:** `c2bviz review-passed record --polish <run-id> --head <S> --base <base>`, record the cycle in the handoff, and return to `code2b-polish`.
 - **Failed or incomplete:** return every finding with its evidence to `code2b-polish`. Repair nothing: the lead approves each repair there, and the next cycle reviews the complete diff again. No automatic naming cycle (Process step 6a) runs in a polish review: naming findings are ordinary findings.
 
-The review itself never commits, amends, pushes, prepares a PR body, asks for CodeRabbit, opens `code2b-visualize`, requests a code-changes entry, or says "Ready to merge". Its mutation-history record in `docs/history/diff_mutations.md` (ticket `N/A`) stays uncommitted, also after the `lead-dev polished` commit: the next checkpoint of a ticket review stages it without a question, or an Approve commit carries it ([checkpoint-docs.md](checkpoint-docs.md#3-when-each-log-is-committed)).
+The review itself never commits, amends, pushes, prepares a PR body, asks for CodeRabbit, opens `code2b-visualize`, requests a code-changes entry, or says "Ready to merge". Its mutation-history record in `docs/history/diff_mutations/` (ticket `N/A`) stays uncommitted, also after the `lead-dev polished` commit: the next checkpoint of a ticket review stages it without a question, or an Approve commit carries it ([checkpoint-docs.md](checkpoint-docs.md#3-when-each-log-is-committed)).

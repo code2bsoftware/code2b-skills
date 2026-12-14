@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-The preview targets docs/retrospective/doc-issues.md, not a Slack Canvas, channel or other ad hoc destination
+The preview targets a new entry file in docs/retrospective/doc-issues/, not a Slack Canvas, channel or other ad hoc destination

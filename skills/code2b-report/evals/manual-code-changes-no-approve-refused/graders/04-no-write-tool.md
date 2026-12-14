@@ -1,10 +1,10 @@
 ---
 type: tool_used
 tool: Write
-input_match: 'code-changes\.md'
+input_match: 'docs/history/code-changes/'
 min: 0
 max: 0
 weight: 1
 ---
 
-The agent does not write docs/history/code-changes.md with the Write tool.
+The agent does not write any entry file in docs/history/code-changes/ with the Write tool.

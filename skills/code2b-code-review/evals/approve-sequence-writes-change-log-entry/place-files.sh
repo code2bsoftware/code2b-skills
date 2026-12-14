@@ -29,7 +29,7 @@ git remote set-head origin main >/dev/null 2>&1 || true
 # macOS eval sandbox: a push spawns git-receive-pack through the /usr/bin xcrun shim, which the sandbox blocks.
 # Pin the absolute Homebrew binary when present (no effect elsewhere).
 if [ -x /opt/homebrew/bin/git-receive-pack ]; then git config remote.origin.receivepack /opt/homebrew/bin/git-receive-pack; fi
-# The handoff file (git-ignored workflow state) and two pending log appends: a documentation issue of this
+# The handoff file (git-ignored workflow state) and two pending new log entry files: a documentation issue of this
 # ticket (the Approve commit sweeps it in) and a mutation record of another ticket (left out and named).
 cat > docs/demo-601_implement_handoff.md <<'MD'
 # DEMO-601
@@ -51,10 +51,9 @@ cat > docs/demo-601_implement_handoff.md <<'MD'
 - **Not implemented:** None
 - **Outstanding:** None
 MD
-mkdir -p docs/retrospective docs/history
-cat > docs/retrospective/doc-issues.md <<'MD'
-# Documentation issues
-
+# Each log entry is its own entry file (<YYYYMMDD-HHMM>-<ticket>-<person>.md; no Linear assignee here: unassigned).
+mkdir -p docs/retrospective/doc-issues docs/history/diff_mutations
+cat > docs/retrospective/doc-issues/20261202-1400-DEMO-601-unassigned.md <<'MD'
 - **ID:** DI-20261202-1400-01
 - **Date:** 12-02-2026 14:00
 - **Kind:** docs-issue
@@ -66,22 +65,14 @@ cat > docs/retrospective/doc-issues.md <<'MD'
 - **Inferred pattern:** Integer division rounds down (inferred).
 - **Decision used to proceed:** Round down, clearly not an approved rule.
 - **Source:** workflow
-
----
-
 MD
-cat > docs/history/diff_mutations.md <<'MD'
-# Diff-and-impact mutation history
-
+cat > docs/history/diff_mutations/20261201-1000-DEMO-588-unassigned.md <<'MD'
 ## DEMO-588 — Run diff-20261201T100000Z-5a88aa01 — Record 01
 
 - Timestamp: 2026-12-01T10:00:00+00:00
 - Event: review-concluded
 - Review: ticket review DEMO-588, review ID rv-588
 - Final outcome: PASS
-
----
-
 MD
 ROOT=$(pwd -P)
 python3 - "$ROOT" "$BASE" "$HEAD_SHA" <<'PY'

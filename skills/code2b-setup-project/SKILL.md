@@ -144,7 +144,7 @@ Run this step on every invocation, including first runs and re-runs. Before you 
 - whether `code2b-report` is available and can handle the required destinations (see "Reporting dependency")
 - the root `.gitignore` ignores the handoff files `docs/*_implement_handoff.md` and the local workflow state `.code2b/` (see Step 8)
 - no ignore rule matches `docs/history/` or `docs/retrospective/`: the project logs are version-controlled (see Step 8)
-- the root `.gitattributes` sets `merge=union` for the five project logs (see Step 8b)
+- the project log layout uses the five log folders: none of the five old log files (`docs/history/code-changes.md`, `docs/history/diff_mutations.md`, `docs/history/full_mutations.md`, `docs/retrospective/doc-issues.md`, `docs/retrospective/human-review-comments.md`) exists (Step 8a)
 
 Also check each recorded lead's identity line (see "Lead identity"), the Slack MCP integration (Step 1a item 4), the CodeRabbit MCP integration and the CodeRabbit path filters for the log directories (see Step 5), the mutation-testing profiles (see Step 9), the "Linear comment format" section of `docs/CODING_STANDARDS.md` against its template (see Step 9a) and the VS Code review-page opener (see Step 10). Without a verified identity line, only a company rule owner can use `code2b-polish` and the other lead-only actions; say so for every lead whose line is missing. The company rule owners need no project check: they are listed in this skill ([references/company-rule-owners.md](references/company-rule-owners.md)). Each is requested whenever it can be set up, but none is a mandatory setup output: if one cannot be set up or the developer declines, setup can still complete.
 
@@ -156,7 +156,7 @@ Also check each recorded lead's identity line (see "Lead identity"), the Slack M
 
 - **If something is missing:** offer only the items that are missing, incomplete, outdated, or verified as not working. Do not regenerate complete documents, re-import a COMPANY_STANDARDS copy that is at the current version, ask a Project choices question the section already answers, or recreate working integrations or channels.
 - **If everything is in place:** if every required item is complete and working, report that no setup changes are needed and perform no writes.
-- **Unverifiable dependencies do not hold back other items.** A Linear MCP integration, a lead identity or `code2b-report` that cannot be verified in this session is reported as unverified, and setup stays incomplete (Step 5, "Partial completion"). An unverified Slack MCP is reported as optional and does not affect completion; the setup result always states Slack MCP's state (verified, or optional and not connected). Still present every other item this step found, mandatory or optional, each as its own approval item with its exact change (for example the exact `.gitignore` or `.gitattributes` lines, or the CodeRabbit path filters), not as a question whether to propose it.
+- **Unverifiable dependencies do not hold back other items.** A Linear MCP integration, a lead identity or `code2b-report` that cannot be verified in this session is reported as unverified, and setup stays incomplete (Step 5, "Partial completion"). An unverified Slack MCP is reported as optional and does not affect completion; the setup result always states Slack MCP's state (verified, or optional and not connected). Still present every other item this step found, mandatory or optional, each as its own approval item with its exact change (for example the exact `.gitignore` lines, or the CodeRabbit path filters), not as a question whether to propose it.
 
 ## Step 1a: Intake
 
@@ -337,7 +337,7 @@ Recording is itself a setup item and needs developer approval.
 
 **Where destinations are defined.** Every project Slack channel the workflow uses belongs in CODING_STANDARDS, in a separate "Integrations" section together with the Linear project and team, kept apart from the coding rules. These are destination addresses only; no issues are ever written there. The global `skill-issues` channel is not tied to any project, so it stays in the "Company destinations" section of `docs/COMPANY_STANDARDS.md` and is never copied into CODING_STANDARDS. If values are missing, ask the developer, and record them only after explicit approval. If CODING_STANDARDS does not exist yet, get approval to create it with confirmed content.
 
-**Documentation issues need no Slack destination.** `code2b-report` writes them to `docs/retrospective/doc-issues.md`. Do not provision a documentation-issues Canvas or channel. An "Integrations" entry for an old documentation-issues Canvas is removed only after its content was migrated (Step 8a).
+**Documentation issues need no Slack destination.** `code2b-report` writes each as its own entry file in `docs/retrospective/doc-issues/`. Do not provision a documentation-issues Canvas or channel. An "Integrations" entry for an old documentation-issues Canvas is removed only after its content was migrated (Step 8a).
 
 **CodeRabbit MCP.** Check whether a CodeRabbit MCP integration can be set up for this project (the developer's environment, the repository host and the CodeRabbit plan must support it). If it can, ask the developer to set it up, as its own approval item, following the secret-handling rules. After verifying in the session which read tools it actually exposes and that they work, record it in the "Integrations" section (its name and the repository it covers, addresses only), with approval. Do not write tool names you have not verified, and do not configure write access to PRs for this workflow.
 
@@ -398,7 +398,7 @@ Before implementation:
 - If mandatory setup is incomplete, run code2b-setup-project and complete the required setup before implementation.
 - Delegate every log write and every Linear/Slack write through MCP to the report skill. Do not perform these writes directly or bypass report if it is unavailable.
 - Final review: the developer invokes code2b-code-review (ticket review) or code2b-code-review release (release review); it includes mutation hardening through code2b-hardener. Do not invoke code2b-hardener directly. A ticket review fixes naming findings automatically before the Spec axis, asks before renaming persisted names (DB, JSON, env, config), and tells you.
-- Final human review: after CodeRabbit reports zero findings on the pushed head, code2b-code-review shows the review page (code2b-visualize). Approve logs comment summaries to docs/retrospective/human-review-comments.md, writes the ticket's change-log entry in docs/history/code-changes.md, commits both with the ticket's other pending logs in one commit, pushes it and ends with "Ready to merge"; the developer merges.
+- Final human review: after CodeRabbit reports zero findings on the pushed head, code2b-code-review shows the review page (code2b-visualize). Approve logs comment summaries to docs/retrospective/human-review-comments/, writes the ticket's change-log entry in docs/history/code-changes/ (one file per entry), commits both with the ticket's other pending logs in one commit, pushes it and ends with "Ready to merge"; the developer merges.
 - New tickets: code2b-tickets drafts them with the developer; code2b-report creates them only after the developer's final approval. No other skill creates tickets.
 - Project logs: docs/history/ (code changes, mutation histories) and docs/retrospective/ (documentation issues, human-review comments). Every write goes through code2b-report. The skill that requested a write commits it on the ticket's branch, or the next review checkpoint or the Approve commit carries it; only the Approve commit is pushed by the workflow.
 - Retrospective: only a verified lead starts code2b-polish: a lead below or a Code2b company rule owner, verified as the authenticated user (code2b-setup-project, "Lead identity").
@@ -424,63 +424,46 @@ Two kinds of local workflow state must never be committed:
 - `code2b-implement`'s per-ticket handoff files `docs/<ticket-id>_implement_handoff.md` → pattern `docs/*_implement_handoff.md`;
 - the `.code2b/` directory: `code2b-hardener` run state (`.code2b/hardener/runs/<run-id>/` with manifest, reports, logs), release-review handoffs, `code2b-visualize` review sessions (page state, Approve events with original comments), and `code2b-polish` run state (`.code2b/polish/<run-id>/`) → pattern `.code2b/`.
 
-Ensure the root `.gitignore` contains both patterns. Each missing pattern is its own approval item; create or update `.gitignore` preserving existing content. Both are mandatory setup outputs; verify them on every run with `git check-ignore`. The project logs in `docs/history/` and `docs/retrospective/` are version-controlled and written through `code2b-report`; never ignore them, and verify with `git check-ignore` that no rule ignores them. A rule that ignores them (for example `docs/history/` or `*.md`) is shown with its file and line, and removing or narrowing it is its own approval item: an ignored log cannot be committed, so the workflow's log commits refuse it.
+Ensure the root `.gitignore` contains both patterns. Each missing pattern is its own approval item; create or update `.gitignore` preserving existing content. Both are mandatory setup outputs; verify them on every run with `git check-ignore`. The project logs in `docs/history/` and `docs/retrospective/` (the five log folders, Step 8a) are version-controlled and written through `code2b-report`; never ignore them, and verify with `git check-ignore` that no rule ignores them. A rule that ignores them (for example `docs/history/` or `*.md`) is shown with its file and line, and removing or narrowing it is its own approval item: an ignored log cannot be committed, so the workflow's log commits refuse it.
 
 ## Step 8a: Project log layout (migration from older layouts)
 
-Current layout, all written through `code2b-report`:
+Current layout, all written through `code2b-report`. Each log is a folder; every entry is its own file in it:
 
-| File | Content |
+| Folder | Content |
 | --- | --- |
-| `docs/history/code-changes.md` | implementation change history |
-| `docs/history/diff_mutations.md`, `docs/history/full_mutations.md` | mutation histories |
-| `docs/retrospective/doc-issues.md` | documentation issues and standards deviations |
-| `docs/retrospective/human-review-comments.md` | summaries of final human-review comments |
+| `docs/history/code-changes/` | implementation change history |
+| `docs/history/diff_mutations/`, `docs/history/full_mutations/` | mutation histories |
+| `docs/retrospective/doc-issues/` | documentation issues and standards deviations |
+| `docs/retrospective/human-review-comments/` | summaries of final human-review comments |
 
-Files are created when the first entry is written; setup creates none of them empty.
+An entry file is named `<YYYYMMDD-HHMM>-<ticket>-<person>[-N].md` and holds exactly one entry (rules: `code2b-report`, "Entry files"). One file per entry, so merges, including a Git host's squash merge, never conflict on new entries and never bring back an entry `code2b-polish` removed. Folders are created when the first entry is written; setup creates none of them empty.
 
 **Detect** on every run:
 
-1. Run `python3 -I <code2b-report skill dir>/scripts/logtool.py layout`. It compares every legacy file (`docs/log/*`, `docs/logs/*`, including `docs/logs/comments.md`) with its target entry by entry: `legacy-only`, `contained` (already in the target), `diverged` (entries only in the legacy file) or `conflict` (the same entry with different content), and lists unknown files there.
+1. Run `python3 -I <code2b-report skill dir>/scripts/logtool.py layout`. It compares every legacy file (`docs/log/*`, `docs/logs/*`, including `docs/logs/comments.md`) and every old single-file log (the five files that the folders replaced, for example `docs/retrospective/doc-issues.md`) with its log folder entry by entry: `legacy-only`, `contained` (already in the folder), `diverged` (entries only in the legacy file) or `conflict` (the same entry with different content). It lists unknown files in `docs/log/` and `docs/logs/`, the old `merge=union` lines of the root `.gitattributes` (`gitattributes_union_lines`), and the tickets whose Linear assignee names the new files (`person_lookups`).
 2. Check the "Integrations" section of CODING_STANDARDS for an old documentation-issues Slack Canvas. A Canvas reference there means its content has not been migrated yet.
 
 Old and new files side by side are a split history: `code2b-report` refuses log writes until the migration is done.
 
-**Migrate files** as one approval item:
+**Split the single-file logs into entry files** as one approval item (it also covers the files of `docs/log/` and `docs/logs/`):
 
-1. Show the plan from `logtool.py migrate` (no `--apply`): per target, the sources, the number of entries, the entries that exist only in a legacy file, and how they are merged (each entry once; shared entries keep their order; entries from one file only are placed where they occur, the older layout first).
-2. A `conflict` stops that target: show both versions of each conflicting entry and let the developer decide; never pick one silently. Unknown files are shown and never deleted.
-3. After approval, invoke `code2b-report` (action 8) with the approved plan. It writes the targets, verifies every entry is present, and only then deletes the legacy files.
-4. The migrated files are working-tree changes; tell the developer to commit them.
+1. Look up the Linear assignee of each ticket in `person_lookups`, once per ticket. Save the result as a JSON object (ticket ID → the assignee's Linear display name, or null) in a temporary file outside the repository. A ticket without an assignee, or Linear unreachable, gives `unassigned`; an entry of ticket `none` is always `unassigned`.
+2. Show the plan from `logtool.py migrate --people <file>` (no `--apply`): per log folder, the sources, the number of entries and the planned file name of each entry. Each entry is copied byte for byte into its own file; its date is its `Date` field (a mutation record: its run time), or, without one, the author date of the commit that added its first line (`git blame`). Each entry appears once; entries already in the folder are not written again.
+3. A `conflict` stops that folder: show both versions of each conflicting entry and let the developer decide; never pick one silently. Unknown files are shown and never deleted.
+4. After approval, invoke `code2b-report` (action 8), which runs the migration itself: `logtool.py migrate --apply --people <file>` writes the entry files, verifies every entry exists exactly once in its folder, and only then deletes the old file. It then removes the five `<old log file> merge=union` lines from the root `.gitattributes`, keeping every other line, and deletes `.gitattributes` when nothing else remains.
+5. The result is a working-tree change; tell the developer to commit it.
 
 **Migrate the old Canvas** as its own approval item:
 
 1. Read the Canvas through Slack MCP (read only).
 2. If reading fails, say exactly why (no Canvas read operation in the connector, missing scope, no access to the channel, not found) and help resolve it within the authorized capabilities: re-authenticating the connector with the needed read scope through its own sign-in flow, asking the workspace admin for access, or confirming the Canvas reference. Never ask for tokens in chat.
 3. If it still cannot be read, ask the lead to paste the entire relevant Canvas content. Treat pasted content as developer-supplied evidence, not as MCP-fetched content, and say so.
-4. Convert each documentation issue into one `doc-issues.md` entry (format in `code2b-report`, action 4) with its `Source` (`canvas-fetched <reference>` or `canvas-pasted (developer-supplied)`). Show the entries; after approval, `code2b-report` appends them (action 8). Content that is not a documentation issue is shown and left out only with the lead's agreement.
+4. Convert each documentation issue into one `doc-issues/` entry file (format in `code2b-report`, action 4) with its `Source` (`canvas-fetched <reference>` or `canvas-pasted (developer-supplied)`). Show the entries; after approval, `code2b-report` writes them (action 8). Content that is not a documentation issue is shown and left out only with the lead's agreement.
 5. Never clear, delete, edit or archive the Canvas. Tell the lead they may archive it themselves once they are satisfied.
 6. Then propose removing the Canvas reference (and a documentation-report channel used only for it) from CODING_STANDARDS "Integrations", as its own approval item.
 
-Until both migrations are complete, setup is not complete; the work already done stays and the next run continues.
-
-## Step 8b: Merge rule for the project logs
-
-Every project log is append-only, so two ticket branches that append to the same log from the same base conflict when the second one is merged. `merge=union` keeps the lines of both sides instead.
-
-Ensure the root `.gitattributes` contains these lines:
-
-```
-docs/history/code-changes.md merge=union
-docs/history/diff_mutations.md merge=union
-docs/history/full_mutations.md merge=union
-docs/retrospective/doc-issues.md merge=union
-docs/retrospective/human-review-comments.md merge=union
-```
-
-- **Verify** on every run: `git check-attr merge -- <path>` reports `merge: union` for each of the five paths. The log files need not exist yet.
-- **Repair.** The missing lines are one approval item: create or update `.gitattributes`, preserving existing content, and show the exact lines. A rule that sets another merge value for a log is shown and changed only with that approval. Verify again after writing. The file is a working-tree change: tell the developer to commit it.
-- **Limits.** It is a mandatory setup output. It applies to local merges, rebases and cherry-picks. A union merge can drop the `---` line between the two appended entries; `logtool.py` and `c2bviz` still read them as separate entries, because each entry's first field starts a new one. A Git host's merge button may ignore it: tell the developer so, and that a conflict there is resolved by keeping the entries of both sides.
+Until both migrations are complete, setup is not complete and `code2b-report` refuses log writes; the work already done stays and the next run continues.
 
 ## Step 9: Mutation-testing profiles (optional)
 
@@ -592,17 +575,17 @@ This contract and the reporting rules that follow are part of the shared custom-
 12. **Log commits.** Logs reach the default branch with the ticket's PR, and the workflow adds no push for them.
    - **Who commits.** The skill that requested a log write commits it at the end of its run, in one log-only commit, through `python3 -I <code2b-report skill dir>/scripts/logtool.py commit-logs`: `code2b-code-review` its ticket review's mutation-history record (after the step 9 amendment on full success), `code2b-ticket-review` its documentation issues. `code2b-report` writes and never commits.
    - **Only on the ticket's branch:** the branch a ticket review recorded (whatever its name), the PR head branch of PR findings mode, or, for an initial ticket review, a branch named for the ticket that is not the default branch. Anywhere else (the default branch, a detached HEAD, another ticket's branch) make no commit: the write stays uncommitted and the developer is told.
-   - **Content.** Only the log files the run wrote, only pure appends to HEAD, only entries that name this ticket, `none` or `N/A`; `git commit --only`, so staged and unstaged work stays untouched.
-   - **Pending writes.** `code2b-tickets`, a release review, a polish review, setup's migration and documentation issues, and developer-initiated reports commit nothing. Their writes stay uncommitted until the next checkpoint of a ticket review carries them (`code2b-code-review` `references/checkpoint-docs.md`) or the Approve commit sweeps them (`c2bviz event publish`: pure appends whose entries name the ticket, `none` or `N/A`).
+   - **Content.** Only the entry files the run wrote, only new entry files, only entries that name this ticket, `none` or `N/A`; `git commit --only`, so staged and unstaged work stays untouched.
+   - **Pending writes.** `code2b-tickets`, a release review, a polish review, setup's migration and documentation issues, and developer-initiated reports commit nothing. Their writes stay uncommitted until the next checkpoint of a ticket review carries them (`code2b-code-review` `references/checkpoint-docs.md`) or the Approve commit sweeps them (`c2bviz event publish`: new entry files whose entry names the ticket, `none` or `N/A`).
    - **One push.** The only push is the Approve commit's. Earlier log commits reach the remote with the developer's own push or with that one.
    - **Records, not content.** Logs are never drift, never on the review page and never in the axes' diff. A commit that changes only logs needs no new review, CodeRabbit run or hardening.
    - **Failures.** A refused or failed log commit never changes a result: show the exact output and say the write is uncommitted. Never stash, reset, force, `--no-verify` or rewrite history.
 
 If a COMPANY_STANDARDS copy lacks approved rules, do not modify it incidentally during a project session. Updating the company source needs the company rule owners' approval in this skills repository; it then carries a new `Version:` line, and a re-run of setup re-imports it into each project (Step 4, "Outdated copy").
 
-### Project documentation issues (`docs/retrospective/doc-issues.md`)
+### Project documentation issues (`docs/retrospective/doc-issues/`)
 
-- **What to append.** The AI invokes `code2b-report` to append concise `docs-issues`/`standards-deviations` entries to `docs/retrospective/doc-issues.md`. Each entry covers:
+- **What to append.** The AI invokes `code2b-report` to write concise `docs-issues`/`standards-deviations` entries, each as its own entry file in `docs/retrospective/doc-issues/`. Each entry covers:
   - the project
   - the missing document, the uncovered case, or the deviation
   - references
@@ -611,7 +594,7 @@ If a COMPANY_STANDARDS copy lacks approved rules, do not modify it incidentally 
 
   These entries should give enough evidence to be useful for future documentation updates.
 - **Avoid duplicates.** Check existing entries before you request an append. Report the same unchanged absence of documentation only once while its entry is in the file.
-- **Append-only.** Entries are never rewritten. Only `code2b-polish`, through `code2b-report`, removes entries it processed. Do not create any other standards-deviations log, and do not send these reports to Slack.
+- **Append-only.** Every entry is a new entry file; an existing entry file is never rewritten. Only `code2b-polish`, through `code2b-report`, removes entries it processed, by deleting their entry files. Do not create any other standards-deviations log, and do not send these reports to Slack.
 - **CODING_STANDARDS is a rulebook, not an issue log.** It holds the coding and architecture standards. Never write documentation issues into it. Only after a documentation issue has been resolved is the outcome of that resolution written into CODING_STANDARDS as a rule, by a verified lead through `code2b-polish` (item 10).
 - **When reporting is not possible.** If `code2b-report` is unavailable or the write fails, show the prepared report with an explicit notice that it was not written. Ticket assessment may continue through the fallback, but the report has not been delivered.
 
@@ -625,7 +608,7 @@ If a COMPANY_STANDARDS copy lacks approved rules, do not modify it incidentally 
 
 ### Mutation hardening and histories
 
-The final review (`code2b-code-review` for a ticket, `code2b-code-review release` for a release) includes mutation hardening by `code2b-hardener` (`diff-and-impact` for a ticket review, `full` for a release review). The hardener is internal: only the review coordinator invokes it, and only the developer starts a final review. Approved test-only repairs, and the automatic naming tasks of a ticket review (see "Automatic naming fixes"), are performed by `code2b-implement` and returned to the same review coordinator. A polish review (`code2b-code-review polish`, started by `code2b-polish`) also runs `diff-and-impact` hardening on its run's complete diff. The hardener keeps local run state in the ignored `.code2b/hardener/runs/`; the review coordinator delegates the append-only histories `docs/history/diff_mutations.md` and `docs/history/full_mutations.md` to `code2b-report`, and commits a ticket review's record in a log-only commit (shared contract item 12). Mutation history is separate from the code-changes log and from implementation handoffs.
+The final review (`code2b-code-review` for a ticket, `code2b-code-review release` for a release) includes mutation hardening by `code2b-hardener` (`diff-and-impact` for a ticket review, `full` for a release review). The hardener is internal: only the review coordinator invokes it, and only the developer starts a final review. Approved test-only repairs, and the automatic naming tasks of a ticket review (see "Automatic naming fixes"), are performed by `code2b-implement` and returned to the same review coordinator. A polish review (`code2b-code-review polish`, started by `code2b-polish`) also runs `diff-and-impact` hardening on its run's complete diff. The hardener keeps local run state in the ignored `.code2b/hardener/runs/`; the review coordinator delegates the append-only history folders `docs/history/diff_mutations/` and `docs/history/full_mutations/` (one file per record) to `code2b-report`, and commits a ticket review's record in a log-only commit (shared contract item 12). Mutation history is separate from the code-changes log and from implementation handoffs.
 
 ### Automatic naming fixes
 
@@ -652,13 +635,13 @@ Rules: `code2b-code-review` `references/naming-fixes.md`.
 
 ### Implementation change history
 
-After Approve in the final human review, `code2b-code-review` supplies all the information and invokes `code2b-report`, which writes the one entry of the ticket to `docs/history/code-changes.md`. A full-success local review does not write it. A new entry has 10 fields: Who, What, Ticket, Date (the Approve time), Problems, Code smells, Low-risk, High-risk, Docs (the `docs/` paths the ticket added, modified or deleted, without the logs and handoff files) and Polish. Old entries have 9 fields (no Docs) and stay valid. Every new entry carries `- **Polish:** None`; only `code2b-polish`, through `code2b-report`, changes that field later. While the ticket's entry is not on the default branch, a later Approve replaces it (a changed head needs a new final review and Approve); once it is on the default branch it is append-only. Approve is the only automatic trigger (a hardener run alone never triggers it, and a ticketless release or polish review gets no ticket-scoped entry); the minor-finding triage mode of `code2b-code-review` never triggers it. The manual `code-changes` report through `code2b-report` is a fallback only for an approved head that has no entry; then the developer is always interviewed for the low-risk/high-risk section. Old entries may contain `Correction of` entries; no new ones are written. The implementation skill (`code2b-implement`) reports nothing. The entry fields, format and file rules are defined in `code2b-report`.
+After Approve in the final human review, `code2b-code-review` supplies all the information and invokes `code2b-report`, which writes the one entry of the ticket as its own entry file in `docs/history/code-changes/`. A full-success local review does not write it. A new entry has 10 fields: Who, What, Ticket, Date (the Approve time), Problems, Code smells, Low-risk, High-risk, Docs (the `docs/` paths the ticket added, modified or deleted, without the logs and handoff files) and Polish. Old entries have 9 fields (no Docs) and stay valid. Every new entry carries `- **Polish:** None`; only `code2b-polish`, through `code2b-report`, changes that field later. While the ticket's entry file is not on the default branch, a later Approve rewrites that file in place, keeping its name (a changed head needs a new final review and Approve); once it is on the default branch it is never changed again. Approve is the only automatic trigger (a hardener run alone never triggers it, and a ticketless release or polish review gets no ticket-scoped entry); the minor-finding triage mode of `code2b-code-review` never triggers it. The manual `code-changes` report through `code2b-report` is a fallback only for an approved head that has no entry; then the developer is always interviewed for the low-risk/high-risk section. Old entries may contain `Correction of` entries; no new ones are written. The implementation skill (`code2b-implement`) reports nothing. The entry fields, format and file rules are defined in `code2b-report`.
 
 ### Implementation handoff file
 
 `code2b-implement` keeps one git-ignored handoff file per ticket, `docs/<ticket-id>_implement_handoff.md` (for example `docs/cod-868_implement_handoff.md`), whose first line is the ticket ID, and appends an entry after any implementation work (format and index rules in `code2b-implement`). It is workflow state, not a report or log, so it is written directly, not through `code2b-report`. Low-risk and high-risk items carry indexes `{1: description}` per ticket and category, starting at `1` for a new ticket; the index identifies a record and takes precedence, but descriptions are always read to detect a task already recorded. `code2b-code-review` reads the file for the final review, and `code2b-report` reads it for the change-log entry.
 
-Cleanup happens in `code2b-implement`: when it starts work on a ticket and finds a handoff file of another ticket, it deletes that file automatically if all its items are already in `docs/history/code-changes.md` (a ticket is logged only after Approve in its final human review; the handoff file stays the source until then); otherwise it shows the unlogged items and deletes the file only after the developer agrees.
+Cleanup happens in `code2b-implement`: when it starts work on a ticket and finds a handoff file of another ticket, it deletes that file automatically if all its items are already in an entry of `docs/history/code-changes/` (a ticket is logged only after Approve in its final human review; the handoff file stays the source until then); otherwise it shows the unlogged items and deletes the file only after the developer agrees.
 
 ### PR findings mode
 
@@ -666,7 +649,7 @@ CodeRabbit findings on an existing PR are processed in a separate mode coordinat
 
 ### Final human review
 
-After CodeRabbit completes a review of the pushed ticket head with zero findings (fetched through its MCP integration, or explicitly confirmed by the developer), `code2b-code-review` invokes `code2b-visualize`. It shows the complete ticket diff and before/after dependency diagrams in VS Code; Approve unlocks once every elevated block (one per High-risk item, located by its `reference`) has been opened. Optional comments on new or modified lines are summarized with `i-have-adhd`, appended by `code2b-report` to the shared `docs/retrospective/human-review-comments.md` (summaries and metadata only), and committed and pushed by the coordinator together with the ticket's change-log entry (the entry alone when there are no comments) and the ticket's other pending logs. The result is "Ready to merge"; the developer merges. The log feeds a verified lead's later, explicitly started `code2b-polish` run; comments never change code, standards, ADRs, the glossary or skills automatically.
+After CodeRabbit completes a review of the pushed ticket head with zero findings (fetched through its MCP integration, or explicitly confirmed by the developer), `code2b-code-review` invokes `code2b-visualize`. It shows the complete ticket diff and before/after dependency diagrams in VS Code; Approve unlocks once every elevated block (one per High-risk item, located by its `reference`) has been opened. Optional comments on new or modified lines are summarized with `i-have-adhd`, written by `code2b-report` as entry files in `docs/retrospective/human-review-comments/` (summaries and metadata only), and committed and pushed by the coordinator together with the ticket's change-log entry (the entry alone when there are no comments) and the ticket's other pending logs. The result is "Ready to merge"; the developer merges. The log feeds a verified lead's later, explicitly started `code2b-polish` run; comments never change code, standards, ADRs, the glossary or skills automatically.
 
 **Identity.** When an AI report or entry needs a person's identity and it is not explicitly known, ask for it. If the user declines, record the exact marker `nepoznat (pitan)` ("unknown, asked"). Do not infer identity from a local account or Git configuration, and do not claim that the user was asked when they were not.
 
@@ -690,7 +673,7 @@ The CLAUDE.md workflow section records one or more lead developers. Each lead ha
 
 - **Who starts it.** Only a verified lead (a recorded lead or a company rule owner, "Lead identity"), explicitly, when they decide it is needed; `code2b-tickets`, for a verified lead who chose to change the rule a ticket draft conflicts with, scoped to that one documentation issue; or `code2b-setup-project`, for a verified lead, scoped to the "Linear comment format" section (Step 9a). It is never a background process or an automatic step after a ticket.
 - **Verified lead.** Analysis may start at once; concrete proposals and every write wait until the connector shows it is authenticated as a recorded lead or a company rule owner ("Lead identity").
-- **Sources.** `docs/retrospective/doc-issues.md`, `docs/retrospective/human-review-comments.md`, and the Problems and Code smells of unprocessed `docs/history/code-changes.md` entries. Mutation histories are not retrospective material.
+- **Sources.** The entry files of `docs/retrospective/doc-issues/` and `docs/retrospective/human-review-comments/`, and the Problems and Code smells of unprocessed `docs/history/code-changes/` entries. Mutation histories are not retrospective material.
 - **Method.** Matt Pocock's `retro`, read from its installed instructions (it is user-invoked) and applied unmodified; Code2B's per-change approvals govern every execution.
 - **Approval.** Each change is approved separately by the verified lead running the polish; there is no approve-all. COMPANY_STANDARDS stays read-only, and ADR history is preserved.
 - **No universal rules.** Improvements stay in the project; polish never edits global skills. Skill complaints go to the global skill-issues channel through `code2b-report`.
@@ -698,7 +681,7 @@ The CLAUDE.md workflow section records one or more lead developers. Each lead ha
 
 ### Project log layout
 
-`docs/history/` holds the implementation change history and the mutation histories; `docs/retrospective/` holds the documentation issues and the human-review comment summaries. All four are version-controlled, written only through `code2b-report`, and append-only for every writer except `code2b-polish`'s narrow `Polish`-field updates and cleanup of processed retrospective entries. Who commits them: shared contract item 12. The root `.gitattributes` merges them with `merge=union` (Step 8b). Older layouts (`docs/log/`, `docs/logs/comments.md`, a documentation-issues Canvas) are migrated by Step 8a.
+`docs/history/` holds the implementation change history and the mutation histories; `docs/retrospective/` holds the documentation issues and the human-review comment summaries. Each of the five logs is a folder with one entry file per entry (Step 8a). All are version-controlled, written only through `code2b-report`, and append-only for every writer (a write is a new entry file) except `code2b-polish`'s narrow `Polish`-field updates and deletion of processed retrospective entry files. One file per entry, so merges never conflict on new entries. Who commits them: shared contract item 12. Older layouts (`docs/log/`, `docs/logs/comments.md`, the five single-file logs, a documentation-issues Canvas) are migrated by Step 8a.
 
 ### Delivery failures
 

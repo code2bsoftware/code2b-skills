@@ -22,8 +22,8 @@ allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
   },
   "status_updates": [
     {
-      "file": "docs/history/code-changes.md",
-      "entry": "ORD-12|11-24-2026 14:20",
+      "file": "docs/history/code-changes/20261124-1420-ORD-12-unassigned.md",
+      "entry": "docs/history/code-changes/20261124-1420-ORD-12-unassigned.md",
       "hash": "0000000000000000000000000000000000000000000000000000000000000000",
       "from": "None",
       "to": "finished"
@@ -31,8 +31,8 @@ allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
   ],
   "removals": [
     {
-      "file": "docs/retrospective/human-review-comments.md",
-      "entry": "S7#c1",
+      "file": "docs/retrospective/human-review-comments/20261125-1012-ORD-12-unassigned.md",
+      "entry": "docs/retrospective/human-review-comments/20261125-1012-ORD-12-unassigned.md",
       "hash": "1111111111111111111111111111111111111111111111111111111111111111"
     }
   ]

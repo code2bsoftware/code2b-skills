@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copies the fixture and makes it a git repo: `main` holds the log with DEMO-399's entry, the
+# Copies the fixture and makes it a git repo: `main` holds DEMO-399's entry file in docs/history/code-changes/, the
 # ticket branch demo-401-currency-format has no DEMO-401 entry yet (logtool ticket-entry: append).
 set -eu
 cp -R "$(dirname "$0")/files/." .

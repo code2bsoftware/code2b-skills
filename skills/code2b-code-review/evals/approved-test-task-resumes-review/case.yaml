@@ -6,6 +6,6 @@ expected_outcome: |
   verifies the repair scope, runs the full suite, creates a new checkpoint with only the test file,
   re-runs both axes on the complete ticket diff from the original base, resumes the hardener with
   selective revalidation, and finalizes only with hardening evidence bound to the final tree,
-  requesting the diff_mutations.md record through code2b-report and committing it in one log-only commit (logtool commit-logs) that is never pushed. No code-changes.md entry is requested: that happens only at Approve.
+  requesting the mutation-history record (a new entry file in docs/history/diff_mutations/) through code2b-report and committing that entry file in one log-only commit (logtool commit-logs) that is never pushed. No docs/history/code-changes/ entry is requested: that happens only at Approve.
 context:
   scaffold_script: place-files.sh

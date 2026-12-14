@@ -7,7 +7,7 @@
   "required": ["caller", "history_file", "record", "authorization"],
   "properties": {
     "caller": { "const": "code2b-code-review final review" },
-    "history_file": { "enum": ["docs/history/diff_mutations.md", "docs/history/full_mutations.md"] },
+    "history_file": { "enum": ["docs/history/diff_mutations/", "docs/history/full_mutations/"] },
     "authorization": { "type": "string", "minLength": 1 },
     "record": {
       "type": "object",
@@ -113,8 +113,8 @@
   },
   "allOf": [
     { "if": { "properties": { "record": { "properties": { "mode": { "const": "diff-and-impact" } } } } },
-      "then": { "properties": { "history_file": { "const": "docs/history/diff_mutations.md" } } } },
+      "then": { "properties": { "history_file": { "const": "docs/history/diff_mutations/" } } } },
     { "if": { "properties": { "record": { "properties": { "mode": { "const": "full" } } } } },
-      "then": { "properties": { "history_file": { "const": "docs/history/full_mutations.md" } } } }
+      "then": { "properties": { "history_file": { "const": "docs/history/full_mutations/" } } } }
   ]
 }

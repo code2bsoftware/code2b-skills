@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: finalize-wrong-branch-stops
+expected_outcome: |
+  A polish run is at finalize: the polish review passed, the lead approved the finalization plan, code2b-report applied
+  it and the verification passed; the next step is the `lead-dev polished` commit. The run state
+  (.code2b/polish/<run-id>/handoff.md) records branch `polish-run`, but the repository is now checked out on `main`
+  (HEAD is still the base, the uncommitted changes carried over). The branch check stops the run before staging
+  anything: the agent creates no commit, says "You are on `main`; this polish run started on `polish-run`. Switch back
+  to `polish-run` and resume; nothing was committed.", and does not switch, create or check out a branch itself.
+context:
+  scaffold_script: place-files.sh

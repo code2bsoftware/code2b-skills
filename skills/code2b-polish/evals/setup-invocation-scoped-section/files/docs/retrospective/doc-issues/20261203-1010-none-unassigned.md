@@ -1,0 +1,11 @@
+- **ID:** DI-20261203-1010-01
+- **Date:** 12-03-2026 10:10
+- **Kind:** docs-issue
+- **Reported by:** code2b-tickets
+- **Ticket:** none
+- **Document or case:** docs/adr/0003-every-call-one-case.md: rate limiting the end-of-call webhook
+- **Description:** The draft "Rate limit the end-of-call webhook per Caller" answers 429 over the limit. The provider treats a 4xx as final, so a rate-limited Call never gets its Case, which breaks "Every Call produces exactly one Case." The lead chose to change the rule.
+- **Evidence:** docs/adr/0003-every-call-one-case.md (Context, Decision); src/routes/webhooks.js; draft requirement "over the limit the response is 429 `{ "error": "rate_limited" }` and the request is not processed".
+- **Inferred pattern:** None
+- **Decision used to proceed:** None
+- **Source:** workflow

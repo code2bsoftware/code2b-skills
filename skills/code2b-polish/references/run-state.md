@@ -5,7 +5,7 @@ Local workflow state under the git-ignored `.code2b/polish/<run-id>/`. It lets a
 ```text
 .code2b/polish/<run-id>/
   handoff.md            the run: base, sources, proposals and approvals, changed files, review cycles, next step
-  sources.json          logtool entries output for each source file, captured in Step 4
+  sources.json          logtool entries output for each source folder, captured in Step 4 (entry paths and hashes)
   plan.json             the finalization plan: a polish-records request (stage finalize)
   implement_handoff.md  only when the review delegates an approved hardener test task to code2b-implement
 ```
@@ -20,10 +20,10 @@ Fields as Markdown list items; sections in this order. Update it after every app
 # <run-id>
 
 - **Lead:** <name>; verified this session as <provider> user <ID> in workspace <workspace> (<how>), <recorded lead | company rule owner>, or "not verified: <reason>"
-- **Base:** <commit SHA> on branch <branch>
+- **Base:** <commit SHA> on branch <branch> (the only branch the `lead-dev polished` commit may go on)
 - **Pre-existing changes:** <paths with uncommitted changes at the start, excluded from polish>, or None
 - **Sources:** sources.json, captured <MM-DD-YYYY HH:MM>
-- **Selected entries:** <file: entry identity (status at start)>, one per line
+- **Selected entries:** <entry path (status at start)>, one per line
 - **Risk:** <documents only | configuration and checks | application code>, with the paths that decide it
 - **Status:** analyzing | proposing | applying | in review | visual review | finalizing | stopped (<reason>) | finished
 
@@ -60,8 +60,8 @@ Fields as Markdown list items; sections in this order. Update it after every app
 
 A `polish-records` request as defined by `code2b-report/schemas/polish-records-request.schema.json`, stage `finalize`:
 
-- one `status_updates` item per processed code-changes entry, with the identity and hash from `sources.json`, its current status as `from`, the final status as `to`, and the reason for `declined`, `blocked` and `half-done`;
-- one `removals` item per processed retrospective entry (finished or declined), with the identity and hash from `sources.json`;
+- one `status_updates` item per processed code-changes entry, naming its entry path (`file` and `entry`) and hash from `sources.json`, its current status as `from`, the final status as `to`, and the reason for `declined`, `blocked` and `half-done`;
+- one `removals` item per processed retrospective entry (finished or declined), naming its entry path under `docs/retrospective/doc-issues/` or `docs/retrospective/human-review-comments/` and its hash from `sources.json`; applying it deletes that file;
 - a `status_updates` item for each retrospective entry that stays with remaining work (`half-done`, `blocked` or `unfinished`, with what remains);
 - `review`: `{"result": "pass", "snapshot": "<reviewed snapshot commit>"}`, or `{"result": "not-required", "snapshot": null}` when the run changes nothing else.
 

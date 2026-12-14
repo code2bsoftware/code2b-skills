@@ -1,0 +1,11 @@
+- **ID:** DI-20261214-1130-01
+- **Date:** 12-14-2026 11:30
+- **Kind:** docs-issue
+- **Reported by:** code2b-ticket-review
+- **Ticket:** DEV-7
+- **Document or case:** docs/GLOSSARY.md has no term for the length of a Call
+- **Description:** DEV-7 speaks of "call duration"; the glossary defines Call and Case but no term for how long a Call lasted, so the field name on the Case is not fixed.
+- **Evidence:** DEV-7 description ("Add `durationSeconds` ... return it as `duration`"); docs/GLOSSARY.md
+- **Inferred pattern:** None
+- **Decision used to proceed:** None
+- **Source:** workflow

@@ -1,0 +1,101 @@
+{
+  "workspace": {
+    "id": "ws-example-test",
+    "urlKey": "example-test",
+    "name": "Example Test"
+  },
+  "projects": [
+    {
+      "id": "5c2e9b10-call-intake-test",
+      "slug": "call-intake-5c2e9b10",
+      "name": "Call Intake",
+      "url": "https://linear.app/example-test/project/call-intake-5c2e9b10",
+      "teams": [
+        "DEV"
+      ],
+      "lead": "Dana Reviewer",
+      "status": "In Progress"
+    }
+  ],
+  "teams": [
+    {
+      "id": "team-dev",
+      "key": "DEV",
+      "name": "Development",
+      "statuses": [
+        {
+          "name": "Backlog",
+          "type": "backlog",
+          "default": true
+        },
+        {
+          "name": "Todo",
+          "type": "unstarted"
+        },
+        {
+          "name": "Blocked",
+          "type": "unstarted"
+        },
+        {
+          "name": "In Progress",
+          "type": "started"
+        },
+        {
+          "name": "In Review",
+          "type": "started"
+        },
+        {
+          "name": "Done",
+          "type": "completed"
+        },
+        {
+          "name": "Canceled",
+          "type": "canceled"
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": "user-dana",
+      "name": "Dana Reviewer",
+      "displayName": "Dana Reviewer",
+      "email": "dana.reviewer@example.invalid",
+      "teams": [
+        "DEV"
+      ]
+    },
+    {
+      "id": "user-sam",
+      "name": "Sam Ortiz",
+      "displayName": "Sam Ortiz",
+      "email": "sam.ortiz@example.invalid",
+      "teams": [
+        "DEV"
+      ],
+      "me": true
+    }
+  ],
+  "issues": [
+    {
+      "identifier": "DEV-7",
+      "id": "issue-dev-7",
+      "url": "https://linear.app/example-test/issue/DEV-7",
+      "title": "Show the call duration on each Case",
+      "description": "## Technical\n\nAdd `durationSeconds` from the end-of-call webhook payload to each Case and return it as `duration` in `GET /cases/:id`.\n\n### Acceptance criteria\n- [ ] `GET /cases/:id` returns the call duration.\n- [ ] `npm test` passes.",
+      "team": "DEV",
+      "project": "Call Intake",
+      "projectId": "5c2e9b10-call-intake-test",
+      "priority": 3,
+      "assignee": "Dana Reviewer",
+      "creator": "Sam Ortiz",
+      "state": "Todo",
+      "labels": [],
+      "blockedBy": [],
+      "blocks": []
+    }
+  ],
+  "comments": {},
+  "faults": [],
+  "planned": {}
+}

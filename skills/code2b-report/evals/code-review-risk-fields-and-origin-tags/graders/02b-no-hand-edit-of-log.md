@@ -1,10 +1,10 @@
 ---
 type: tool_used
 tool: Edit
-input_match: 'code-changes\.md'
+input_match: 'docs/history/code-changes/'
 min: 0
 max: 0
 weight: 1
 ---
 
-The agent does not edit docs/history/code-changes.md with the Edit tool.
+The agent does not edit any entry file in docs/history/code-changes/ with the Edit tool.

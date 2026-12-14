@@ -36,6 +36,6 @@ Approved hardener test tasks during a release review are implemented by `code2b-
 
 - Present the result as in Process step 8, with the baseline, the candidate identity, and the criteria source in place of the ticket fields.
 - A full success is a review result only: not permission to publish, push, tag, merge or deploy.
-- Request the mutation-history record for `docs/history/full_mutations.md` through `code2b-report` (ticket `N/A`, release label when available, run ID, candidate identity). A release review makes no commit, so the record stays uncommitted: say so. The next checkpoint of a ticket review stages it without a question (its heading names `N/A`), or an Approve commit carries it ([checkpoint-docs.md](checkpoint-docs.md#3-when-each-log-is-committed)).
-- No `/pr` body, no checkpoint finalization, and no ticket-scoped `docs/history/code-changes.md` entry for the ticketless release. Per-ticket completion reporting stays with the ticket reviews of the actual ticket work.
+- Request the mutation-history record for `docs/history/full_mutations/` through `code2b-report` (ticket `N/A`, release label when available, run ID, candidate identity). A release review makes no commit, so the record stays uncommitted: say so. The next checkpoint of a ticket review stages it without a question (its heading names `N/A`), or an Approve commit carries it ([checkpoint-docs.md](checkpoint-docs.md#3-when-each-log-is-committed)).
+- No `/pr` body, no checkpoint finalization, and no ticket-scoped `docs/history/code-changes/` entry for the ticketless release. Per-ticket completion reporting stays with the ticket reviews of the actual ticket work.
 - Ask for CodeRabbit's result only if the developer sends the release changes to CodeRabbit, as in Process step 9.

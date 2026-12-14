@@ -1,0 +1,156 @@
+[
+ {
+  "folder": "docs/retrospective/doc-issues",
+  "entries": [
+   {
+    "id": "docs/retrospective/doc-issues/20261124-1405-ORD-12-unassigned.md",
+    "key": "DI-20261124-1405-01",
+    "hash": "19bfa766f783670c4df0f350d07ff81333a673f9038071f7f139a2adc9f33526",
+    "segment": 0,
+    "lines": [
+     1,
+     11
+    ],
+    "first_line": "- **ID:** DI-20261124-1405-01",
+    "path": "docs/retrospective/doc-issues/20261124-1405-ORD-12-unassigned.md",
+    "polish": {
+     "value": "None",
+     "reason": null,
+     "raw": null
+    }
+   }
+  ]
+ },
+ {
+  "folder": "docs/retrospective/human-review-comments",
+  "entries": [
+   {
+    "id": "docs/retrospective/human-review-comments/20261125-1012-ORD-12-unassigned.md",
+    "key": "S7#c1",
+    "hash": "beb081a60afc3a1c926a106a1ff03c2af72a85b44395c8beab3853d47c60ad01",
+    "segment": 0,
+    "lines": [
+     1,
+     6
+    ],
+    "first_line": "- **ID:** S7#c1",
+    "path": "docs/retrospective/human-review-comments/20261125-1012-ORD-12-unassigned.md",
+    "polish": {
+     "value": "None",
+     "reason": null,
+     "raw": null
+    }
+   }
+  ]
+ },
+ {
+  "folder": "docs/history/code-changes",
+  "entries": [
+   {
+    "id": "docs/history/code-changes/20261002-1110-ORD-5-unassigned.md",
+    "key": "ORD-5|10-02-2026 11:10",
+    "hash": "79d57a665f83653ee677ac59194cef4b1b0be89ad3092b1058f04cf86898d989",
+    "segment": 0,
+    "lines": [
+     1,
+     6
+    ],
+    "first_line": "- **Who:** AI",
+    "path": "docs/history/code-changes/20261002-1110-ORD-5-unassigned.md",
+    "kind": "change",
+    "problems": "none",
+    "code_smells": "The page size limit 50 is hard-coded in src/routes/orders.js.",
+    "docs": null,
+    "polish": {
+     "value": "None",
+     "reason": null,
+     "raw": null
+    }
+   },
+   {
+    "id": "docs/history/code-changes/20261020-0930-ORD-7-unassigned.md",
+    "key": "ORD-7|10-20-2026 09:30",
+    "hash": "bf849b09a2ade27c2fae5aa3858378dd6991f20f2016003dd8d334c5985cf49f",
+    "segment": 0,
+    "lines": [
+     1,
+     9
+    ],
+    "first_line": "- **Who:** both",
+    "path": "docs/history/code-changes/20261020-0930-ORD-7-unassigned.md",
+    "kind": "change",
+    "problems": "none",
+    "code_smells": "Notes are trimmed in the router instead of a shared helper.",
+    "docs": null,
+    "polish": {
+     "value": "declined",
+     "reason": "the lead keeps trimming in routers until a second resource needs it",
+     "raw": "declined -> the lead keeps trimming in routers until a second resource needs it"
+    }
+   },
+   {
+    "id": "docs/history/code-changes/20261028-1605-ORD-9-unassigned.md",
+    "key": "ORD-9|10-28-2026 16:05",
+    "hash": "943d510888629315e37e8af1712556ea3e2a865145cfaaf651186bfa1165c331",
+    "segment": 0,
+    "lines": [
+     1,
+     9
+    ],
+    "first_line": "- **Who:** AI",
+    "path": "docs/history/code-changes/20261028-1605-ORD-9-unassigned.md",
+    "kind": "change",
+    "problems": "Status names were spelled differently in SQL and in the API.",
+    "code_smells": "None",
+    "docs": null,
+    "polish": {
+     "value": "finished",
+     "reason": null,
+     "raw": "finished"
+    }
+   },
+   {
+    "id": "docs/history/code-changes/20261104-1000-ORD-10-unassigned.md",
+    "key": "ORD-10|11-04-2026 10:00",
+    "hash": "705cb0d3a2f14ebf54cfbe8d27f0401291de4025986dd0cbf3b7fd1a156844f5",
+    "segment": 0,
+    "lines": [
+     1,
+     9
+    ],
+    "first_line": "- **Who:** AI",
+    "path": "docs/history/code-changes/20261104-1000-ORD-10-unassigned.md",
+    "kind": "change",
+    "problems": "ESLint could not be added: the decision on a lint toolchain was still open.",
+    "code_smells": "None",
+    "docs": null,
+    "polish": {
+     "value": "blocked",
+     "reason": "waiting for the lint toolchain decision in ADR 0004",
+     "raw": "blocked -> waiting for the lint toolchain decision in ADR 0004"
+    }
+   },
+   {
+    "id": "docs/history/code-changes/20261124-1420-ORD-12-unassigned.md",
+    "key": "ORD-12|11-24-2026 14:20",
+    "hash": "e839bc0d658be217eefa8b9b9115814719eb323783f15ac418f90fc1f10fe4a7",
+    "segment": 0,
+    "lines": [
+     1,
+     10
+    ],
+    "first_line": "- **Who:** AI",
+    "path": "docs/history/code-changes/20261124-1420-ORD-12-unassigned.md",
+    "kind": "change",
+    "problems": "The refund route formatted a dollar value with toFixed directly; it was caught only in human review.",
+    "code_smells": "Money formatting duplicated in src/routes/refunds.js instead of src/money.js.",
+    "docs": null,
+    "polish": {
+     "value": "None",
+     "reason": null,
+     "raw": "None"
+    }
+   }
+  ]
+ }
+]

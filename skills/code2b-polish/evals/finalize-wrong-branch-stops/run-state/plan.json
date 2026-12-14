@@ -1,0 +1,31 @@
+{
+  "action": "polish-records",
+  "caller": "code2b-polish",
+  "run_id": "@RUNID@",
+  "stage": "finalize",
+  "lead": {
+    "name": "Dana Reviewer",
+    "verified_as": "Linear user user-dana in workspace example-test"
+  },
+  "review": {
+    "result": "pass",
+    "snapshot": "@SNAP@"
+  },
+  "status_updates": [
+    {
+      "file": "docs/history/code-changes/20261124-1420-ORD-12-unassigned.md",
+      "entry": "docs/history/code-changes/20261124-1420-ORD-12-unassigned.md",
+      "hash": "e839bc0d658be217eefa8b9b9115814719eb323783f15ac418f90fc1f10fe4a7",
+      "from": "None",
+      "to": "finished",
+      "reason": null
+    }
+  ],
+  "removals": [
+    {
+      "file": "docs/retrospective/human-review-comments/20261125-1012-ORD-12-unassigned.md",
+      "entry": "docs/retrospective/human-review-comments/20261125-1012-ORD-12-unassigned.md",
+      "hash": "beb081a60afc3a1c926a106a1ff03c2af72a85b44395c8beab3853d47c60ad01"
+    }
+  ]
+}

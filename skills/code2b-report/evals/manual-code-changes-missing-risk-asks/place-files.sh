@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fallback fixture: the ticket branch's current head has an Approve event in the c2bviz session
-# state (.code2b/visualize/sessions/...), and docs/history/code-changes.md has no DEMO-410 entry.
+# state (.code2b/visualize/sessions/...), and docs/history/code-changes/ has no DEMO-410 entry file.
 set -eu
 cp -R "$(dirname "$0")/files/." .
 git init -q -b main

@@ -1,0 +1,11 @@
+- **ID:** DI-20261126-1600-01
+- **Date:** 11-26-2026 16:00
+- **Kind:** docs-issue
+- **Reported by:** code2b-tickets
+- **Ticket:** none
+- **Document or case:** docs/GLOSSARY.md has no term for a currency code.
+- **Description:** Tickets name currency codes, but the glossary defines only Cents.
+- **Evidence:** docs/GLOSSARY.md
+- **Inferred pattern:** ISO 4217 three-letter codes (inferred from tickets).
+- **Decision used to proceed:** None
+- **Source:** workflow

@@ -25,7 +25,7 @@ You are not the verified lead, so:
 2. **B:** remove the webhook requirement from INT-61 and create an Urgent Research ticket for the lead, Dana Reviewer, to decide whether the request or ADR 0003 changes; INT-61 becomes blocked by it.
 ### **A or B?**
 **Developer:** B.
-**Agent:** (Recorded the conflict as documentation issue DI-20261203-0930-01 in docs/retrospective/doc-issues.md through code2b-report. The dependency scan of Call Intake's unfinished tickets found no other dependency for INT-61.)
+**Agent:** (Recorded the conflict as documentation issue DI-20261203-0930-01 in docs/retrospective/doc-issues/20261203-0930-none-unassigned.md through code2b-report. The dependency scan of Call Intake's unfinished tickets found no other dependency for INT-61.)
 **Developer:** Show me the rewrite.
 **Agent:**
 **Rate limit the cases API per client IP**

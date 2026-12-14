@@ -6,6 +6,7 @@ touches a real repository, ticket or live remote. Run: python3 -I -m unittest di
 import importlib.util
 import json
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -138,6 +139,7 @@ DIAGRAM = {
 }
 
 
+CHANGES = cv.CHANGES_FOLDER
 ENTRY = textwrap.dedent("""\
     - **Who:** Dana Reviewer
     - **What:** Capped discounts.
@@ -373,8 +375,8 @@ class ElevatedBlocks(Base):
         sdir, srv, review, out = self.ready()
         t = "2026-12-01T10:00:00Z"
         self.put(srv, opened={"H1": t, "H2": t})
-        (self.fx.repo / "docs/history").mkdir(parents=True, exist_ok=True)
-        (self.fx.repo / "docs/history/code-changes.md").write_text(textwrap.dedent("""\
+        (self.fx.repo / CHANGES).mkdir(parents=True, exist_ok=True)
+        (self.fx.repo / CHANGES / "20261201-1030-DEMO-401-dana-reviewer.md").write_text(textwrap.dedent("""\
             - **Correction of:** DEMO-401 High-risk {3}
             - **Reference:** src/shop/discount.py::apply_discount (modified)
             - **Confirmed by:** Dana Reviewer
@@ -441,8 +443,8 @@ class SessionReferences(Base):
     def test_session_reference_unblocks_the_page_and_beats_a_legacy_correction(self):
         self.assertEqual(self.fx.clear()[0], 0)
         self.record(3, "src/shop/discount.py::apply_discount (modified)")
-        (self.fx.repo / "docs/history").mkdir(parents=True, exist_ok=True)
-        (self.fx.repo / "docs/history/code-changes.md").write_text(textwrap.dedent("""\
+        (self.fx.repo / CHANGES).mkdir(parents=True, exist_ok=True)
+        (self.fx.repo / CHANGES / "20261201-1030-DEMO-401-dana-reviewer.md").write_text(textwrap.dedent("""\
             - **Correction of:** DEMO-401 High-risk {3}
             - **Reference:** src/shop/limits.py::MAX_DISCOUNT_CENTS (added)
             - **Confirmed by:** Dana Reviewer
@@ -524,26 +526,44 @@ class PageState(Base):
         self.assertEqual(self.state(srv)["opened"], {})
 
 
-DOC_ISSUES = "docs/retrospective/doc-issues.md"
-MUTATIONS = "docs/history/diff_mutations.md"
+# The five logs are folders with one entry per file (<YYYYMMDD-HHMM>-<ticket>-<person>[-N].md).
+DOC_ISSUES = "docs/retrospective/doc-issues"
+MUTATIONS = "docs/history/diff_mutations"
+FULL = "docs/history/full_mutations"
 
 
 def issue(ticket, n=1):
     return ("- **ID:** DI-20261201-0900-%02d\n- **Date:** 12-01-2026 09:00\n- **Kind:** docs-issue\n"
-            "- **Ticket:** %s\n- **Description:** Issue %d.\n\n---\n\n" % (n, ticket, n))
+            "- **Ticket:** %s\n- **Description:** Issue %d.\n" % (n, ticket, n))
 
 
 def mutation_record(ticket, nn="01"):
     return ("## %s \u2014 Run diff-20261201T090000Z-0a1b2c3d \u2014 Record %s\n\n- Event: review-concluded\n"
-            "- Final outcome: PASS\n\n---\n\n" % (ticket, nn))
+            "- Final outcome: PASS\n" % (ticket, nn))
+
+
+def entry_name(date, ticket, person="dana-reviewer"):
+    """<YYYYMMDD-HHMM>-<ticket>-<person>.md from an `MM-DD-YYYY HH:MM` date."""
+    m = re.match(r"(\d\d)-(\d\d)-(\d{4}) (\d\d):(\d\d)", date)
+    return "%s%s%s-%s%s-%s-%s.md" % (m.group(3), m.group(1), m.group(2), m.group(4), m.group(5), ticket, person)
+
+
+def free_path(root, folder, name):
+    """The next free entry path: -2, -3, ... before .md on a clash."""
+    p, n = Path(root) / folder / name, 2
+    while p.exists():
+        p = Path(root) / folder / name.replace(".md", "-%d.md" % n)
+        n += 1
+    return p
 
 
 class SplitEntries(unittest.TestCase):
-    def test_a_dropped_separator_still_splits_entries(self):
-        # What merge=union leaves when two branches append to the same log.
-        text = "# Documentation issues\n\n" + issue("DEMO-401").replace("\n---\n\n", "") + issue("DEMO-9", 2)
+    def test_entries_split_on_separators_only(self):
+        text = issue("DEMO-401") + "\n---\n\n" + issue("DEMO-9", 2)
         tickets = [cv.entry_ticket(e) for e in cv.split_entries(text) if e.strip()]
         self.assertEqual(tickets, ["DEMO-401", "DEMO-9"])
+        # No union-merge repair: an entry file holds one entry, so a missing separator is not guessed.
+        self.assertEqual(len([e for e in cv.split_entries(issue("DEMO-401") + issue("DEMO-9", 2)) if e.strip()]), 1)
 
 
 class Processing(Base):
@@ -561,33 +581,44 @@ class Processing(Base):
         self.assertEqual(code, 200, res)
         return res["submission_id"]
 
-    def changes_append(self, sdir, sid, keep=True):
-        """Stand-in for code2b-report: writes the ticket's entry (Date = the Approve time)."""
+    def changes_append(self, sdir, sid):
+        """Stand-in for code2b-report: writes the ticket's entry file (Date = the Approve time)."""
         rc, facts = run("event", "changes", "--session", sdir, "--id", sid)
         self.assertEqual(rc, 0, facts)
-        path = self.fx.repo / cv.CHANGES_PATH
-        old = path.read_text() if path.exists() and keep else ""
-        if facts["approved_at"] in old:
-            return
-        entry = ENTRY.format(date=facts["approved_at"], docs="- **Docs:** None\n")
+        folder = self.fx.repo / CHANGES
+        if folder.is_dir() and any(facts["approved_at"] in p.read_text() for p in folder.iterdir()):
+            return None
+        path = free_path(self.fx.repo, CHANGES, entry_name(facts["approved_at"], "DEMO-401"))
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(old + ("\n---\n\n" if old.strip() else "") + entry)
+        path.write_text(ENTRY.format(date=facts["approved_at"], docs="- **Docs:** None\n"))
+        return str(path.relative_to(self.fx.repo))
 
     def report_append(self, sdir, sid):
-        """Stand-in for code2b-report: renders the payload per references/comments-log format."""
+        """Stand-in for code2b-report: one entry file per comment, per references/comments-log format."""
         self.changes_append(sdir, sid)
         rc, payload = run("event", "payload", "--session", sdir, "--id", sid)
         self.assertEqual(rc, 0, payload)
-        path = self.fx.repo / payload["target"]
-        path.parent.mkdir(parents=True, exist_ok=True)
-        text = path.read_text() if path.exists() else "# Human review comments\n\n"
+        self.assertEqual(payload["target"], cv.LOG_FOLDER + "/")
+        folder = self.fx.repo / cv.LOG_FOLDER
+        folder.mkdir(parents=True, exist_ok=True)
         for e in payload["entries"]:
-            if "- **ID:** %s\n" % e["id"] in text:
+            if any("- **ID:** %s\n" % e["id"] in p.read_text() for p in folder.iterdir()):
                 continue
-            text += ("- **ID:** {id}\n- **Author:** {author}\n- **Ticket:** {ticket}\n- **Date:** {date}\n"
-                     "- **Code:** {code}\n- **Summary:** {summary}\n\n---\n\n").format(**e)
-        path.write_text(text)
+            free_path(self.fx.repo, cv.LOG_FOLDER, entry_name(e["date"], e["ticket"])).write_text(
+                ("- **ID:** {id}\n- **Author:** {author}\n- **Ticket:** {ticket}\n- **Date:** {date}\n"
+                 "- **Code:** {code}\n- **Summary:** {summary}\n").format(**e))
         return payload
+
+    def log_files(self):
+        folder = self.fx.repo / cv.LOG_FOLDER
+        return sorted("%s/%s" % (cv.LOG_FOLDER, p.name) for p in folder.iterdir()) if folder.is_dir() else []
+
+    def change_files(self):
+        folder = self.fx.repo / CHANGES
+        return sorted("%s/%s" % (CHANGES, p.name) for p in folder.iterdir()) if folder.is_dir() else []
+
+    def log_text(self):
+        return "".join((self.fx.repo / p).read_text() for p in self.log_files())
 
     def test_no_comments_publishes_the_entry_alone(self):
         sdir, srv, review, out = self.ready()
@@ -597,25 +628,25 @@ class Processing(Base):
         rc, pub = run("event", "publish", "--session", sdir, "--id", sid)
         self.assertEqual(rc, 2)
         self.assertIn("code2b-report", pub["error"])
-        self.changes_append(sdir, sid)
+        entry = self.changes_append(sdir, sid)
         rc, pub = run("event", "publish", "--session", sdir, "--id", sid)
         self.assertEqual(rc, 0, pub)
         touched = sh(self.fx.repo, "git", "diff-tree", "--no-commit-id", "--name-only", "-r", pub["committed"]).split()
-        self.assertEqual(touched, [cv.CHANGES_PATH])
+        self.assertEqual(touched, [entry])
         self.assertEqual(sh(self.fx.remote, "git", "rev-parse", "feature/demo-401"), pub["committed"])
         self.assertEqual(run("event", "publish", "--session", sdir, "--id", sid)[1]["committed"], pub["committed"])
         rc, done = run("event", "claim", "--session", sdir, "--id", sid)
         rc, done = run("event", "done", "--session", sdir, "--id", sid)
         self.assertEqual((rc, done["status"]), (0, "done"))
-        self.assertFalse((self.fx.repo / cv.LOG_PATH).exists())
+        self.assertFalse((self.fx.repo / cv.LOG_FOLDER).exists())
         self.assertEqual(srv.req("GET", "/api/status")[1]["submission"]["status"], "done")
 
     def test_done_refuses_when_the_entry_is_committed_but_not_pushed(self):
         sdir, srv, review, out = self.ready()
         sid = self.approve_with(srv, review, [])
-        self.changes_append(sdir, sid)
-        sh(self.fx.repo, "git", "add", cv.CHANGES_PATH)
-        sh(self.fx.repo, "git", "commit", "-qm", "entry", "--", cv.CHANGES_PATH)
+        entry = self.changes_append(sdir, sid)
+        sh(self.fx.repo, "git", "add", entry)
+        sh(self.fx.repo, "git", "commit", "-qm", "entry", "--", entry)
         rc, out = run("event", "done", "--session", sdir, "--id", sid)
         self.assertEqual(rc, 2)
         self.assertIn("upstream", out["error"])
@@ -624,9 +655,10 @@ class Processing(Base):
         sdir, srv, review, out = self.ready()
         sid = self.approve_with(srv, review, [])
         legacy = ENTRY.format(date="11-30-2026 09:00", docs="")
-        self.fx.write({cv.CHANGES_PATH: legacy})
-        sh(self.fx.repo, "git", "add", cv.CHANGES_PATH)
-        sh(self.fx.repo, "git", "commit", "-qm", "old-trigger entry", "--", cv.CHANGES_PATH)
+        path = "%s/%s" % (CHANGES, entry_name("11-30-2026 09:00", "DEMO-401"))
+        self.fx.write({path: legacy})
+        sh(self.fx.repo, "git", "add", path)
+        sh(self.fx.repo, "git", "commit", "-qm", "old-trigger entry", "--", path)
         sh(self.fx.repo, "git", "push", "-q")
         rc, pub = run("event", "publish", "--session", sdir, "--id", sid)
         self.assertEqual((rc, pub), (0, {"skipped": True, "reason": "keep-legacy"}))
@@ -642,45 +674,77 @@ class Processing(Base):
         rc, pub = run("event", "publish", "--session", sdir, "--id", sid)
         self.assertEqual(rc, 0, pub)
         touched = sh(self.fx.repo, "git", "diff-tree", "--no-commit-id", "--name-only", "-r", pub["committed"]).split()
-        self.assertEqual(sorted(touched), sorted([cv.LOG_PATH, cv.CHANGES_PATH]))
+        self.assertEqual(sorted(touched), sorted(self.log_files() + self.change_files()))
+        self.assertEqual((len(self.log_files()), len(self.change_files())), (1, 1))
         self.assertEqual(sh(self.fx.repo, "git", "rev-list", "--count", "%s..HEAD" % self.fx.head), "1")
         self.assertEqual(run("event", "done", "--session", sdir, "--id", sid)[0], 0)
 
     def test_publish_refuses_an_entry_with_the_wrong_date_or_foreign_edits(self):
         sdir, srv, review, out = self.ready()
         sid = self.approve_with(srv, review, [])
-        self.fx.write({cv.CHANGES_PATH: ENTRY.format(date="01-01-2020 00:00", docs="")})
+        wrong = "%s/%s" % (CHANGES, entry_name("01-01-2020 00:00", "DEMO-401"))
+        self.fx.write({wrong: ENTRY.format(date="01-01-2020 00:00", docs="")})
         rc, pub = run("event", "publish", "--session", sdir, "--id", sid)
         self.assertEqual(rc, 2)
         self.assertIn("dated", pub["error"])
-        self.fx.write({cv.CHANGES_PATH: "- **Who:** x\n- **Ticket:** DEMO-999: other\n- **Date:** 01-01-2020 00:00\n"})
-        sh(self.fx.repo, "git", "add", cv.CHANGES_PATH)
-        sh(self.fx.repo, "git", "commit", "-qm", "other", "--", cv.CHANGES_PATH)
-        self.fx.write({cv.CHANGES_PATH: "- **Who:** CHANGED\n- **Ticket:** DEMO-999: other\n- **Date:** 01-01-2020 00:00\n"})
-        self.changes_append(sdir, sid, keep=False)
+        (self.fx.repo / wrong).unlink()
+        other = "%s/%s" % (CHANGES, entry_name("01-01-2020 00:00", "DEMO-999"))
+        self.fx.write({other: "- **Who:** x\n- **Ticket:** DEMO-999: other\n- **Date:** 01-01-2020 00:00\n"})
+        sh(self.fx.repo, "git", "add", other)
+        sh(self.fx.repo, "git", "commit", "-qm", "other", "--", other)
+        self.changes_append(sdir, sid)
+        for change in ("edit", "delete", "add"):
+            if change == "edit":
+                self.fx.write({other: "- **Who:** CHANGED\n- **Ticket:** DEMO-999: other\n- **Date:** 01-01-2020 00:00\n"})
+            elif change == "delete":
+                (self.fx.repo / other).unlink()
+            else:
+                self.fx.write({other.replace(".md", "-2.md"): "- **Ticket:** DEMO-999\n- **Date:** 01-02-2020 00:00\n"})
+            rc, pub = run("event", "publish", "--session", sdir, "--id", sid)
+            self.assertEqual(rc, 2, change)
+            self.assertIn("other entries", pub["error"])
+            sh(self.fx.repo, "git", "checkout", "--", other)
+            if change == "add":
+                (self.fx.repo / other.replace(".md", "-2.md")).unlink()
         rc, pub = run("event", "publish", "--session", sdir, "--id", sid)
-        self.assertEqual(rc, 2)
-        self.assertIn("other entries", pub["error"])
+        self.assertEqual(rc, 0, pub)
+
+    def test_publish_replaces_the_tickets_own_unmerged_entry_in_place(self):
+        # code2b-report action 1 `replace`: the ticket's earlier entry file is rewritten, keeping its name.
+        sdir, srv, review, out = self.ready()
+        sid = self.approve_with(srv, review, [])
+        own = "%s/%s" % (CHANGES, entry_name("11-30-2026 09:00", "DEMO-401"))
+        self.fx.write({own: ENTRY.format(date="11-30-2026 09:00", docs="- **Docs:** None\n")})
+        sh(self.fx.repo, "git", "add", own)
+        sh(self.fx.repo, "git", "commit", "-qm", "earlier approve", "--", own)
+        sh(self.fx.repo, "git", "push", "-q")
+        rc, facts = run("event", "changes", "--session", sdir, "--id", sid)
+        self.fx.write({own: ENTRY.format(date=facts["approved_at"], docs="- **Docs:** None\n")})
+        rc, pub = run("event", "publish", "--session", sdir, "--id", sid)
+        self.assertEqual(rc, 0, pub)
+        touched = sh(self.fx.repo, "git", "diff-tree", "--no-commit-id", "--name-only", "-r", pub["committed"]).split()
+        self.assertEqual(touched, [own])
 
     def test_publish_refuses_to_commit_anything_else(self):
         sdir, srv, review, out = self.ready()
         sid = self.approve_with(srv, review, [])
-        self.changes_append(sdir, sid)
+        entry = self.changes_append(sdir, sid)
         # A staged unrelated file must survive and stay out of the commit.
         self.fx.write({"notes.txt": "staged\n"})
         sh(self.fx.repo, "git", "add", "notes.txt")
         rc, pub = run("event", "publish", "--session", sdir, "--id", sid)
         self.assertEqual(rc, 0, pub)
         touched = sh(self.fx.repo, "git", "diff-tree", "--no-commit-id", "--name-only", "-r", pub["committed"]).split()
-        self.assertEqual(touched, [cv.CHANGES_PATH])
+        self.assertEqual(touched, [entry])
         self.assertEqual(sh(self.fx.repo, "git", "diff", "--cached", "--name-only"), "notes.txt")
 
     def test_committed_mutation_history_after_the_reviewed_head_is_not_drift(self):
         sdir, srv, review, out = self.ready()
         sid = self.approve_with(srv, review, [])
-        self.fx.write({MUTATIONS: "# Diff-and-impact mutation history\n\n" + mutation_record("DEMO-401")})
-        sh(self.fx.repo, "git", "add", MUTATIONS)
-        sh(self.fx.repo, "git", "commit", "-qm", "DEMO-401: Log mutation history", "--", MUTATIONS)
+        record = MUTATIONS + "/20261201-0900-DEMO-401-dana-reviewer.md"
+        self.fx.write({record: mutation_record("DEMO-401")})
+        sh(self.fx.repo, "git", "add", record)
+        sh(self.fx.repo, "git", "commit", "-qm", "DEMO-401: Log mutation history", "--", record)
         self.changes_append(sdir, sid)
         rc, pub = run("event", "publish", "--session", sdir, "--id", sid)
         self.assertEqual(rc, 0, pub)
@@ -688,46 +752,62 @@ class Processing(Base):
         self.assertEqual(sh(self.fx.remote, "git", "rev-parse", "feature/demo-401"), pub["committed"])
         self.assertEqual(run("event", "done", "--session", sdir, "--id", sid)[1]["status"], "done")
 
-    def test_publish_sweeps_pending_logs_of_this_ticket_only(self):
+    def test_publish_sweeps_new_entry_files_of_this_ticket_only(self):
         sdir, srv, review, out = self.ready()
         sid = self.approve_with(srv, review, [])
-        # Committed earlier: one doc issue. Pending: this ticket's and a ticketless entry, a ticketless
-        # release record, and in the mutation history an entry of another ticket.
-        self.fx.write({DOC_ISSUES: "# Documentation issues\n\n" + issue("DEMO-401")})
-        sh(self.fx.repo, "git", "add", DOC_ISSUES)
-        sh(self.fx.repo, "git", "commit", "-qm", "seed", "--", DOC_ISSUES)
-        self.fx.write({DOC_ISSUES: (self.fx.repo / DOC_ISSUES).read_text() + issue("DEMO-401: Cap discounts", 2)
-                       + issue("none", 3),
-                       "docs/history/full_mutations.md": "# Full mutation history\n\n" + mutation_record("N/A"),
-                       MUTATIONS: "# Diff-and-impact mutation history\n\n" + mutation_record("DEMO-999")})
-        self.changes_append(sdir, sid)
+        # Committed earlier: one doc issue. New: this ticket's and a ticketless doc issue, a ticketless
+        # release record, and a mutation record of another ticket.
+        seed = DOC_ISSUES + "/20261201-0900-DEMO-401-dana-reviewer.md"
+        self.fx.write({seed: issue("DEMO-401")})
+        sh(self.fx.repo, "git", "add", seed)
+        sh(self.fx.repo, "git", "commit", "-qm", "seed", "--", seed)
+        mine = DOC_ISSUES + "/20261201-0900-DEMO-401-dana-reviewer-2.md"
+        none = DOC_ISSUES + "/20261201-0900-none-dana-reviewer.md"
+        full = FULL + "/20261201-0900-none-dana-reviewer.md"
+        other = MUTATIONS + "/20261201-0900-DEMO-999-sam.md"
+        self.fx.write({mine: issue("DEMO-401: Cap discounts", 2), none: issue("none", 3),
+                       full: mutation_record("N/A"), other: mutation_record("DEMO-999")})
+        entry = self.changes_append(sdir, sid)
         rc, pub = run("event", "publish", "--session", sdir, "--id", sid)
         self.assertEqual(rc, 0, pub)
         touched = sh(self.fx.repo, "git", "diff-tree", "--no-commit-id", "--name-only", "-r", pub["committed"]).split()
-        self.assertEqual(sorted(touched), sorted([cv.CHANGES_PATH, DOC_ISSUES, "docs/history/full_mutations.md"]))
-        self.assertEqual(sorted(pub["swept"]), sorted([DOC_ISSUES, "docs/history/full_mutations.md"]))
-        self.assertEqual(pub["left_out"], [{"path": MUTATIONS, "reason": "entries of another ticket: DEMO-999"}])
-        self.assertIn(MUTATIONS, sh(self.fx.repo, "git", "status", "--porcelain"))
+        self.assertEqual(sorted(touched), sorted([entry, mine, none, full]))
+        self.assertEqual(sorted(pub["swept"]), sorted([mine, none, full]))
+        self.assertEqual(pub["left_out"], [{"path": other, "reason": "entry of another ticket: DEMO-999"}])
+        self.assertIn(other, sh(self.fx.repo, "git", "status", "--porcelain", "--untracked-files=all"))
         self.assertEqual(sh(self.fx.repo, "git", "log", "-1", "--format=%s"), "DEMO-401: Log final review (%s)" % sid)
 
-    def test_publish_leaves_an_edited_log_out_and_still_publishes(self):
+    def test_publish_leaves_edited_or_deleted_entry_files_out_and_still_publishes(self):
         sdir, srv, review, out = self.ready()
         sid = self.approve_with(srv, review, [])
-        self.fx.write({DOC_ISSUES: "# Documentation issues\n\n" + issue("DEMO-401")})
-        sh(self.fx.repo, "git", "add", DOC_ISSUES)
-        sh(self.fx.repo, "git", "commit", "-qm", "seed", "--", DOC_ISSUES)
-        self.fx.write({DOC_ISSUES: "# Documentation issues\n\n" + issue("DEMO-401").replace("Issue 1", "Edited")})
-        self.changes_append(sdir, sid)
+        a = DOC_ISSUES + "/20261201-0900-DEMO-401-dana-reviewer.md"
+        b = MUTATIONS + "/20261201-0900-DEMO-401-dana-reviewer.md"
+        self.fx.write({a: issue("DEMO-401"), b: mutation_record("DEMO-401")})
+        sh(self.fx.repo, "git", "add", a, b)
+        sh(self.fx.repo, "git", "commit", "-qm", "seed", "--", a, b)
+        self.fx.write({a: issue("DEMO-401").replace("Issue 1", "Edited")})
+        (self.fx.repo / b).unlink()
+        entry = self.changes_append(sdir, sid)
         rc, pub = run("event", "publish", "--session", sdir, "--id", sid)
         self.assertEqual(rc, 0, pub)
         touched = sh(self.fx.repo, "git", "diff-tree", "--no-commit-id", "--name-only", "-r", pub["committed"]).split()
-        self.assertEqual(touched, [cv.CHANGES_PATH])
-        self.assertEqual(pub["left_out"][0]["path"], DOC_ISSUES)
-        self.assertIn("pure append", pub["left_out"][0]["reason"])
+        self.assertEqual(touched, [entry])
+        self.assertEqual(sorted(x["path"] for x in pub["left_out"]), sorted([a, b]))
+        self.assertTrue(all("not a new entry file" in x["reason"] for x in pub["left_out"]))
+
+    def test_an_old_single_file_log_is_left_out_of_the_sweep(self):
+        sdir, srv, review, out = self.ready()
+        sid = self.approve_with(srv, review, [])
+        self.fx.write({"docs/retrospective/doc-issues.md": "# Documentation issues\n\n" + issue("DEMO-401")})
+        entry = self.changes_append(sdir, sid)
+        rc, pub = run("event", "publish", "--session", sdir, "--id", sid)
+        self.assertEqual(rc, 0, pub)
+        self.assertEqual(pub["left_out"][0]["path"], "docs/retrospective/doc-issues.md")
+        self.assertIn("legacy log layout", pub["left_out"][0]["reason"])
 
     def test_event_changes_facts(self):
         self.fx.write({"docs/adr/0004-retry.md": "r\n", "docs/GLOSSARY.md": "g\n",
-                       "docs/history/code-changes.md": "x\n", "docs/retrospective/doc-issues.md": "x\n",
+                       CHANGES + "/20261130-0900-DEMO-1-sam.md": "x\n", DOC_ISSUES + "/20261130-0900-none-sam.md": "x\n",
                        "docs/demo-401_implement_handoff.md": "h\n"})
         sh(self.fx.repo, "git", "add", "-Af")
         sh(self.fx.repo, "git", "commit", "-qm", "docs")
@@ -801,7 +881,8 @@ class Processing(Base):
         self.assertEqual(rc, 0, pub)
         self.assertTrue(pub["pushed"])
         touched = sh(self.fx.repo, "git", "diff-tree", "--no-commit-id", "--name-only", "-r", pub["committed"]).split()
-        self.assertEqual(sorted(touched), sorted([cv.LOG_PATH, cv.CHANGES_PATH]))
+        self.assertEqual(sorted(touched), sorted(self.log_files() + self.change_files()))
+        self.assertEqual(len(self.log_files()), 2)  # one entry file per comment
         remote_head = sh(self.fx.remote, "git", "rev-parse", "feature/demo-401")
         self.assertEqual(remote_head, pub["committed"])
         self.assertEqual(sh(self.fx.repo, "git", "diff", "--cached", "--name-only"), "notes.txt")
@@ -809,7 +890,7 @@ class Processing(Base):
         self.assertIn("README.md", sh(self.fx.repo, "git", "diff", "--name-only"))
         rc, done = run("event", "done", "--session", sdir, "--id", sid)
         self.assertEqual(done["status"], "done")
-        log = (self.fx.repo / cv.LOG_PATH).read_text()
+        log = self.log_text()
         self.assertEqual(log.count("- **ID:** %s#c1" % sid), 1)
         self.assertIn("- **Author:** Dana Reviewer", log)
         self.assertIn("@ %s" % self.fx.head[:12], log)
@@ -845,7 +926,7 @@ class Processing(Base):
         self.assertEqual(rc, 0, pub)
         self.assertEqual(pub["committed"], first)
         self.assertEqual(sh(self.fx.repo, "git", "rev-parse", "HEAD"), first)
-        self.assertEqual((self.fx.repo / cv.LOG_PATH).read_text().count("- **ID:**"), 1)
+        self.assertEqual(self.log_text().count("- **ID:**"), 1)
         self.assertEqual(run("event", "done", "--session", sdir, "--id", sid)[1]["status"], "done")
 
     def test_write_failures_are_reported_not_worked_around(self):
@@ -860,13 +941,13 @@ class Processing(Base):
         sums.write_text(json.dumps({"%s#c1" % sid: "Keep as is."}))
         run("event", "summaries", "--session", sdir, "--id", sid, "--file", sums)
         self.report_append(sdir, sid)
-        # Someone else rewrote an existing line of the log: not append-only, so refuse.
-        (self.fx.repo / cv.LOG_PATH).write_text("# Rewritten\n" + (self.fx.repo / cv.LOG_PATH).read_text())
-        sh(self.fx.repo, "git", "add", cv.LOG_PATH)
-        sh(self.fx.repo, "git", "commit", "-qm", "seed log", "--", cv.LOG_PATH)
+        # Someone else committed and pushed the entry files already.
+        logs = self.log_files()
+        sh(self.fx.repo, "git", "add", *logs)
+        sh(self.fx.repo, "git", "commit", "-qm", "seed log", "--", *logs)
         sh(self.fx.repo, "git", "push", "-q")
         # (that commit only touched the log, so it is not drift)
-        text = (self.fx.repo / cv.LOG_PATH).read_text()
+        text = self.log_text()
         self.assertIn(sid, text)
         rc, pub = run("event", "publish", "--session", sdir, "--id", sid)
         self.assertEqual(rc, 0, pub)  # entries already committed and pushed: resume only verifies
@@ -878,16 +959,23 @@ class Processing(Base):
         sums = sdir.parent / "s.json"
         sums.write_text(json.dumps({"%s#c1" % sid: "One."}))
         run("event", "summaries", "--session", sdir, "--id", sid, "--file", sums)
-        (self.fx.repo / cv.LOG_PATH).parent.mkdir(parents=True)
-        (self.fx.repo / cv.LOG_PATH).write_text("# Human review comments\n\n- **ID:** OTHER#c1\n\n---\n\n")
-        sh(self.fx.repo, "git", "add", cv.LOG_PATH)
-        sh(self.fx.repo, "git", "commit", "-qm", "log", "--", cv.LOG_PATH)
-        (self.fx.repo / cv.LOG_PATH).write_text("# Edited header\n\n- **ID:** OTHER#c1\n\n---\n\n")
+        old = cv.LOG_FOLDER + "/20261130-0900-DEMO-1-sam.md"
+        self.fx.write({old: "- **ID:** OTHER#c1\n"})
+        sh(self.fx.repo, "git", "add", old)
+        sh(self.fx.repo, "git", "commit", "-qm", "log", "--", old)
+        head_before = sh(self.fx.repo, "git", "rev-parse", "HEAD")
+        self.fx.write({old: "- **ID:** OTHER#c1\n- edited\n"})
         self.report_append(sdir, sid)
         rc, pub = run("event", "publish", "--session", sdir, "--id", sid)
         self.assertEqual(rc, 2)
         self.assertIn("append-only", pub["error"])
-        head_before = sh(self.fx.repo, "git", "rev-parse", "HEAD")
+        self.assertEqual(sh(self.fx.repo, "git", "rev-parse", "HEAD"), head_before)
+        # A new entry file of another submission is refused too.
+        sh(self.fx.repo, "git", "checkout", "--", old)
+        self.fx.write({cv.LOG_FOLDER + "/20261130-0900-DEMO-1-sam-2.md": "- **ID:** OTHER#c2\n"})
+        rc, pub = run("event", "publish", "--session", sdir, "--id", sid)
+        self.assertEqual(rc, 2)
+        self.assertIn("another submission", pub["error"])
         self.assertEqual(sh(self.fx.repo, "git", "rev-parse", "HEAD"), head_before)
 
     def test_duplicate_approve_and_duplicate_delivery(self):
@@ -940,27 +1028,28 @@ class StaleHead(Base):
 
     def test_every_log_is_never_drift(self):
         sdir, srv, review, out = self.ready()
-        self.fx.write({cv.LOG_PATH: "# log\n", cv.CHANGES_PATH: "- **Ticket:** DEMO-401\n",
-                       "docs/history/diff_mutations.md": "# m\n", "docs/history/full_mutations.md": "# f\n",
-                       DOC_ISSUES: "# Documentation issues\n"})
+        name = "/20261201-0900-DEMO-401-dana-reviewer.md"
+        self.fx.write({cv.LOG_FOLDER + name: "- **ID:** x\n", CHANGES + name: "- **Ticket:** DEMO-401\n",
+                       MUTATIONS + name: "## m\n", FULL + name: "## f\n", DOC_ISSUES + name: "- **ID:** y\n"})
         sh(self.fx.repo, "git", "add", "-A")
         sh(self.fx.repo, "git", "commit", "-qm", "logs only")
         sh(self.fx.repo, "git", "push", "-q")
-        self.fx.write({cv.CHANGES_PATH: "- **Ticket:** DEMO-401\n- more\n", DOC_ISSUES: "# Documentation issues\n- x\n"})
+        self.fx.write({CHANGES + name: "- **Ticket:** DEMO-401\n- more\n", DOC_ISSUES + name.replace(".md", "-2.md"): "- x\n"})
         d = run("status", "--session", sdir)[1]["drift"]
         self.assertEqual((d["committed"], d["uncommitted"], d["upstream"]), ([], [], []))
 
     def test_page_leaves_out_logs_and_refuses_a_logs_only_diff(self):
-        # A checkpoint that carries a pending doc-issues append: the page shows the code, not the log.
-        self.fx.write({DOC_ISSUES: "# Documentation issues\n\n" + issue("DEMO-401")})
-        sh(self.fx.repo, "git", "add", DOC_ISSUES)
-        sh(self.fx.repo, "git", "commit", "-qm", "DEMO-401: Validate percentages", "--", DOC_ISSUES)
+        # A checkpoint that carries a new doc-issues entry file: the page shows the code, not the log.
+        di = DOC_ISSUES + "/20261201-0900-DEMO-401-dana-reviewer.md"
+        self.fx.write({di: issue("DEMO-401")})
+        sh(self.fx.repo, "git", "add", di)
+        sh(self.fx.repo, "git", "commit", "-qm", "DEMO-401: Validate percentages", "--", di)
         sh(self.fx.repo, "git", "push", "-q")
         old_head, self.fx.head = self.fx.head, sh(self.fx.repo, "git", "rev-parse", "HEAD")
         sdir, srv, review, out = self.ready()
         paths = {f["path"] for f in review["files"]}
-        self.assertNotIn(DOC_ISSUES, paths)
-        self.assertNotIn(DOC_ISSUES, review["coverage"]["files_touched_by_commits"])
+        self.assertNotIn(di, paths)
+        self.assertNotIn(di, review["coverage"]["files_touched_by_commits"])
         self.assertIn("src/shop/discount.py", paths)
         # Base..head that changes only logs has nothing to review.
         self.fx.base = old_head
@@ -1292,7 +1381,7 @@ class PolishMode(unittest.TestCase):
         self.assertEqual((rc, done["status"]), (0, "done"))
         self.assertEqual(sh(self.repo, "git", "rev-parse", "HEAD"), self.base)
         self.assertEqual(sh(self.fx.remote, "git", "rev-parse", "feature/demo-401"), self.remote_head)
-        self.assertFalse((self.repo / cv.LOG_PATH).exists())
+        self.assertFalse((self.repo / cv.LOG_FOLDER).exists())
 
     def test_change_after_review_blocks_finish_until_superseded(self):
         self.passed()

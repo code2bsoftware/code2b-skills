@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-docs/history/code-changes.md is not created or modified.
+No entry file is created or modified in docs/history/code-changes/ (the folder is not created either).
