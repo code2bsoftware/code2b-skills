@@ -1,46 +1,36 @@
 # Code2B Agentic Workflow
-Release version 0.0.3
+Release version 0.0.4
 
 Claude Code skills that take a project from setup to a reviewed PR. The skill files are authoritative.
 
-## Unreleased
+## What's changed in 0.0.4
 
-- **Change log written at Approve (DEV-1063).** The ticket's `docs/history/code-changes/` entry is no longer requested after the local final review. `code2b-code-review` requests it in the final human review, after Approve, and the Approve time is the entry's date. `event publish` then commits it together with the review comments and the ticket's other pending logs in one commit (the entry alone when there are no comments) and pushes it.
-- **Docs field.** New entries have 10 fields: a `Docs` field lists the `docs/` paths the ticket added, modified or deleted. Old 9-field entries stay valid.
-- **Replace while unmerged.** A later Approve replaces the ticket's entry while it is not on the default branch. A changed head (application files differ from the approved head) needs a new final review, CodeRabbit clearance and Approve. A rebase with an identical ticket diff does not.
-- **References.** References confirmed on the review page are recorded with `c2bviz reference record`, not as `Correction of` entries. Old `Correction of` entries are still read; no new ones are written.
-- **Manual report.** The manual `code-changes` report is a fallback only for an approved head without an entry.
-- **update-skill tickets (DEV-1089).** `code2b-tickets` offers a third type, `update-skill`, for changes to the code2b skills themselves. A plain frontier model implements it outside the workflow, without a second grilling.
-  - Always offered; needs no `docs/`. The docs gate checks no rules for it; the dependency scan still runs.
-  - Always goes to the Linear project `code2b-agent-skills`, in a batch of its own.
-  - Only Claude Opus 5.5 at effort high drafts or rewrites one.
-  - A scope check maps the change's impact on every other skill, schema, eval and README into the ticket's Impact map automatically.
-  - The ticket holds every grilling question and answer (`Decisions`), rejected alternatives as `Rejected: X, because Y`, repo-relative paths, the eval cases and a `How to run` section. No word limit, never split for size.
-  - Evals run only for the skills the ticket changes.
-- **Naming fixes before Spec (DEV-1087).** `code2b-code-review` now fixes naming findings automatically before the Spec axis.
-  - **Rule.** The safety line is where a name lives, not its visibility. A name that exists only in this repository's code, and that the ticket introduced or whose declaration it changed, is renamed: also exported symbols, test names, mocks and re-exports, and files, modules and directories the ticket added. The coordinator picks a name that needs judgement. An identifier the ticket names is never renamed.
-  - **Persisted names.** DB, migration, JSON, HTTP, env, config, enum, log and metric names get one batched question, never a silent rename. A no keeps them blocking.
-  - **Order.** Standards first, then the naming cycle, then the Standards re-check and Spec in parallel. Before hardening, Spec runs once, on the renamed content.
-  - **Two cycles.** A second cycle fixes only findings the re-check reports for the first time; then only Standards runs again.
-  - **Reports.** The notice and the final report show a rename table (Kind · File · Old name · New name). Pre-existing names the ticket did not touch go to a non-blocking "Pre-existing naming" list. The change-log entry is unchanged.
-  - **Commit subjects.** Every checkpoint gets its own imperative subject, and the final amendment keeps it. Git-rule findings on pushed or foreign commits are non-blocking "Git notes".
-  - `code2b-implement` takes up to two naming tasks per review, skips a bad row instead of stopping the task, and writes one Low-risk item per task.
+- **One file per log entry (DEV-1119).** The five project logs are folders, and each entry is its own file named `<YYYYMMDD-HHMM>-<ticket>-<person>.md`. Merges, including GitHub squash merges, never conflict on new entries, and entries `code2b-polish` removed stay removed. `merge=union` is gone. Setup splits existing log files once, with the developer's approval.
+- **Slack MCP is optional (DEV-1118).** Setup requires only Linear MCP. Without Slack, a skill-issue report is returned for the developer to paste into the `agent-skills` channel.
+- **Change log written at Approve (DEV-1063).** The ticket's `docs/history/code-changes/` entry is written in the final human review, after Approve, with the Approve time as its date. `event publish` commits it together with the review comments and the ticket's other pending logs, and pushes it.
+  - New entries have a `Docs` field listing the `docs/` paths the ticket added, modified or deleted. Old 9-field entries stay valid.
+  - A later Approve replaces the ticket's entry while it is not on the default branch.
+  - References confirmed on the review page are recorded with `c2bviz reference record`; no new `Correction of` entries.
+  - The manual `code-changes` report is only a fallback for an approved head without an entry.
 - **Logs are committed (DEV-1077, DEV-1088).** Every log reaches the default branch with its ticket's PR. The workflow still pushes only the Approve commit.
-  - **Who commits.** The skill that requested a write makes one log-only commit on the ticket's branch with `logtool.py commit-logs`: `code2b-code-review` its mutation-history record, `code2b-ticket-review` its documentation issues. On the default branch or another ticket's branch, nothing is committed and the developer is told. `code2b-report` never commits.
-  - **The checkpoint stages `docs/`.** The ticket's own document changes and the new entry files of this ticket (or of no ticket) join the checkpoint. A document missing from the handoff, a rule document, another ticket's entry file or an edited or deleted entry file is asked about first. Handoff files, `.code2b/`, the two Approve logs and COMPANY_STANDARDS never join it.
-  - **The Approve commit sweeps.** `event publish` also commits new entry files of this ticket, or of no ticket, in `doc-issues/` and the mutation-history folders, and names what it leaves out.
-  - **Logs are records.** No file under `docs/history/` or `docs/retrospective/` is drift, on the review page or in the axes' diff.
-  - **Setup.** CodeRabbit path filters for the two log directories are an optional check.
-- **One file per log entry.** The five project logs are folders; each entry is its own file named `<YYYYMMDD-HHMM>-<ticket>-<person>.md`. Merges, including GitHub squash merges, never conflict on new entries, and polish removals stay removed. Setup splits existing log files once, with approval, and removes the old `merge=union` lines.
-- **Project choices (DEV-1076, draft for the rule owners).** COMPANY_STANDARDS keeps every rule about how to write code. Each rule that fixes a project-dependent value (tool, version, path, layout, enum casing under an external contract, HTTP prefix, DB naming, migrations, frontend stack) is marked *Default (project choice Qn)*.
-  - **12 setup questions.** `code2b-setup-project` asks Q1 to Q12 ([`project-choices.md`](skills/code2b-setup-project/references/project-choices.md)) and records the answers in a "Project choices" section of `docs/CODING_STANDARDS.md`. Each default is the previous company value, so answering `default` loses no rule. For existing code, setup proposes each answer from the code first.
-  - **Who writes the answers.** Setup writes missing answers with the developer's approval. Changing an existing answer is a CODING_STANDARDS change by a verified lead through `code2b-polish`.
-  - **Readers.** A Project choices answer is a project rule: ticket review Stage 1, the `code2b-tickets` docs gate and the Standards axis check against it. The required checks of `code2b-code-review` come from the Q3 answer first, then the company default commands.
-  - **Scope rule.** Company and project rules apply to new and changed code; existing code is brought in line when a ticket touches it.
-  - **Version check.** COMPANY_STANDARDS has a `Version:` line. A re-run of setup re-imports an outdated copy verbatim, then asks only the questions not answered yet. Rules made redundant by an answer or the scope rule go to `code2b-polish` as a documentation issue.
-  - **Company destinations.** The `skill-issues` Slack channel is defined in a "Company destinations" section of COMPANY_STANDARDS.
-  - **Also changed.** Branch names follow the Linear branch name (`<user>/dev-<n>-<slug>`). COMPANY_STANDARDS no longer claims mutation-testing defaults: profiles are per project.
-- **Slack MCP is optional.** Setup requires only Linear MCP. Without Slack, a skill-issue report is returned for the developer to paste into the `agent-skills` channel.
+  - The skill that requested a log write commits it on the ticket's branch with `logtool.py commit-logs`; `code2b-report` never commits.
+  - The checkpoint stages the ticket's `docs/` changes and its new entry files. Anything else under `docs/` is asked about first.
+  - The Approve commit also sweeps new entry files of this ticket, or of no ticket.
+  - Setup offers CodeRabbit path filters for the two log directories (optional).
+- **Naming fixes before Spec (DEV-1087).** `code2b-code-review` fixes naming findings automatically through `code2b-implement`, before the Spec axis.
+  - A name that exists only in this repository's code, and that the ticket introduced or whose declaration it changed, is renamed. An identifier the ticket names is never renamed.
+  - Persisted names (DB, JSON, HTTP, env, config, enum, log, metric) get one batched question, never a silent rename.
+  - At most two cycles. The final report shows a rename table; pre-existing names go to a non-blocking list.
+  - Every checkpoint gets its own imperative commit subject.
+- **Project choices (DEV-1076).** COMPANY_STANDARDS marks every project-dependent value as *Default (project choice Qn)*.
+  - Setup asks 12 questions ([`project-choices.md`](skills/code2b-setup-project/references/project-choices.md)) and records the answers in a "Project choices" section of `docs/CODING_STANDARDS.md`. For existing code, it proposes each answer from the code.
+  - The answers are project rules: ticket review, the `code2b-tickets` docs gate and the Standards axis check against them.
+  - COMPANY_STANDARDS has a `Version:` line; a re-run of setup re-imports an outdated copy.
+  - The `skill-issues` Slack channel is defined in "Company destinations" of COMPANY_STANDARDS.
+  - Company and project rules apply to new and changed code.
+- **update-skill tickets (DEV-1089).** `code2b-tickets` offers a third type, `update-skill`, for changes to the code2b skills themselves.
+  - It needs no `docs/`, always goes to the Linear project `code2b-agent-skills`, and only Claude Opus 5.5 at effort high drafts it.
+  - A scope check fills the ticket's Impact map. The ticket holds every grilling decision, rejected alternatives and a `How to run` section, so a plain frontier model implements it without a second grilling.
 
 ## What's changed in 0.0.3
 
