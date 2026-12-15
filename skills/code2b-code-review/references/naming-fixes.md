@@ -109,7 +109,7 @@ Because every cycle runs before hardening, the hardening gate runs once, on cont
 
 1. **Standards first.** After the checks (Process step 5), run the Standards sub-agent alone on the complete ticket diff. Classify its naming findings (section 1). If no cycle runs, go to step 7.
 2. **Persisted-name question**, only when persisted names are eligible (section 1.4). Wait for the answer.
-3. **Delegate.** If `code2b-implement` is not available in this session, no cycle runs: the naming findings stay ordinary blocking findings, and the report says the automatic fix was skipped because `code2b-implement` is unavailable. Continue at step 7, so Spec still runs. Never rename yourself. Otherwise invoke `code2b-implement` (Skill tool) with one **review-origin naming task**: review ID, ticket ID, original ticket base, checkpoint SHA, the cycle (1 or 2), and one row per rename:
+3. **Delegate.** If `code2b-implement` is not available in this session, no cycle runs: the naming findings stay ordinary blocking findings, and the report says the automatic fix was skipped because `code2b-implement` is unavailable. Continue at step 7, so Spec still runs. Never rename yourself. Otherwise invoke `code2b-implement` (Skill tool) at once, without asking the developer, with one **review-origin naming task**: review ID, ticket ID, original ticket base, checkpoint SHA, the cycle (1 or 2), and one row per rename:
    - finding ID and cited rule (file + rule);
    - kind, file, old name, new name;
    - the reference files (from `git grep -w`);

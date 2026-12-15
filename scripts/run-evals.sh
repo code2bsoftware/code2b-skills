@@ -21,6 +21,30 @@ if [[ $# -gt 0 && $1 != "--" ]]; then case_glob=$1; shift; fi
 
 [[ -d $repo/skills/$skill/evals ]] || { echo "No eval suite: skills/$skill/evals" >&2; exit 1; }
 
+# Preflight: the toolchains the selected cases use must be on PATH as this
+# non-interactive shell sees it (a PATH set only in ~/.zshrc or ~/.bashrc is not
+# seen). A missing one makes those cases fail for the environment, not the skill.
+# Nothing is guessed: no install path is assumed on any OS.
+need_tool() { # <tool> <find name args...>: true when a selected case has such a file
+  local d
+  for d in "$repo/skills/$skill/evals"/${case_glob:-*}/; do
+    [[ -d $d ]] || continue
+    [[ -n $(find "$d" \( "${@:2}" \) -not -path '*/linear-mock/*' -print -quit) ]] && return 0
+  done
+  return 1
+}
+missing=()
+command -v git >/dev/null || missing+=("git (every case)")
+need_tool go -name '*.go' && ! command -v go >/dev/null && missing+=("go (cases with .go files)")
+need_tool node -name '*.js' -o -name package.json && ! command -v node >/dev/null && missing+=("node (cases with .js files)")
+need_tool python3 -name '*.py' && ! command -v python3 >/dev/null && missing+=("python3 (cases with .py files)")
+if [[ ${#missing[@]} -gt 0 ]]; then
+  echo "Missing on PATH for this run:" >&2
+  printf '  - %s\n' "${missing[@]}" >&2
+  echo "Those cases will fail because of the environment, not the skill. Add the tool to a PATH that non-interactive shells read (for example ~/.profile on Linux, ~/.zprofile on macOS, the user PATH on Windows), or set EVAL_IGNORE_MISSING=1 to run anyway." >&2
+  [[ ${EVAL_IGNORE_MISSING:-} == 1 ]] || exit 1
+fi
+
 # The harness writes temp files below TMPDIR; /tmp is not allowed in its sandbox.
 work=$(mktemp -d "${EVAL_TMP:-$HOME/.cache/code2b-evals}/run.XXXXXX" 2>/dev/null || {
   mkdir -p "${EVAL_TMP:-$HOME/.cache/code2b-evals}"

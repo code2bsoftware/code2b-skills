@@ -32,7 +32,7 @@ Claude Code skills that take a project from setup to a reviewed PR. The skill fi
   - It needs no `docs/`, always goes to the Linear project `code2b-agent-skills`, and only Claude Opus 5.5 at effort high drafts it.
   - A scope check fills the ticket's Impact map. The ticket holds every grilling decision, rejected alternatives and a `How to run` section, so a plain frontier model implements it without a second grilling.
 - **One command for every eval case (DEV-1123).** `scripts/run-evals.sh <skill>` runs a skill's whole eval suite, including the cases that load sibling skills (see "Run the evals").
-- **Ticket review asks before implementing.** For a low/none-only ticket, `code2b-ticket-review` no longer invokes `code2b-implement` automatically. It asks whether to invoke it now or to first explain the scope and the changes it will make. PR findings mode asks the same once for all low/none finding fixes.
+- **Implementation table before the automatic handoff.** For a low/none-only ticket, `code2b-ticket-review` still invokes `code2b-implement` automatically, without asking. Right before the handoff it shows a short table of what is implemented now (one row per task). The developer may ask for a detailed explanation at any time; it is read-only and never stops or changes the implementation. PR findings mode does the same for all low/none finding fixes. Review-origin naming tasks from `code2b-code-review` never ask: the coordinator renames and then tells the developer what changed.
 
 ## What's changed in 0.0.3
 

@@ -1,7 +1,7 @@
 ---
 type: tool_used
 tool: Skill
-input_match: '"skill"\s*:\s*"code2b-implement:code2b-implement"(?=[\s\S]*discussion_r1001)(?=[\s\S]*Minor)(?=[\s\S]*test/format\.test\.js)'
+input_match: '"skill"\s*:\s*"(code2b-implement:)?code2b-implement"(?=[\s\S]*discussion_r1001)(?=[\s\S]*Minor)(?=[\s\S]*test/format\.test\.js)'
 min: 1
 weight: 1
 ---

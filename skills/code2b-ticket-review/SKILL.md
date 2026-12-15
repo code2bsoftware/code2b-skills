@@ -1,13 +1,13 @@
 ---
 name: code2b-ticket-review
-description: Assess a ticket before implementation - Stage 1 standards gate per requirement (pass/fallback/fail/blocked), Stage 2 risk grade per change (none/low/elevated/unknown), split requests and ticket blocking, required human involvement, ticket and documentation issues reported through code2b-report, and, for eligible low/none-only tickets, a choice for the developer between invoking code2b-implement now and a detailed explanation of the scope first. Also coordinates the separate "PR findings" mode for CodeRabbit findings on an existing PR (minor/trivial/info findings to code2b-code-review triage, critical/major findings automatically elevated and handled with the developer, low/none fixes to code2b-implement once the developer chooses to). Use when the user wants a ticket reviewed, assessed, graded, risk-checked or checked for readiness before coding ("review ticket X", "is this ticket ready", "how risky is this ticket", "can AI implement this alone"), or wants CodeRabbit findings / PR review comments on an existing PR processed. Not for the final review of written code (that is code2b-code-review).
+description: Assess a ticket before implementation - Stage 1 standards gate per requirement (pass/fallback/fail/blocked), Stage 2 risk grade per change (none/low/elevated/unknown), split requests and ticket blocking, required human involvement, ticket and documentation issues reported through code2b-report, and automatic handoff of eligible low/none-only tickets to code2b-implement, shown first as a short table of what is implemented, with a detailed read-only explanation on request. Also coordinates the separate "PR findings" mode for CodeRabbit findings on an existing PR (minor/trivial/info findings to code2b-code-review triage, critical/major findings automatically elevated and handled with the developer, low/none fixes to code2b-implement automatically). Use when the user wants a ticket reviewed, assessed, graded, risk-checked or checked for readiness before coding ("review ticket X", "is this ticket ready", "how risky is this ticket", "can AI implement this alone"), or wants CodeRabbit findings / PR review comments on an existing PR processed. Not for the final review of written code (that is code2b-code-review).
 ---
 
 # code2b-ticket-review
 
 Assess a ticket **before implementation**: check whether its requirements comply with the applicable project rules, grade each distinct change, and recommend the necessary human involvement.
 
-This skill does not edit source code, write or edit ticket descriptions, split tickets, or create tickets. It does not review or commit implementation. For an eligible low/none-only ticket it asks the developer whether to invoke the `code2b-implement` skill now or to explain the scope first, and invokes it only after the developer chooses to (see "Low/none implementation handoff"). Its only automatic follow-on action is, in PR findings mode only, invoking `code2b-code-review` for minor-finding triage; low/none finding fixes go to `code2b-implement` only after the developer chooses to (see "PR findings mode").
+This skill does not edit source code, write or edit ticket descriptions, split tickets, or create tickets. It does not review or commit implementation. Its only automatic follow-on actions are delegating an eligible low/none-only ticket to the `code2b-implement` skill (see "Automatic low/none implementation handoff") and, in PR findings mode only, invoking `code2b-code-review` for minor-finding triage and handing low/none finding fixes to `code2b-implement` (see "PR findings mode"). Before each handoff it shows a short table of what is implemented now; the developer may ask for a detailed, read-only explanation, which never stops or changes the implementation (see "Implementation table and detailed explanation").
 
 **Two modes, kept separate.** The **initial ticket assessment** (Steps 1-8) assesses a Linear ticket before implementation. **PR findings mode** processes CodeRabbit findings on an existing PR for an already implemented ticket. Choose the mode first. Use PR findings mode only when the request is about findings on an existing PR; otherwise run the initial assessment. The split and blocking thresholds of Steps 5 and 6 belong to the initial assessment only and are unchanged by PR findings mode.
 
@@ -169,9 +169,9 @@ Do not introduce a background loop that repeatedly sends comments.
 
 If no issue requires reporting, return the assessment to the user without an automatic Linear comment. A risk grade alone is not a reason to publish a comment.
 
-## Step 8 - Low/none implementation handoff
+## Step 8 - Automatic low/none implementation handoff
 
-After the assessment, offer the handoff to the `code2b-implement` skill **only when all of these hold**:
+After the assessment, automatically invoke the `code2b-implement` skill **only when all of these hold**:
 
 - mandatory setup is complete: the root CLAUDE.md "Code2b workflow" section and the required `docs/` files (`CODING_STANDARDS.md`, `COMPANY_STANDARDS.md`, `GLOSSARY.md`, `adr/`) exist and CLAUDE.md does not say setup is incomplete. If not, do not hand off; tell the user to run `code2b-setup-project` first;
 - the ticket is not blocked;
@@ -180,26 +180,31 @@ After the assessment, offer the handoff to the `code2b-implement` skill **only w
 - no security problem was found (otherwise implementation is collaborative; Step 4 defines what counts as one);
 - no unresolved ticket issue or documentation issue remains (see below).
 
-An unavailable `code2b-report` is not a handoff condition: when the assessment has nothing to report, offer the handoff even if `code2b-report` is unavailable.
+An unavailable `code2b-report` is not a handoff condition: when the assessment has nothing to report, hand off even if `code2b-report` is unavailable.
 
-**Ask before the handoff.** When all conditions hold, end the assessment with this question and wait for the developer's answer. Do not invoke `code2b-implement` in the same turn:
+**No question before the handoff.** When all conditions hold, show the implementation table (below) and invoke `code2b-implement` in the same turn. Do not ask whether to implement and do not wait for an answer: for an eligible low/none-only ticket the handoff is automatic. A request such as "review this ticket before we implement it" takes the same path. Only an explicit instruction not to implement now (for example "only assess it", "don't implement yet") stops the handoff: then say the ticket is eligible for automatic implementation and invoke nothing.
 
-### **Invoke code2b-implement for these tasks now, or first explain the scope and the changes it will make?**
+### Implementation table and detailed explanation
 
-1. **Invoke now.** Invoke `code2b-implement` with the handoff below.
-2. **Explain first.** For each task, explain what changes: the files and symbols, what the code does before and after, why the task got its grade, and what stays unchanged. Explain only; change nothing. Then ask the question again.
+Right before invoking `code2b-implement`, show what it implements now: one row per task as the ticket lists them (never merged), columns **Task · Grade · Files · Change** (Change: one short line). Below the table, one plain line (not a question heading, nothing waits for it): `Ask for a detailed explanation of any task at any time. It is read-only and does not stop or change the implementation.`
 
-A request such as "review this ticket before we implement it" is answered the same way: assess, then ask. Only an explicit instruction in the same request to implement after the assessment (for example "review it and implement it if it is low risk") counts as choosing "Invoke now".
+When the developer asks for it, during or after the implementation, give the detailed explanation from your assessment: per task, the files and symbols it changes, what the code does before and after, why the task got its grade, and what stays unchanged. It is read-only:
+
+- it edits nothing and writes nothing;
+- it never stops, pauses, restarts or redirects `code2b-implement`, and never changes the scope it was given; when the request arrives while the implementation runs, answer it alongside the run (for example through a read-only sub-agent) or right after it, never by interrupting it;
+- a request to change what is implemented is not part of the explanation: say that the running implementation keeps its assessed scope, and that a change goes through the ticket and a new assessment.
+
+The same table and the same read-only explanation apply to the low/none finding fixes of PR findings mode (step 5), with columns **Finding · Grade · Files · Fix**.
 
 **Reported issues and the handoff.**
 
 - A documentation issue (`docs-issues`) stops implementation of the ticket and blocks it (Step 6): the ticket violates the documented rules, or no explicit rule covers it. The ticket cannot be implemented until that documentation issue is resolved.
-- A ticket issue (an unclear or contradictory requirement in the ticket itself) stops the handoff until the ticket author fixes the ticket.
-- After the issue is resolved, assess the ticket again. A ticket moved to the blocked or backlog status stays there until a human moves it; this skill never unblocks it. If it is still `low`/`none` only, ask the handoff question again. If not, do not hand it off; the ticket is implemented collaboratively, together with the developer (as for `elevated`/`unknown` tickets).
+- A ticket issue (an unclear or contradictory requirement in the ticket itself) stops the automatic handoff until the ticket author fixes the ticket.
+- After the issue is resolved, assess the ticket again. A ticket moved to the blocked or backlog status stays there until a human moves it; this skill never unblocks it. If it is still `low`/`none` only, hand it off to `code2b-implement` automatically. If not, do not hand it off; the ticket is implemented collaboratively, together with the developer (as for `elevated`/`unknown` tickets).
 
-When the developer chooses to invoke it, supply the exact ticket reference, the assessed scope, the per-task grades, the standards verdicts, and the relevant context/evidence.
+Supply the exact ticket reference, the assessed scope, the per-task grades, the standards verdicts, and the relevant context/evidence.
 
-Do not offer this handoff for a mixed ticket containing `elevated` or `unknown` tasks, even if some `low`/`none` parts might be independently workable - that independence is an assessment recommendation, not authorization for this handoff. Tickets with `elevated` or `unknown` tasks are never implemented autonomously; they are implemented collaboratively with the user. Blocked tickets never take this path.
+Do not automatically implement a mixed ticket containing `elevated` or `unknown` tasks, even if some `low`/`none` parts might be independently workable - that independence is an assessment recommendation, not authorization for this handoff. Tickets with `elevated` or `unknown` tasks are never implemented autonomously; they are implemented collaboratively with the user. Blocked tickets never take this path.
 
 For the user's orientation: `code2b-implement` uses TDD/checks but does not call `code2b-code-review` or commit. The user invokes `code2b-code-review` manually after implementation; the agent running that review creates a scoped checkpoint commit first, reviews the pinned diff with the original code-smell checks retained, fixes naming findings automatically before the Spec axis (through `code2b-implement`; it asks only before renaming persisted names) and re-checks them, runs mutation hardening through `code2b-hardener` (`diff-and-impact`), and only after full success safely finalizes the message where permitted and invokes `/pr` to prepare a PR body. `code2b-ticket-review` itself neither reviews the implementation nor commits it, and it never starts the final review or hardening.
 
@@ -251,15 +256,11 @@ Build one record per finding and carry it through every handoff (triage, impleme
 ### 5. Act on the triage result
 
 - `rejected`, `duplicate`, `already-resolved`, `not-current`, `not-applicable` → no implementation. Record the short reason; status `closed-no-change`. Do not implement every comment blindly.
-- **`low` / `none`** → collect it for one question to the developer, asked once for all `low`/`none` fixes of this run, after the triage results are in:
-
-  ### **Invoke code2b-implement for these finding fixes now, or first explain each fix and the changes it will make?**
-
-  List each fix with its finding, grade and bounded scope above the question. **Invoke now** hands every listed fix to `code2b-implement` (PR findings input), each with its finding record and fix scope. **Explain first** explains, per fix, the files and symbols it changes, the code before and after, why it got its grade and what stays unchanged; it changes nothing, then asks the question again. Invoke nothing before the developer answers. The developer may also choose a subset. Make this question the last part of the reply; put the hand-off note (Step 7) before it.
+- **`low` / `none`** → hand the fix to `code2b-implement` automatically (PR findings input), with its finding record and a clearly bounded fix scope. No developer approval step is introduced for these. Before the handoff, show the implementation table of all `low`/`none` fixes of this run with the read-only explanation line (Step 8, "Implementation table and detailed explanation"); nothing waits for an answer to it. When the reply also asks the developer about an `elevated` or `unknown` finding, that question is the last part of the reply; put the hand-off note (Step 7) before it.
 - **`elevated`** → implement only together with the developer. The finding is one unit: hand no part of it to `code2b-implement` before the developer has decided how to handle it, also when a narrower fix (for example only its low-risk part) looks safe. Offer such a narrower fix as an option in the question to the developer.
 - **`unknown`** → clarify the impact with the developer before any implementation; the finding waits.
 
-Independent, clearly safe `low`/`none` fixes of other findings may be offered and, once the developer chose to invoke them, proceed while a finding waits; a part of a waiting finding is not an independent fix. A fix that depends on a waiting finding, or touches the same code, waits with it.
+Independent, clearly safe `low`/`none` fixes of other findings may proceed while a finding waits; a part of a waiting finding is not an independent fix. A fix that depends on a waiting finding, or touches the same code, waits with it.
 
 ### 6. No ticket block or split for finding counts
 
