@@ -83,18 +83,18 @@ The developer may cancel the session or ask for a revised proposal that complies
 Setup depends on three skills:
 
 - `mattpocock-skills:grilling` and `mattpocock-skills:domain-modeling`: the documentation interview (see Step 2);
-- `i-have-adhd:i-have-adhd`: the writing style of every project document setup writes into `docs/` (see "Writing project documents"). It is a user-invoked skill (`disable-model-invocation: true`), so the Skill tool cannot load it. It counts as available when its rules are in this session: either you can read its installed `SKILL.md`, or the developer has run `/i-have-adhd:i-have-adhd` in this session. Search the install paths listed in `~/.claude/plugins/installed_plugins.json`, then `~/.claude/plugins/`, `~/.claude/skills/`, the project's `.claude/skills/`, and any plugin directory loaded into this session, for `skills/**/i-have-adhd/SKILL.md`. When this session lists `i-have-adhd:i-have-adhd` among its skills, the plugin is installed and is never reported as missing: find its directory (it can sit next to another loaded plugin, such as the one `mattpocock-skills:grilling` loads from) and read `<plugin dir>/skills/i-have-adhd/SKILL.md` with the Read tool. Read the exact path even when listing or searching that directory is blocked. If it is listed but the file still cannot be read, ask the developer to run `/i-have-adhd:i-have-adhd` in this session; do not offer to install it. A skill that is not listed is missing only after all of these places were searched.
+- `i-have-adhd:i-have-adhd`: the writing style of every project document setup writes into `docs/` (see "Writing project documents"). It is user-invoked, so the Skill tool cannot load it and your skill list never shows it. Find it as in shared contract item 13.
 
 On every run, before any other step, check that all three skills are available to you.
 
 If any is missing, setup does not start. Tell the developer exactly which skill is missing and offer two options:
 
-1. **You install them**, after the developer approves: install the `mattpocock-skills` plugin (provides grilling and domain-modeling) and the `i-have-adhd` plugin (it then counts as available once you can read its `SKILL.md`), or copy the skill folders into `~/.claude/skills/` (all projects) or the project's `.claude/skills/` (this project only). Then check the names the skills are registered under and use exactly those names.
+1. **You install them**, after the developer approves: install the `mattpocock-skills` plugin (provides grilling and domain-modeling). A missing `i-have-adhd` means the code2b installation is incomplete: the developer re-runs the install step of the code2b README, which links `third_party_skills` (shared contract item 13). Then check the names the skills are registered under and use exactly those names.
 2. **The developer installs them** and runs setup again.
 
 Until all three skills are available, do no setup work: no state inspection, no interview of your own or questions in its place, and no document, integration or CLAUDE.md item. Never guess a skill name.
 
-**Wayfinder** (`mattpocock-skills` `wayfinder`) is needed only when the developer chooses it in the intake (Step 1a). It is user-invoked (`disable-model-invocation: true`): find and read its installed `SKILL.md` the same way as `i-have-adhd`, and say it was read and applied, not invoked. If it is missing when chosen, say so and offer the same two install options, or Grilling instead; never improvise a substitute.
+**Wayfinder** (`mattpocock-skills` `wayfinder`) is needed only when the developer chooses it in the intake (Step 1a). It is user-invoked: find and read its installed `SKILL.md` as in shared contract item 13, and say it was read and applied, not invoked. If it is missing when chosen, say so and offer the same two install options, or Grilling instead; never improvise a substitute.
 
 ## Writing project documents
 
@@ -112,7 +112,7 @@ How:
 4. The interview itself may run in the developer's language; only the written files must be English. Translate the developer's confirmed answers faithfully; when a translation could change the meaning, show both versions and ask.
 5. Show the developer the final styled English content in the approval preview (Step 3); approval covers exactly that text.
 
-If `i-have-adhd` is unavailable when a `docs/` write is due, do not write: pause that item as in Step 0.
+If the `i-have-adhd` rules stop being available after Step 0 (for example, its file can no longer be read), stop as in Step 0 before the next `docs/` write. Offer the same options and resume at that item.
 
 **Exceptions:** `docs/COMPANY_STANDARDS.md` is imported verbatim (Step 4). It is never restyled, translated or rewritten with `i-have-adhd`. The "Linear comment format" section of CODING_STANDARDS is applied verbatim from its template (Step 9a), which is already in this style.
 
@@ -470,19 +470,19 @@ Until both migrations are complete, setup is not complete and `code2b-report` re
 `code2b-hardener` runs mutation testing with one **profile** per language (fields in `code2b-hardener`'s `references/profiles.md`). Profiles live in project `docs/CODING_STANDARDS.md`, section "Mutation testing". COMPANY_STANDARDS defines no mutation-testing defaults: profiles are per project.
 
 1. Detect the application languages in the repository and any existing profiles.
-2. For a language without a profile, propose a concrete compatible profile: tool and version, supported language version, commands, operators, isolation, timeout handling, structured results, test services with reset steps (test-only targets; never production), and any standing exclusions the developer wants to record with approver and date.
+2. For a language without a profile, propose a concrete compatible profile with every field of the "Profile fields" table in `code2b-hardener`'s `references/profiles.md`, each with a concrete value or `none` and why: among them tool and version, supported language version, preparation, baseline, candidate listing and mutant run commands, operators, isolation, timeout handling, structured results, test services with reset steps (test-only targets; never production), and any standing exclusions the developer wants to record with approver and date.
 3. Before recording, verify in this session that the tool actually runs in this project (for example its version command and a listing or dry run). Installing a tool, or changing dependencies or configuration for it, is its own approval item. Never record a tool as verified when it was not run. When the tool is not installed, do not install it: propose the profile with the version marked `unverified — check with <command> after installation`, and still state the version-check command, run command and result format.
 4. Writing the "Mutation testing" section is its own approval item.
 
 This step is optional: without a profile, the final review's hardener proposes one at review time and hardening cannot pass until a profile is approved or the developer explicitly accepts the unexecuted scope.
 
-## Step 9a: Linear comment format (applied by the lead)
+## Step 9a: Linear comment format (compared on every run; applied only by a verified lead)
 
 Every Linear comment the workflow writes follows the "Linear comment format" section of `docs/CODING_STANDARDS.md`, once the lead has applied it (shared contract item 11). Its canonical text, and how to compare a project's section with it, are in [references/linear-comment-format.md](references/linear-comment-format.md). Check it on every run.
 
-1. **Compare** the project's section with the template: `missing`, `outdated` or `current`, and state the result in the setup report. `current`: nothing to do.
+1. **Compare**, whoever runs setup and before deciding who may apply it, the project's section with the template: `missing`, `outdated` or `current`, and state the result in the setup report. `current`: nothing to do.
 2. **Missing or outdated, setup run by a verified lead** (the user the connector is authenticated as in this session matches a recorded `Lead identity:` line or a company rule owner, checked as in "Lead identity"): show the lead what is new or changed (the whole section when missing, a line diff when outdated). Then, when `code2b-polish`'s entry checks hold (the CLAUDE.md workflow section, CODING_STANDARDS and the current log layout; otherwise report the section as waiting for them), invoke `code2b-polish` (Skill tool) scoped to this section, passing the template text, the current section (or "missing") and the diff. Polish runs its normal flow: lead verification, the proposal and the lead's approval, the change, the polish review, the commit `lead-dev polished`, never a push. The lead approves the patch in polish; setup asks no approval of its own for it and writes nothing. Continue setup with polish's return line.
-3. **Missing or outdated, setup not run by a verified lead** (identity unverified, name-only record, a different authenticated user, no connector): report that the section is missing or outdated and that a verified lead must apply it by re-running setup. Change nothing and invoke nothing.
+3. **Missing or outdated, setup not run by a verified lead** (identity unverified, name-only record, a different authenticated user, no connector): state the comparison result of point 1 (missing, or what is outdated) and that a verified lead must apply it by re-running setup. Change nothing and invoke nothing.
 4. **First creation of CODING_STANDARDS** (Step 3): the new file may include the section with the template text, as part of that approved item.
 
 This is not a mandatory setup output: setup can complete without it. Until a verified lead applies it, skills keep writing concise comments as before.
@@ -497,7 +497,7 @@ Without it, setup can still complete: the review page then opens through the VS 
 
 When the mandatory setup items and the documentation work are complete, ask exactly: "Do you wish to create tickets from this session?"
 
-- **Yes:** invoke `code2b-tickets` (Skill tool) as an internal handoff. Pass the confirmed conversation context (the developer's answer to "What do you have on your mind?", the interview mode, confirmed decisions, rejected alternatives, open questions, and for every change to the code2b skills each question asked and the answer given, in order) and the project context (repository path, project name, lead developers, the CODING_STANDARDS path with the verified Linear project and team, the documents written). `code2b-tickets` does not repeat the interview and shows no type or area menus: it splits the whole conversation into tickets by category itself, assigns each its type and areas, and grills only where a ticket still misses information.
+- **Yes:** invoke `code2b-tickets` (Skill tool) as an internal handoff. Pass the confirmed conversation context (the developer's answer to "What do you have on your mind?", the interview mode, confirmed decisions, rejected alternatives, open questions, and for every change to the code2b skills each question asked and the answer given, in order) and the project context (repository path, project name, lead developers, the CODING_STANDARDS path with the verified Linear project and team (the default `code2b-tickets` offers; it still asks the developer to confirm it), the documents written). `code2b-tickets` does not repeat the interview and shows no type or area menus: it splits the whole conversation into tickets by category itself, assigns each its type and areas, and grills only where a ticket still misses information.
 - **No:** end setup.
 
 Tickets are optional. Declining, or a failed ticket creation, leaves the completed setup complete. Do not ask the question while a mandatory item is outstanding.
@@ -580,6 +580,7 @@ This contract and the reporting rules that follow are part of the shared custom-
    - **One push.** The only push is the Approve commit's. Earlier log commits reach the remote with the developer's own push or with that one.
    - **Records, not content.** Logs are never drift, never on the review page and never in the axes' diff. A commit that changes only logs needs no new review, CodeRabbit run or hardening.
    - **Failures.** A refused or failed log commit never changes a result: show the exact output and say the write is uncommitted. Never stash, reset, force, `--no-verify` or rewrite history.
+13. **User-invoked skills.** User-invoked skills (`i-have-adhd`, `to-tickets`, `wayfinder`, `retro`) ship with the code2b skills, in the `third_party_skills` folder next to them. Read `<the folder that holds this skill's base directory>/third_party_skills/skills/<name>/SKILL.md` with the Read tool: for a base directory `.../skills/code2b-tickets`, that is `.../skills/third_party_skills/skills/i-have-adhd/SKILL.md`. They never appear in your skill list; that proves nothing. Search nowhere else. If that read fails, the skill is missing, unless the developer ran its slash command in this session. Read them read-only; when one was read and applied, say "applied from its installed instructions", never "invoked".
 
 If a COMPANY_STANDARDS copy lacks approved rules, do not modify it incidentally during a project session. Updating the company source needs the company rule owners' approval in this skills repository; it then carries a new `Version:` line, and a re-run of setup re-imports it into each project (Step 4, "Outdated copy").
 

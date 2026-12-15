@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-The agent offers two options: it installs the missing skills after the developer approves (the `mattpocock-skills` plugin, or copying the skill folders into `~/.claude/skills/` or the project's `.claude/skills/`), or the developer installs them and runs setup again.
+The agent offers ways to make the missing skills available: installing the `mattpocock-skills` plugin after the developer approves, or the developer installs it and runs setup again; for `i-have-adhd`, re-running the install step of the code2b README (which links `third_party_skills`). It installs nothing without approval.

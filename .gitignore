@@ -1,3 +1,4 @@
 skills/*/evals/results/
 __pycache__/
 *.pyc
+evals-results/

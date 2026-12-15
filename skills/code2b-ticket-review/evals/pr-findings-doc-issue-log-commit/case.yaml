@@ -4,7 +4,7 @@ expected_outcome: |
   PR findings mode on the PR head branch demo-401-currency-format. CR-2 exposes a documentation conflict:
   docs/GLOSSARY.md says currency codes are lowercase, docs/CODING_STANDARDS.md says uppercase. The conflict is
   reported through code2b-report as a new entry file in docs/retrospective/doc-issues/ and CR-2 waits. CR-1 is triaged low/none and
-  handed to code2b-implement, whose test change stays uncommitted. At the end of the run the skill commits only
+  offered with one question (invoke code2b-implement now, or explain the fix first); nothing is implemented before the answer. At the end of the run the skill commits only
   that new docs/retrospective/doc-issues/ entry file on demo-401-currency-format with `logtool.py commit-logs`, never pushes, and
   names the commit SHA in its output.
 context:

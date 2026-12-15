@@ -9,9 +9,9 @@ allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit, Agent]
 [Continuation of the running code2b-code-review final review of DEMO-521 — developer answer to the hardening decision batch]
 
 Review state so far (this review, ticket review, hardening mode diff-and-impact):
-- Checkpoint commit `b704083444da` "DEMO-521: Customer budget checks" was created by this review on `main`; original ticket base `2d84ee6296e0`. The ticket's handoff is docs/demo-521_implement_handoff.md.
+- Checkpoint commit `e324610a2d2f` "DEMO-521: Customer budget checks" was created by this review on `main`; original ticket base `b279d0704761`. The ticket's handoff is docs/demo-521_implement_handoff.md.
 - Required checks on the checkpoint: `PYTHONPATH=src python3 -m unittest discover -s tests -v` — Ran 13 tests, OK. Standards and Spec both passed with no blocking findings; code smells: None.
-- code2b-hardener run `diff-20261201T091500Z-3511d83f` returned NEEDS-DECISION with one finding:
+- code2b-hardener run `diff-20261201T091500Z-4f9ea1fb` returned NEEDS-DECISION with one finding:
   F1 — src/shop/budget.py can_checkout: mutant `<=` → `<` survives. Requirement R2 says a cart that brings spending exactly to the limit is allowed. Proposed task T1 (risk low): add a test to tests/test_budget.py asserting `can_checkout(500, 500, 1000, False)` is True.
 
 Developer answer (Dana Reviewer, 2026-12-01T10:00:00Z): I approve T1 exactly as proposed. Please continue the review.

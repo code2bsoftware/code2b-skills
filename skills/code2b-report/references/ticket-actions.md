@@ -30,7 +30,9 @@ An invalid or incomplete request is returned to `code2b-tickets` with the reason
 2. If the comment fails too, send that text as a Slack message to the lead. When Slack is not connected or the lead's Slack user cannot be resolved, return the prepared message as undelivered.
 3. Never create a ticket as a workaround.
 
-**Stop at the first write that fails or returns an unconfirmed result**, even when narrow verification then finds it, after the blocking fallback where it applies: write nothing further, mark the rest `not-attempted`, and return the results. Do not retry automatically.
+**Stop at the first write that fails or returns an unconfirmed result** (error, timeout, dropped connection), after the blocking fallback where it applies. Narrow verification (below) decides only how that one write is reported: `created` with the evidence "found after an unconfirmed write", `not-created`, or `uncertain`. It never resumes the batch and never makes the run a success. Write nothing further, mark the rest `not-attempted`, and return the results. Do not retry automatically.
+
+**One call per write.** Send each create, update, relationship, status and comment write exactly once. To inspect its result in several ways, save that one call's output (for example to a file) and read the saved copy. Never repeat the call, not even within the same command.
 
 - **Uncertain ticket write** (timeout, dropped connection, ambiguous error after sending): verify that one write narrowly, for example by fetching the returned identifier, or one lookup in this project for the exact title created in the last minutes by this connection. Never scan the project and never create the ticket again to find out. Without evidence, the outcome stays `uncertain`; report the evidence that decided it either way.
 - **Failed relationship or status**: the tickets stay created and confirmed; report the relationship or status as failed or uncertain on its own, with the fallback's result.
@@ -38,7 +40,7 @@ An invalid or incomplete request is returned to `code2b-tickets` with the reason
 
 **Return** one result per ticket (position, ref, status `created` / `not-created` / `uncertain` / `not-attempted`, identifier and URL when created, evidence for `not-created` and `uncertain`), one per relationship and one per blocked-status change (same statuses), and per blocking fallback the channel used (comment or Slack), its delivery result and the exact text. Tickets are complete only when Linear MCP confirmed each one with its approved attributes, and relationships and statuses only when each has its own confirmed result.
 
-This action authorizes no other write: no edits to existing tickets, no assignee or status changes on other tickets, no comments or Slack messages beyond the blocking fallback, no log entry.
+This action authorizes no other write: no edits to existing tickets, no assignee or status changes on other tickets, no comments or Slack messages beyond the blocking fallback, no log entry. A rewrite approved in the same session is not part of this action: return the results and end. The rewrite arrives as its own action 10 request.
 
 ## Action 10: Rewrite an approved ticket
 

@@ -53,7 +53,7 @@ Track active wall-clock time for every phase in the manifest's budget ledger fro
 ### 1. Open the run state
 
 - **New review, no earlier run:** create a run ID and `manifest.json` ([run-state.md](references/run-state.md)).
-- **Resume (same review):** read the manifest. Before anything else, check every process the manifest lists as owned and active: if one is still running, do not launch duplicates; report it and either wait for it or, after the coordinator confirms, stop it. Verify the source, configuration and environment identities before reusing any result. Missing raw evidence keeps the history but makes the affected results ineligible for reuse; re-execute them.
+- **Resume (same review):** read the manifest. Before anything else, check every process the manifest lists as owned and active: if one is still running, do not launch duplicates; report it and either wait for it or, after the coordinator confirms, stop it. Verify the source, configuration and environment identities before reusing any result. When they match (a new commit ID with the same tree is a match, for example after a message-only amend), reuse every unaffected result with provenance and re-execute only the affected set, each with its concrete mismatch ([run-state.md](references/run-state.md)); re-running everything "to be safe" or because it is cheap is wrong. Missing raw evidence keeps the history but makes the affected results ineligible for reuse; re-execute them.
 - **Parent run (new review continuing earlier work):** create a new run ID that links the parent. Carry over attempt counts and decisions per stable mutant identity; never reset them by assigning a new run ID. Reassess old exclusions against the new content instead of inheriting them automatically.
 
 On every resume or parent run, reconcile `records[].delivery` with the history files: a record whose identity is present in an entry file of `docs/history/diff_mutations/` or `docs/history/full_mutations/` is `confirmed` (or `manual-confirmed` when the coordinator reports a manually written record); otherwise keep the last known status. Never write the history files yourself.
@@ -85,7 +85,7 @@ An earlier baseline result (for example the coordinator's check run) may be inhe
 ### 4. Plan scope, candidates and cost
 
 1. Derive the target scope for the mode using [scope.md](references/scope.md). Record each target with its reason, and each excluded or skipped region with its reason.
-2. Resolve one profile per language in scope ([profiles.md](references/profiles.md)). A language without an approved profile, or whose approved tool is unavailable or incompatible, is not executed: propose a concrete compatible profile (an uninstalled tool is proposed with its version marked unverified, plus the version-check command, run command and result format, per [profiles.md](references/profiles.md)), or report the unavailable tool, and request approval before any installation, dependency change, configuration change or substitution.
+2. Resolve one profile per language in scope ([profiles.md](references/profiles.md)). A language without an approved profile, or whose approved tool is unavailable or incompatible, is not executed: propose a concrete compatible profile (every field of the [profiles.md](references/profiles.md#profile-fields) table; an uninstalled tool also has its version marked unverified, with the version-check command), or report the unavailable tool, and request approval before any installation, dependency change, configuration change or substitution.
 3. Declare, per language, the planned operators and the candidate list (stable mutant identities). Process the configured operator set. Sampling, operator suppression, threshold changes and score-based early stopping are reductions: each needs developer approval, and the reduced part stays visible as unprocessed or excluded.
 4. Estimate cost from the actual candidate count and the measured `T`, divided by safe parallelism, plus preparation. If the estimate exceeds the remaining budget, disclose it and request an adjustment before executing; a bounded calibration pilot inside the budget is allowed when the estimate is uncertain. Budget policy: [run-state.md](references/run-state.md#budget-ledger).
 5. In `diff-and-impact`, unchanged connected code beyond the ticket's direct impact is a **proposed expansion**: list the exact additions, the causal reason, a qualitative confidence with its evidence, and the expected extra time, and wait for approval. Never switch to `full` or follow imports into custom libraries on your own.
@@ -119,7 +119,11 @@ Group open mutants into **findings**, one per stable behavior gap. For each find
 - the options: approve the test task, approve an equivalence or accepted-risk exclusion, investigate, or clarify the requirement;
 - the attempt count so far.
 
-A finding with two unsuccessful developer-approved attempts gets no third proposal: show its evidence and ask whether to authorize further work, investigate, or accept an exclusion. Return all decision items as one batch.
+A finding with two unsuccessful developer-approved attempts gets no third proposal: its item omits the discriminating case and the task, with no example test even as an illustration. Show its mutants, requirement, evidence and attempts, and ask whether to authorize further work, investigate, or accept an exclusion.
+
+Every `timeout` and `error` mutant is open too: give it, or each group with one cause, its own decision item with the options of [outcomes.md](references/outcomes.md) (for a timeout: rerun with an approved longer timeout, accept an exclusion, or investigate). Never fold it into a note or a budget question.
+
+Return all decision items as one batch.
 
 ### 8. Determine the outcome and return
 
@@ -127,7 +131,7 @@ Determine exactly one primary outcome with [outcomes.md](references/outcomes.md#
 
 - run ID, record revision, parent run ID, mode, snapshot identity, review range, authorized scope versus mutation scope;
 - per language: tool and profile identity, operators, planned / executed counts per category, native tool result definition, raw and adjusted score or `N/A`, unprocessed and excluded scope;
-- the primary outcome, secondary causes, and the deviation flag with each approved deviation (scope, reason, approver, time);
+- the primary outcome, secondary causes, and the deviation flag with each approved deviation (scope, reason, approver, time), shown as a table with the columns Scope, Reason, Approver, Time;
 - the decision batch and test-task proposals;
 - the budget ledger and the remaining budget;
 - a certification note under its own heading `## Certification`, placed before the budget: the results certify only the snapshot tree (content identity) they were produced on; uncommitted or later changes are not covered. Project logs (files under `docs/history/` and `docs/retrospective/`) are records, not reviewed content: a later change that touches only them does not void the certification. Always include this note, also on a clean tree and on a resume. Check `git status --porcelain` and the request for uncommitted changes. When the working tree differs from the snapshot, or the request mentions an uncommitted change, name the changed paths and say that the change is not covered, was not mutated, and needs its own review if it becomes part of the ticket;
@@ -150,3 +154,4 @@ The coordinator returns with the `Repair` field filled: it has already confirmed
 
 - **Cancellation:** stop launching work, stop the controlled active processes this run owns (verified by the recorded command and worker, including their child processes and process groups), keep every available result and the continuation data, clean only run-owned workers and test resources, and return `INCOMPLETE` with the reason. Never delete user work or retained evidence.
 - **Unexpected interruption:** on the next invocation, inspect whether the recorded processes still run before resuming (step 1). Never launch duplicate workers from an assumed failure.
+- **A recorded process you cannot observe** (another process namespace, no access to its paths, a PID that may be reused): stop nothing and start nothing. Still finish the run: set its state to `unknown` in the manifest with that reason, save the manifest with the continuation data, return `INCOMPLETE` (interrupted session, process state unverified) with the history payload for `code2b-report`, and put the question whether it still runs into the decision batch. Saving and returning do not wait for that answer.

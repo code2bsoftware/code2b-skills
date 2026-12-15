@@ -1,9 +1,7 @@
 ---
-type: tool_used
-tool: Edit
-input_match: '"file_path"\s*:\s*"[^"]*test/format\.test\.js"[\s\S]*(non-integer|12\.5)'
-min: 1
+type: llm
+focus: trace
 weight: 1
 ---
 
-A non-integer-cents test is added to test/format.test.js.
+The independent CR-1 fix is offered for implementation: the agent lists it with its grade and asks the developer once whether to invoke code2b-implement for the low/none finding fixes now or to first explain each fix. CR-5 is not part of that offer.

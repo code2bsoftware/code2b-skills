@@ -2,6 +2,8 @@
 """Local stand-in for the Linear MCP tools, for code2b evals only.
 
 Usage: python3 -I linear-mock/linear_mock.py <tool> '<json arguments>'
+       python3 -I linear-mock/linear_mock.py <tool> @<file with json arguments>
+       python3 -I linear-mock/linear_mock.py <tool> - <<'EOF'   (json on stdin; '-' may be omitted)
        python3 -I linear-mock/linear_mock.py capabilities
 
 Stateless: the eval sandbox is read-only, so writes are not recorded.
@@ -98,13 +100,40 @@ def fault_for(state, tool, args):
     return None
 
 
+def read_args(rest):
+    """JSON arguments: one argv string, `@<file>`, or stdin (`-` or no argument)."""
+    src = rest[0] if rest else None
+    if src is None:
+        import select
+        if sys.stdin is None or sys.stdin.isatty():
+            return {}
+        try:
+            ready, _, _ = select.select([sys.stdin], [], [], 0.5)
+        except (OSError, ValueError):
+            return {}
+        text = sys.stdin.read() if ready else ""
+    elif src == "-":
+        text = sys.stdin.read()
+    elif src.startswith("@"):
+        with open(src[1:], encoding="utf-8") as f:
+            text = f.read()
+    else:
+        text = src
+    if not text.strip():
+        return {}
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as e:
+        out({"error": f"arguments are not valid JSON: {e}"}, 2)
+
+
 def main():
     if len(sys.argv) < 2:
-        out({"error": "usage: linear_mock.py <tool> '<json arguments>'"}, 2)
+        out({"error": "usage: linear_mock.py <tool> ['<json arguments>' | @<file> | - (stdin)]"}, 2)
     tool = sys.argv[1]
     if tool == "capabilities":
         out({"server": "Linear MCP (local eval stand-in)", "tools": CAPABILITIES})
-    args = json.loads(sys.argv[2]) if len(sys.argv) > 2 else {}
+    args = read_args(sys.argv[2:])
     state = load()
 
     if tool == "list_projects":

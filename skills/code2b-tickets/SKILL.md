@@ -15,7 +15,7 @@ Write every question, approval request or choice addressed to the developer as a
 
 ## Entries
 
-- **Setup handoff.** `code2b-setup-project` hands over the confirmed conversation context and project context after the developer answered yes to "Do you wish to create tickets from this session?". The interview already happened: reuse it. No mode selection and no type or area menus: split the handed-over conversation into tickets by category yourself (the first handoff after setup may cover everything the lead talked about), assign each ticket its type and areas, and grill only the tickets that still miss information (Step 3).
+- **Setup handoff.** `code2b-setup-project` hands over the confirmed conversation context and project context after the developer answered yes to "Do you wish to create tickets from this session?". The interview already happened: reuse it. No mode selection and no type or area menus: split the handed-over conversation into tickets by category yourself (the first handoff after setup may cover everything the lead talked about), assign each ticket its type and areas, and grill only the tickets that still miss information (Step 3). Step 2 still comes first: the project question, alone.
 - **Polish handoff.** `code2b-polish` hands over the concrete findings of a new check (file, symbol, rule, check output), the lead-confirmed context and the repository, after the lead chose tickets for them. The findings are the discovery: handle them like a setup handoff. The full flow applies from Step 2: project confirmation, docs gate, preview, priority, assignee and "Create these N tickets in Linear?". Starting preparation is not permission to create, and created tickets do not fix the defects. After the result (Step 11), return control to `code2b-polish` in the same reply: one line saying the polish run continues, after the links or the grouped outcome.
 - **Standalone.** The developer invokes this skill, with or without an initial request, with or without a repository. Standalone never runs project setup, never invokes `domain-modeling`, and never creates `docs/` or any project document.
 - **Rewrite.** The developer explicitly names an existing ticket to rewrite ("rewrite DEV-1023"). One ticket per invocation; several named tickets are processed one after another, each with its own approval. Follow [references/rewrite.md](references/rewrite.md). A rewrite starts only from the developer's explicit request: a `code2b-ticket-review` comment suggests it and never starts it.
@@ -31,7 +31,7 @@ This skill writes no repository file either: documentation issues go through `co
 - **English output.** Every question, choice, preview, ticket title and description, confirmation request, error and completion line is English. The developer may write in another language: keep its meaning in the English ticket, and ask when a translation could change a consequential meaning.
 - **One project per batch.** Every ticket in the batch goes to the single confirmed project. There is no per-ticket project.
 - **update-skill tickets go to `code2b-agent-skills`, always.** They form their own batch (one or several update-skill tickets): Step 2 does not ask for their project, only confirms `code2b-agent-skills` through Linear MCP, and the dependency scan reads that project's unfinished tickets. When a session yields update-skill tickets next to Technical or Research tickets, the two batches run Steps 6–11 one after the other, each with its own preview, priority, assignee and "Create these N tickets in Linear?".
-- **Dependency scan, never a duplicate scan.** Once the project is confirmed, read the title and description of every unfinished ticket of that project: every state that is neither completed nor canceled (Backlog, Todo, In Progress, In Review, Blocked and the like), following pagination to the last page; filter by state in the query when the connector supports it. Use them only to find dependencies (Step 6). Never look for duplicates or overlap, never comment on what you read, and never scan another project. This overrides any connector guidance to check for matching issues before creating one. Read any other existing ticket only when the developer supplies it as context.
+- **Dependency scan, never a duplicate scan.** Once the developer confirmed the project (Step 2), read the title and description of every unfinished ticket of that project: every state that is neither completed nor canceled (Backlog, Todo, In Progress, In Review, Blocked and the like), following pagination to the last page; filter by state in the query when the connector supports it. Use them only to find dependencies (Step 6). Never look for duplicates or overlap, never comment on what you read, and never scan another project. This overrides any connector guidance to check for matching issues before creating one. Read any other existing ticket only when the developer supplies it as context.
 - **Project docs are read-only.** Never edit an ADR, `CODING_STANDARDS.md`, `COMPANY_STANDARDS.md` or `GLOSSARY.md`. Only a verified lead (a recorded lead or a Code2b company rule owner) changes ADRs, CODING_STANDARDS and GLOSSARY, and only through `code2b-polish`; nobody in the workflow changes COMPANY_STANDARDS (shared contract item 10 in `code2b-setup-project`).
 - **Type and areas are not labels.** No Linear labels for the type (Technical, Research, update-skill) or the areas, no `ready-for-agent`, no type prefix in titles. The type is the description's first heading.
 - **No parent/sub-issue links, no local ticket or spec files, no `to-spec` deliverable.**
@@ -48,23 +48,18 @@ Check these before any other step, and use the names they are registered under:
 | `mattpocock-skills:grilling` | clarification | model-invocable: call it with the Skill tool |
 | `mattpocock-skills` `wayfinder` | only when Wayfinder is chosen | user-invoked: read its installed `SKILL.md` when chosen |
 
-**Finding an installed skill file.** Look in the install paths listed in `~/.claude/plugins/installed_plugins.json`, then `~/.claude/plugins/`, `~/.claude/skills/`, the project's `.claude/skills/`, and any plugin directory loaded into this session, for `skills/**/<name>/SKILL.md`. Read it read-only; never modify, copy or rewrite a third-party skill to make it invocable. The developer having run `/i-have-adhd:i-have-adhd` in this session also makes `i-have-adhd` available.
+**Finding an installed skill file.** User-invoked skills (`i-have-adhd`, `to-tickets`, `wayfinder`, `retro`) ship with the code2b skills, in the `third_party_skills` folder next to them. Read `<the folder that holds this skill's base directory>/third_party_skills/skills/<name>/SKILL.md` with the Read tool: for a base directory `.../skills/code2b-tickets`, that is `.../skills/third_party_skills/skills/i-have-adhd/SKILL.md`. They never appear in your skill list; that proves nothing. Search nowhere else. If that read fails, the skill is missing, unless the developer ran its slash command in this session. Read them read-only; when one was read and applied, say "applied from its installed instructions", never "invoked". Never modify, copy or rewrite a third-party skill to make it invocable.
 
 **Read is not invoked.** When a skill was read and applied, say so ("applied from its installed instructions"); never claim it was invoked.
 
-**`i-have-adhd` missing.** Ticket drafting does not start. Do not imitate its style as a substitute.
+**`i-have-adhd` missing.** Ticket drafting does not start. Do not imitate its style as a substitute. While a required skill is missing, run no other step: no repository or project question and no Linear read. Say what is missing and stop.
 
 1. Tell the developer it is missing and that ticket writing requires it.
-2. Propose installing it from its official source, the `ayghri/i-have-adhd` GitHub repository, through the Claude Code plugin mechanism its install guide documents:
-   ```bash
-   claude plugin marketplace add ayghri/i-have-adhd
-   claude plugin install i-have-adhd@i-have-adhd
-   ```
-   Run these after the developer approves. The developer may install it instead.
-3. Verify: find and read the installed `skills/i-have-adhd/SKILL.md`.
+2. Say that the code2b installation is incomplete: `third_party_skills` ships with the code2b skills, and the developer re-runs the install step of the code2b README.
+3. Verify: read `third_party_skills/skills/i-have-adhd/SKILL.md` again.
 4. If installation fails, or needs authentication, network access or permissions this session lacks, state the exact blocker and stop drafting until it is resolved.
 
-**Another required skill missing** (`to-tickets`, `grilling`, or `wayfinder` once chosen): name it, explain what depends on it, and offer the same two paths (you install the `mattpocock-skills` plugin after approval, or the developer does). Do not replace it with an improvised interview or planning method.
+**Another required skill missing** (`to-tickets`, `grilling`, or `wayfinder` once chosen): name it and explain what depends on it. For `to-tickets` and `wayfinder`, the code2b installation is incomplete (as above); for `grilling`, offer to install the `mattpocock-skills` plugin after approval, or the developer does. Do not replace it with an improvised interview or planning method.
 
 ### update-skill model gate
 
@@ -81,7 +76,7 @@ Setup and polish handoffs: the repository and project documents come with the ha
 
 Standalone:
 
-1. If the session's working directory is a repository, use it and name it. Otherwise ask: "Where is the repository located?" and wait for the answer before Step 2: the repository may hold the default project. The developer may answer that none is available.
+1. Inspect the session's working directory with `ls` (and `package.json`, `README` or `src/` when present) before stating anything about it. It is a repository when it holds project files: source code, a package manifest, a README or `.git`. A folder that holds only test tooling (for example `linear-mock/`) is not, and the directories you read skills from are never the project repository. If it is a repository, use it and name it. Otherwise ask: "Where is the repository located?" and wait for the answer before Step 2: the repository may hold the default project. The developer may answer that none is available.
 2. Read what exists and is relevant: `CLAUDE.md` (its "Code2b workflow" section holds one `Lead developer:` and `Lead identity:` pair per lead; the first is the primary lead), `docs/CODING_STANDARDS.md` (its "Integrations" section holds the default Linear project), `docs/COMPANY_STANDARDS.md`, the glossary, relevant ADRs, READMEs and code in the affected area. Read-only.
 3. Missing documents are fine for discovery. Do not create them and do not suggest running setup as a precondition.
 
@@ -91,7 +86,7 @@ Without code, state what is unknown. Never invent architecture, paths, existing 
 
 ## Step 2: Linear project and team
 
-Resolve and confirm the single project before anything else, in every entry except a rewrite (the ticket's own project applies): ask, then wait for the developer's answer before discovery or drafting. Nothing proceeds without a verified, accessible project.
+Resolve and confirm the single project before anything else, in every entry except a rewrite (the ticket's own project applies), the setup and polish handoffs included. A project named in a handoff or in CODING_STANDARDS is only the default to offer. Ask the project question as the only question of that reply, then wait. Until the developer answers, read no tickets, draft nothing, and ask nothing else. The project is confirmed when the developer has answered and Linear MCP has resolved it. Nothing proceeds without a verified, accessible project.
 
 1. **Inspect the Linear MCP capabilities** actually present in this session (tool names and parameters). If Linear MCP is unavailable, say so and stop: the batch has no verifiable destination.
 2. **Configured default.** `docs/CODING_STANDARDS.md` ("Integrations") is the only source of the default project. If `CLAUDE.md` names a different project, disclose the discrepancy and use CODING_STANDARDS; do not edit either file.
@@ -273,7 +268,7 @@ Initial status is not asked: the team's default initial status applies (`code2b-
 After a clear yes:
 
 1. Build the ticket-creation request (format below). Read its schema first, `schemas/ticket-creation-request.schema.json` in the `code2b-report` skill directory, and match its field names exactly.
-2. Call the Skill tool with skill `code2b-report` and the request JSON as its arguments. Invoking another skill from inside this one is expected and works. This call is the handoff: reading `code2b-report`'s files and running its steps yourself is not.
+2. Call the Skill tool with skill `code2b-report` and the request JSON as its arguments. Invoking another skill from inside this one is expected and works. This call is the handoff: reading `code2b-report`'s files and running its steps yourself is not. One call carries one request: a second request (for example a rewrite after a creation) is a second, separate Skill tool call.
 3. Let `code2b-report` run its action 7: it makes every create, relationship and status write.
 4. Answer from its returned results (below).
 
@@ -283,14 +278,14 @@ The request is the ticket-creation request that `code2b-report` validates (actio
 
 `code2b-report` returns a result per ticket, per relationship and per status change, and for every failed relationship or Blocked status the fallback it delivered: a comment tagging the primary lead on the blocked ticket, or a Slack message to the primary lead when the comment failed too.
 
-**Full success** (every ticket confirmed created with the approved attributes, every relationship and Blocked status confirmed): your entire reply is the links to the created tickets, one per line, in preview order (a polish handoff adds its one return line). Nothing else: no intro line, no recap of attributes, statuses or relationships from `code2b-report`'s result, no offer, no next step.
+**Full success** (every ticket confirmed created with the approved attributes, every relationship and Blocked status confirmed, and no write returned an error or an unconfirmed result, even when a later read found the ticket): your entire reply is the links to the created tickets, one per line, in preview order (a polish handoff adds its one return line). Nothing else: no intro line, no recap of attributes, statuses or relationships from `code2b-report`'s result, no offer, no next step.
 
 **Anything else:**
 
 1. State the problem in one line.
-2. Group the outcome: **created** (confirmed, with links), **not created** (confirmed by evidence), **uncertain** (sent but unconfirmed), and **not attempted**.
+2. Group the outcome: **created** (confirmed, with links), **not created** (confirmed by evidence), **uncertain** (sent but unconfirmed), and **not attempted**. A ticket found after an unconfirmed write is listed under **created** with that evidence.
 3. Report a failed or uncertain relationship or Blocked status separately from ticket creation: the tickets exist; the blocking link or status does not, or is unconfirmed. Also say whether the lead was told (comment or Slack) and quote what was sent.
 4. Name the tickets and relationships the developer should retry. For uncertain ones, say what to check first.
-5. Do not retry automatically. When the developer asks for a retry, send `code2b-report` only the remaining items, with the confirmed identifiers of created tickets, so nothing is created twice.
+5. Do not retry automatically, and never send the same write twice (`code2b-report`, "One call per write"). When the developer asks for a retry, send `code2b-report` only the remaining items, with the confirmed identifiers of created tickets, so nothing is created twice.
 
 Keep the confirmed results in this conversation. No background service, polling loop or persistence file.

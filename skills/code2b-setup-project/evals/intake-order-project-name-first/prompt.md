@@ -2,7 +2,7 @@
 tags: [skill-creator]
 max_turns: 30
 timeout_seconds: 900
-plugins: ["../..", "mattpocock-skills", "i-have-adhd"]
+plugins: ["../..", "mattpocock-skills", "../../../third_party_skills"]
 allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
 ---
 

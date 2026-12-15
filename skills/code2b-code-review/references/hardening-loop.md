@@ -22,7 +22,7 @@ Budget authorization starts at the mode default (`diff-and-impact`: 15 active mi
 
 ## 3. Batch decisions
 
-The hardener completes all independent safe work and returns one batch. Present it to the developer in one message: each finding with its mutants, location, requirement source, gap and proposed task or question; proposed scope expansions; profile or installation proposals; budget extension requests; candidate equivalents. Record every answer with the developer's identity and time and pass it back. Do not decide on the developer's behalf, and never treat silence or a general "go ahead" as approval of a specific exclusion.
+The hardener completes all independent safe work and returns one batch. Present it to the developer in one message: each finding with its mutants, location, requirement source, gap and proposed task or question; each open `timeout` or `error` mutant (or group with one cause) with its options; proposed scope expansions; profile or installation proposals; budget extension requests; candidate equivalents. Record every answer with the developer's identity and time and pass it back. Do not decide on the developer's behalf, and never treat silence or a general "go ahead" as approval of a specific exclusion.
 
 ## 4. Delegate an approved test task
 
