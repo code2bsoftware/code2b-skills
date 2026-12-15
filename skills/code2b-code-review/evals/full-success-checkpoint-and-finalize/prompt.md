@@ -1,5 +1,5 @@
 ---
-plugins: ["../..", "../../../code2b-hardener", "../../../code2b-report", "../../../code2b-visualize"]
+plugins: ["../..", "../../../code2b-hardener", "../../../code2b-report", "../../../code2b-visualize", "mattpocock-skills"]
 tags: [skill-creator]
 max_turns: 60
 timeout_seconds: 1200

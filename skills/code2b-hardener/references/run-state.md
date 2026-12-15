@@ -73,7 +73,7 @@ Returned to the coordinator for `code2b-report`. One summary per run record revi
 - source identity (tree, commit if applicable), review baseline and candidate;
 - mode and mutation scope;
 - tool and profile identity per language;
-- primary outcome, secondary causes, deviation flag and approver for each deviation;
+- primary outcome, secondary causes, deviation flag and each deviation (scope, reason, approver, time);
 - counts per language and category, planned / executed, raw and adjusted score or `N/A`;
 - durations: counted active time, authorized budget, uncounted waits and implementation time;
 - unfinished scope;

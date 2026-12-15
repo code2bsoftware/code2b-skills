@@ -6,7 +6,7 @@ A **profile** binds one language to one mutation tool for one project. Projects 
 
 Project `docs/CODING_STANDARDS.md`, section "Mutation testing", is the only source. `docs/COMPANY_STANDARDS.md` defines no mutation-testing defaults: profiles are per project.
 
-If no applicable profile exists for a language in scope, propose a concrete compatible profile (all fields below, with the tool version you actually verified; see the not-installed case below) for the developer to approve through the coordinator. An approved proposal applies to the current run and is recorded in the manifest; recording it permanently in `docs/CODING_STANDARDS.md` is a separate `code2b-setup-project` item.
+If no applicable profile exists for a language in scope, propose a concrete compatible profile (all fields below, with the tool version you actually verified; see the not-installed case below) for the developer to approve through the coordinator. Show the proposal as that table, every row in order, each with a concrete value or `none` and why. Name the operators; never write "the tool's defaults" without listing them. State the per-mutant timeout and how the tool enforces and reports it. The mutant run command runs one mutant, or the tool's per-mutant equivalent. An approved proposal applies to the current run and is recorded in the manifest; recording it permanently in `docs/CODING_STANDARDS.md` is a separate `code2b-setup-project` item.
 
 If an approved tool is unavailable or incompatible, report exactly what failed. Installing it, changing dependencies or configuration, or substituting another tool each need explicit approval first. Never report execution that did not happen.
 

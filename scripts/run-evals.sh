@@ -43,4 +43,12 @@ args=(plugin eval s --eval-dir "$skill/evals" --trust-plugin --no-publish
 [[ -n $case_glob ]] && args+=(--case "$case_glob")
 
 cd "$work"
-TMPDIR="$work/tmp" claude "${args[@]}" "$@"
+# Cap the run's memory (default 6G, EVAL_MEM_MAX=off disables it). A runaway case,
+# such as a mutant stuck in a loop that keeps appending to a list, then ends only
+# that run instead of filling RAM and freezing the machine.
+cap=()
+if [[ ${EVAL_MEM_MAX:-6G} != off ]] && command -v systemd-run >/dev/null &&
+   systemd-run --user --scope -q -p MemoryMax=64M true 2>/dev/null; then
+  cap=(systemd-run --user --scope -q -p "MemoryMax=${EVAL_MEM_MAX:-6G}" -p MemorySwapMax=0)
+fi
+"${cap[@]}" env TMPDIR="$work/tmp" claude "${args[@]}" "$@"

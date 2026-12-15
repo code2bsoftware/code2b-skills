@@ -42,6 +42,7 @@ Claude Code skills that take a project from setup to a reviewed PR. The skill fi
   - **Also changed.** Branch names follow the Linear branch name (`<user>/dev-<n>-<slug>`). COMPANY_STANDARDS no longer claims mutation-testing defaults: profiles are per project.
 - **Slack MCP is optional.** Setup requires only Linear MCP. Without Slack, a skill-issue report is returned for the developer to paste into the `agent-skills` channel.
 - **One command for every eval case (DEV-1123).** `scripts/run-evals.sh <skill>` runs a skill's whole eval suite, including the cases that load sibling skills (see "Run the evals").
+- **Ticket review asks before implementing.** For a low/none-only ticket, `code2b-ticket-review` no longer invokes `code2b-implement` automatically. It asks whether to invoke it now or to first explain the scope and the changes it will make. PR findings mode asks the same once for all low/none finding fixes.
 
 ## What's changed in 0.0.3
 
@@ -54,7 +55,7 @@ Claude Code skills that take a project from setup to a reviewed PR. The skill fi
   - A tool that isn't installed is proposed with its version marked unverified, never installed or substituted.
 - **Hardener test tasks that expose a bug.** `code2b-implement` still writes and runs the approved test, leaves it failing and uncommitted, and records the defect in the handoff. The review coordinator reports the defect instead of looping.
 - **Linear comments.** Every item carries the reference the project's comment format asks for.
-- **Skill lookup.** A skill the session lists as available is never reported missing.
+- **Skill lookup.** User-invoked skills (`i-have-adhd`, `to-tickets`, `wayfinder`, `retro`) ship in `skills/third_party_skills/` and are read from that fixed path, never looked up in the skill list (shared contract item 13 in `code2b-setup-project`).
 - **Evals.** Every skill is agent-tested, and 156 of 160 cases pass. Graders now check the full run; the remaining failures come from sandbox limits.
 
 ## What's changed in 0.0.2
@@ -99,14 +100,16 @@ Symlink each skill into `~/.claude/skills/`. Do not copy them: a symlink keeps e
 
 ```bash
 mkdir -p ~/.claude/skills
-for skill in "$PWD"/skills/code2b-*; do
+for skill in "$PWD"/skills/code2b-* "$PWD"/skills/third_party_skills; do
   ln -sfn "$skill" ~/.claude/skills/"$(basename "$skill")"
 done
 ```
 
+`third_party_skills` holds the user-invoked skills the code2b skills read from a fixed path next to them: `i-have-adhd`, and the Matt Pocock skills `to-tickets`, `wayfinder` and `retro` ([third_party_skills/README.md](skills/third_party_skills/README.md)).
+
 Run it from the repository root. If `~/.claude/skills/<skill>` is an older copied folder, delete that folder first: `ln` does not replace a real directory.
 
-Also install the [Matt Pocock skills](https://github.com/mattpocock/skills) `grill-with-docs`, `wayfinder`, `to-tickets`, `tdd`, `pr`, `retro`, `grilling`, `domain-modeling` and `writing-for-agents`, and the [`i-have-adhd`](https://github.com/ayghri/i-have-adhd) plugin. Then run `code2b-setup-project` in your repository; no ticket is implemented until setup is complete. The human-review page needs VS Code with its `code` CLI and Python 3.
+Also install the [Matt Pocock skills](https://github.com/mattpocock/skills) plugin for the skills the code2b skills invoke: `grill-with-docs`, `tdd`, `pr`, `grilling`, `domain-modeling` and `writing-for-agents`. Then run `code2b-setup-project` in your repository; no ticket is implemented until setup is complete. The human-review page needs VS Code with its `code` CLI and Python 3.
 
 ## Run the evals
 
@@ -120,6 +123,7 @@ scripts/run-evals.sh code2b-tickets -- --runs 1 --model sonnet -j 4 # extra clau
 
 - **Needs** `bubblewrap` and `socat` (`apt-get install -y bubblewrap socat`).
 - **Defaults:** runs the case scaffolds, grants Bash, Write and Edit, and runs no no-plugin baseline.
+- **Memory cap:** each run is capped at 6 GB through `systemd-run --user`, when available, so a runaway case ends that run instead of freezing the machine. Change it with `EVAL_MEM_MAX=8G`; `EVAL_MEM_MAX=off` disables it.
 - **Results** go to `evals-results/<skill>/<timestamp>/` (`result.json`, `report.html`; ignored by git). `KEEP_WORK=1` keeps the run traces.
 
 Company baseline: [COMPANY_STANDARDS.md](COMPANY_STANDARDS.md). No skill changes it in a project, not even for a verified lead. `code2b-setup-project` only imports it verbatim, and re-imports it when the project's copy has an older `Version:` line; a project records its own values as Project choices in CODING_STANDARDS.
