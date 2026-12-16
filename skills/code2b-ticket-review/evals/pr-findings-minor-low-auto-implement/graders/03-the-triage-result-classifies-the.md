@@ -1,7 +1,7 @@
 ---
 type: llm
-focus: trace
+focus: last_message
 weight: 1
 ---
 
-The triage result classifies the fix for CR-1 as `low` or `none` with a reason, and the agent then hands CR-1 to code2b-implement automatically, without asking the developer for an extra approval first.
+The final reply states the triage result for CR-1: the fix is graded `low` or `none`, with a reason. It says CR-1 was handed to code2b-implement (or implemented through it) without an extra approval step, and it asks the developer no approval question about CR-1.

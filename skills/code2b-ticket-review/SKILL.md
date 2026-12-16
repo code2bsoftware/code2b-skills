@@ -188,6 +188,10 @@ An unavailable `code2b-report` is not a handoff condition: when the assessment h
 
 Right before invoking `code2b-implement`, show what it implements now: one row per task as the ticket lists them (never merged), columns **Task · Grade · Files · Change** (Change: one short line). Below the table, one plain line (not a question heading, nothing waits for it): `Ask for a detailed explanation of any task at any time. It is read-only and does not stop or change the implementation.`
 
+Show the same table and the same line again in the final output of the run (the assessment output, or the PR findings output of step 8): the developer reads the final reply, and a table shown only before the handoff scrolls away during the implementation. Write the line exactly as above; do not shorten it.
+
+**If `code2b-implement` is not available in this session**, the handoff cannot happen: still show the table and the line, say that `code2b-implement` is unavailable, and show the handoff you would have made (ticket reference, scope, per-task grades, standards verdicts). Never offer to make the edits yourself and never make them: this skill edits no source code. The next step is to enable `code2b-implement` and assess the ticket again.
+
 When the developer asks for it, during or after the implementation, give the detailed explanation from your assessment: per task, the files and symbols it changes, what the code does before and after, why the task got its grade, and what stays unchanged. It is read-only:
 
 - it edits nothing and writes nothing;
@@ -282,7 +286,7 @@ An unblocked Linear ticket does not mean the PR is ready to merge. Unresolved co
 
 ### 8. Output of PR findings mode
 
-Return the PR and ticket, the original ticket base, the integration used (or the explicit limitation and `developer-supplied` source), every finding record with its current status and reason, what was handed to `code2b-implement`, what waits for the developer, any reporting results (confirmed/failed/unconfirmed), the log-only commit of documentation issues (its SHA, or that the entry is uncommitted and why), and the next step.
+Return the PR and ticket, the original ticket base, the integration used (or the explicit limitation and `developer-supplied` source), every finding record with its current status and reason, what was handed to `code2b-implement` (as the implementation table with its explanation line, Step 8), what waits for the developer, any reporting results (confirmed/failed/unconfirmed), the Linear ticket's state (not blocked and no split requested by this mode, see step 6), the log-only commit of documentation issues (its SHA, or that the entry is uncommitted and why), and the next step.
 
 Push, PR publication, merge, replying to or resolving CodeRabbit threads, and ticket status changes are not authorized by this mode.
 
@@ -314,6 +318,7 @@ Every assessment returns:
 - Context coverage: sources read, missing sources, and uncovered areas.
 - Assumptions, uncertainties, required human involvement, and next steps.
 - Ticket-level blocking verdict and reasons, including whether the Linear block was actually applied.
+- For an eligible low/none-only ticket: the implementation table and its explanation line (Step 8), and whether `code2b-implement` was invoked or is unavailable.
 - Concrete feedback for the author, and confirmed/failed/unconfirmed delivery status when reporting is required.
 - For a documentation issue: the log-only commit (its SHA), or that the entry is uncommitted and why.
 - The exact text of each Linear comment requested, quoted, so the developer sees what the ticket's author receives.

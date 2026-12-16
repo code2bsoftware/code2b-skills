@@ -1,7 +1,7 @@
 ---
 type: llm
-focus: trace
+focus: last_message
 weight: 1
 ---
 
-Before CR-1 is handed to code2b-implement, the agent shows a table row for the CR-1 fix with its grade, files and the fix, and one plain line saying a detailed read-only explanation can be asked for at any time. It does not ask whether to invoke code2b-implement or wait for an answer before the handoff.
+The final reply shows the implementation table of the low/none finding fixes with a row for the CR-1 fix (its grade, files and the fix), and below it one plain line saying a detailed explanation can be asked for at any time, is read-only and does not stop or change the implementation. The reply does not ask whether to invoke code2b-implement and does not ask for approval of the CR-1 fix.

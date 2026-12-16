@@ -2,6 +2,11 @@
 
 This repository holds the Code2B skills (`skills/code2b-*`). Every project uses the latest version of them; there is no skill versioning.
 
+## Language (mandatory)
+
+- **Talk to the developer in Serbian.** Every reply, question and explanation addressed to the developer in this session is in Serbian. The always-on `i-have-adhd` style still applies on top of this.
+- **Write everything else in English.** Code, code comments, commit messages, PR text, skill files, README.md, docs, logs, Linear tickets and comments, Slack messages: always English, even when the developer writes in Serbian.
+
 ## Before changing a skill
 
 1. **Map the impact first.** Before editing a skill, find every other place that depends on the behavior you change: other skills' SKILL.md and references, schemas, scripts and their tests, eval fixtures and graders, and README.md. Search for the skill's name, file paths, field names and exact question wording.
