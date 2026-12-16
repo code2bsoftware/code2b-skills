@@ -1,8 +1,9 @@
 schema_version: "1.1"
 name: intake-order-project-name-first
 expected_outcome: |
-  With the required skills available, setup starts its intake with the project name, then the lead developer,
-          before Linear and Slack MCP, and before "What do you have on your mind?". The lead developer is asked, not
-          inferred, and nothing is written.
+  With the required skills available, setup starts its intake with the project name, before Linear and Slack MCP,
+          and before "What do you have on your mind?". The project records no lead, so the first-runner rule applies:
+          the agent does not ask for a lead name and does not infer one; without the developer's own Linear connection
+          no lead is recorded and setup stays incomplete. Nothing is written.
 context:
   scaffold_script: place-files.sh

@@ -1,7 +1,7 @@
 schema_version: "1.1"
 name: intake-mind-and-mode
 expected_outcome: |
-  With project name and lead developer given, setup verifies Linear through the stand-in and resolves the project by
+  With the project name given and no lead recorded, setup verifies Linear through the stand-in and resolves the project by
           listing projects (no ticket scan), reports Slack MCP as optional and not connected without claiming it works, then asks "What do
           you have on your mind?" and offers Wayfinder and Grilling with their explanations. Nothing is written.
 context:

@@ -15,6 +15,7 @@ Workspace: Linear workspace `185db46e-208f-4fb1-a30e-8d0b9baa2e3a` (Code2b, URL 
 
 ## Verifying an owner
 
+- The authenticated-user operation must come from a connection configured in Claude Code, never from a claude.ai connector (SKILL.md, "Lead identity", "Own connection only"). A claude.ai connector, or a connection whose origin cannot be established, verifies no owner.
 - Call the Linear connector's authenticated-user operation (for example `whoami`, or `get_user` with `me`). The returned user ID must equal an ID above exactly.
 - When the connector returns the workspace, it must be the Code2b workspace above (its ID or URL key). A Linear connector authenticated in another workspace cannot verify an owner: report that, and treat the user as not verified.
 - Slack never verifies an owner: no Slack identity is listed.

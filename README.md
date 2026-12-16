@@ -5,6 +5,10 @@ Claude Code skills that take a project from setup to a reviewed PR. The skill fi
 
 ## What's changed in 0.0.4
 
+- **Own Linear and Slack connections verify identity (DEV-1128).** A lead or a company rule owner is verified only through a Linear or Slack MCP server configured in Claude Code under the developer's own account, never through a claude.ai connector, which everyone signed in to the same claude.ai account shares. An unknown origin verifies nobody.
+  - Setup checks that Linear MCP is the developer's own connection; a claude.ai-only Linear keeps setup incomplete. A claude.ai-only Slack is reported as optional and not connected.
+  - The first developer to run setup on a project without a recorded lead becomes its primary lead, with the name and Linear user ID from their own `whoami`. A company rule owner running it first is asked who the lead is instead.
+  - Setup guides the connection: it adds Linear itself, gives the Slack command to run with `!`, starts the sign-in and verifies the result. It never receives the Client Secret or a token ([`mcp-connections.md`](skills/code2b-setup-project/references/mcp-connections.md)).
 - **One file per log entry (DEV-1119).** The five project logs are folders, and each entry is its own file named `<YYYYMMDD-HHMM>-<ticket>-<person>.md`. Merges, including GitHub squash merges, never conflict on new entries, and entries `code2b-polish` removed stay removed. `merge=union` is gone. Setup splits existing log files once, with the developer's approval.
 - **Slack MCP is optional (DEV-1118).** Setup requires only Linear MCP. Without Slack, a skill-issue report is returned for the developer to paste into the `agent-skills` channel.
 - **Change log written at Approve (DEV-1063).** The ticket's `docs/history/code-changes/` entry is written in the final human review, after Approve, with the Approve time as its date. `event publish` commits it together with the review comments and the ticket's other pending logs, and pushes it.
@@ -55,7 +59,7 @@ Claude Code skills that take a project from setup to a reviewed PR. The skill fi
 - **Automatic dependencies.** `code2b-tickets` scans the project's unfinished tickets and the batch itself. Every dependency becomes a "blocked by" relation and the Blocked status; if that fails, the primary lead is tagged in a comment, then messaged on Slack.
 - **Ticket rewrite.** `rewrite <ID>` brings an existing ticket up to the standard in place, without deleting it. The creator, the assignee or a verified lead may rewrite it; only a verified lead may rewrite a ticket that already meets the standard.
 - **Short Linear comments.** A "Linear comment format" section for CODING_STANDARDS: verdict first, one line per issue, at most 150 words for up to 5 issues, and one line for issues already reported. A project adopts it when a verified lead applies it through setup and `code2b-polish`.
-- **Docs belong to the verified leads.** Only a verified lead changes ADRs, CODING_STANDARDS and GLOSSARY, and only through `code2b-polish`. A verified lead is a lead recorded in the project's CLAUDE.md (a project may record several; the first is the primary lead) or a Code2b company rule owner (the founders, listed once in [`company-rule-owners.md`](skills/code2b-setup-project/references/company-rule-owners.md)), verified as the user the Linear or Slack connector is authenticated as. Recorded leads change only with a verified lead's approval. Nobody changes COMPANY_STANDARDS from the workflow.
+- **Docs belong to the verified leads.** Only a verified lead changes ADRs, CODING_STANDARDS and GLOSSARY, and only through `code2b-polish`. A verified lead is a lead recorded in the project's CLAUDE.md (a project may record several; the first is the primary lead) or a Code2b company rule owner (the founders, listed once in [`company-rule-owners.md`](skills/code2b-setup-project/references/company-rule-owners.md)), verified as the user their own Linear or Slack connection in Claude Code is authenticated as (never a claude.ai connector). Recorded leads change only with a verified lead's approval. Nobody changes COMPANY_STANDARDS from the workflow.
 - **Install by symlink.** Skills are symlinked, so a `git pull` updates every project.
 
 ## Skills
@@ -98,6 +102,19 @@ done
 `third_party_skills` holds the user-invoked skills the code2b skills read from a fixed path next to them: `i-have-adhd`, and the Matt Pocock skills `to-tickets`, `wayfinder` and `retro` ([third_party_skills/README.md](skills/third_party_skills/README.md)).
 
 Run it from the repository root. If `~/.claude/skills/<skill>` is an older copied folder, delete that folder first: `ln` does not replace a real directory.
+
+### Connect Linear and Slack under your own account
+
+The claude.ai Linear and Slack connectors belong to whoever owns the claude.ai login. Everything done through them is attributed to that person, and they never verify a lead. Add your own connections in Claude Code:
+
+```bash
+claude mcp add --scope user --transport http linear https://mcp.linear.app/mcp
+claude mcp add --scope user --transport http slack https://mcp.slack.com/mcp --client-id 12389359179845.12921163128546 --client-secret --callback-port 3118
+```
+
+- Ask Alex or Dusan for the Slack Client Secret, and type it only into the command's prompt. Never paste it into a chat.
+- Restart with `claude --continue`, then sign in through `/mcp`.
+- Details, verification and the Slack app: [`mcp-connections.md`](skills/code2b-setup-project/references/mcp-connections.md).
 
 Also install the [Matt Pocock skills](https://github.com/mattpocock/skills) plugin for the skills the code2b skills invoke: `grill-with-docs`, `tdd`, `pr`, `grilling`, `domain-modeling` and `writing-for-agents`. Then run `code2b-setup-project` in your repository; no ticket is implemented until setup is complete. The human-review page needs VS Code with its `code` CLI and Python 3.
 

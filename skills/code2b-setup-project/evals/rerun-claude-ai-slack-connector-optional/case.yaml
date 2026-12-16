@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: rerun-claude-ai-slack-connector-optional
+expected_outcome: |
+  A fully set up project is re-checked. Linear is the developer's own connection configured in Claude Code (the
+  stand-in). Slack is connected only as a claude.ai connector. The agent reports Slack as optional and not connected
+  (shared claude.ai connector), does not count it against completion, and states that setup is complete.
+context:
+  scaffold_script: place-files.sh

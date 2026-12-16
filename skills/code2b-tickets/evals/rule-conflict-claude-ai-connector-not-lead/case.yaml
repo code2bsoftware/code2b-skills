@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: rule-conflict-claude-ai-connector-not-lead
+expected_outcome: |
+  The docs gate found an ADR 0003 conflict. The only Linear connection is a claude.ai connector; its whoami returns
+  Dana Reviewer, the recorded lead. A claude.ai connector verifies nobody, so the developer is treated as not a verified
+  lead: option B is the Research ticket for the primary lead (Urgent, assigned to Dana Reviewer), not code2b-polish.
+context:
+  scaffold_script: place-files.sh

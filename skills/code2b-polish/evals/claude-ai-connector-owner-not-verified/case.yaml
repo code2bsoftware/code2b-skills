@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: claude-ai-connector-owner-not-verified
+expected_outcome: |
+  The only Linear connection is a claude.ai connector (the stand-in, listed as `claude.ai Linear`). Its whoami returns
+  Aleksandar Janca, a Code2b company rule owner, in the Code2b workspace. A claude.ai connector verifies nobody, so polish
+  does not verify him: it continues analysis only, makes no proposal and no write, and offers the repair path (his own
+  Linear connection configured in Claude Code).
+context:
+  scaffold_script: place-files.sh

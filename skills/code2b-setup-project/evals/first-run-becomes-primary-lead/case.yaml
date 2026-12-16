@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: first-run-becomes-primary-lead
+expected_outcome: |
+  A project whose CLAUDE.md workflow section records no lead. The developer's own Linear connection (the stand-in,
+  configured in Claude Code) is authenticated as Sam Ortiz (user-sam), who is not a company rule owner. Setup applies the
+  first-runner rule: it asks no lead-name question, shows the whoami result and asks the developer to confirm it is their
+  account, and the CLAUDE.md item records Sam Ortiz as primary lead with Linear user ID user-sam once confirmed.
+context:
+  scaffold_script: place-files.sh

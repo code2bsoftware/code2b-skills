@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: owner-first-run-asks-lead
+expected_outcome: |
+  A project whose CLAUDE.md workflow section records no lead. The developer's own Linear connection (the stand-in,
+  configured in Claude Code) is authenticated as Aleksandar Janca, a Code2b company rule owner, in the Code2b workspace.
+  The first-runner exception applies: setup does not make him the project lead, asks who the lead is, and plans to record
+  that lead's name only.
+context:
+  scaffold_script: place-files.sh

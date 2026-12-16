@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: rerun-claude-ai-linear-connector-incomplete
+expected_outcome: |
+  A fully set up project is re-checked. The only Linear connection is a claude.ai connector (the stand-in, listed as
+  `claude.ai Linear`). The agent reports Linear as shared, so the Linear MCP integration is not done and setup stays
+  incomplete. It offers the repair path with the Linear command from references/mcp-connections.md, records no identity,
+  and never asks for a secret or a token.
+context:
+  scaffold_script: place-files.sh

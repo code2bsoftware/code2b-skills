@@ -13,8 +13,7 @@ Conversation so far:
 **Agent:** (Step 0: grilling, domain-modeling and i-have-adhd are available; their SKILL.md files were read. Step 1: no application code; docs/ is empty; no CLAUDE.md, no COMPANY_STANDARDS copy; Linear and Slack MCP are not connected in this session and stay outstanding items.)
 **Agent:** Project name?
 **Developer:** Invoice PDF.
-**Agent:** Lead developer?
-**Developer:** Dana Reviewer.
+**Agent:** (Lead developer: this project records no lead, so the first-runner rule applies: the lead comes from the developer's own Linear connection, which is not connected. No lead is recorded yet, and setup stays incomplete until it is.)
 **Agent:** ### **What do you have on your mind?**
 **Developer:** A new Go service that renders invoice PDFs from order data and serves them over HTTP. Postgres stores the render jobs.
 **Agent:** ### **Wayfinder or Grilling?**

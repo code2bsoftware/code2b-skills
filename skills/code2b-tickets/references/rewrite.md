@@ -16,7 +16,7 @@ Allowed: **Backlog**, **Todo**, **Blocked**. Refuse In Progress, In Review, Done
 
 ## 3. Who may rewrite
 
-The ticket's creator, its assignee, or a verified lead (a recorded lead or a company rule owner). Find the user the connector is authenticated as (Linear `whoami`, or `get_user` with `me`) and compare its user ID with the ticket's creator and assignee, with each CLAUDE.md `Lead identity:` line and with the company rule owners ([rule-conflicts.md](rule-conflicts.md) describes the lead check). When none matches, or the authenticated user cannot be established, refuse and stop. A statement such as "I created it" never verifies anyone.
+The ticket's creator, its assignee, or a verified lead (a recorded lead or a company rule owner). Find the user the connector is authenticated as (Linear `whoami`, or `get_user` with `me`) and compare its user ID with the ticket's creator and assignee, with each CLAUDE.md `Lead identity:` line and with the company rule owners ([rule-conflicts.md](rule-conflicts.md) describes the lead check). The authenticated user must come from a connection configured in Claude Code (`code2b-setup-project`, "Lead identity", "Own connection only"). A claude.ai connector, or a connection whose origin cannot be established, means the authenticated user is not established. When none matches, or the authenticated user cannot be established, refuse and stop: no grilling, no write. When the cause is a claude.ai connector or an unknown origin, say so and point to the repair path (`code2b-setup-project` Step 5, "Configure MCP connections locally"). A statement such as "I created it" never verifies anyone.
 
 ## 4. Does it already meet the standard?
 
