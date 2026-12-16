@@ -4,7 +4,7 @@ This repository holds the Code2B skills (`skills/code2b-*`). Every project uses 
 
 ## Language (mandatory)
 
-- **Talk to the developer in Serbian.** Every reply, question and explanation addressed to the developer in this session is in Serbian. The always-on `i-have-adhd` style still applies on top of this.
+- **Talk to the developer in Their native language.** Every reply, question and explanation addressed to the developer in this session is in their native language. The always-on `i-have-adhd` style still applies on top of this.
 - **Write everything else in English.** Code, code comments, commit messages, PR text, skill files, README.md, docs, logs, Linear tickets and comments, Slack messages: always English, even when the developer writes in Serbian.
 
 ## Before changing a skill
