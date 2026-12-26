@@ -1,7 +1,17 @@
 # Code2B Agentic Workflow
-Release version 0.0.5
+Release version 0.0.6
 
 Claude Code skills that take a project from setup to a reviewed PR. The skill files are authoritative.
+
+## What's changed in 0.0.6
+
+All of it is DEV-1236. The developer still pushes and merges.
+
+- **The PR opens by itself.** After a full-success ticket review, `code2b-code-review` notices the developer's push and asks PRBot for the PR in the project's Slack channel, unless one is open. Without Slack MCP the developer asks PRBot, and the session continues when the PR is open.
+- **CodeRabbit is waited for.** The session watches the `CodeRabbit` check in the background, at most 30 minutes, and continues on its own. Zero findings open the human-review page. A skipped, rate-limited, failed or cancelled review never counts as zero findings. `code2b-code-review <ticket>` continues at the same point later, without a new review.
+- **Findings are processed.** CodeRabbit's findings go to `code2b-ticket-review` by the existing rules. When all are closed and a fix was made, the workflow asks before it starts the new final review.
+- **Setup.** `code2b-setup-project` records the PR channel and PRBot, always offers CodeRabbit MCP (each developer with their own account, read-only) and checks `gh`. All are optional.
+- **Effort restores itself.** A running review sets its effort back to `high` without a question. It still asks for `/model opus`.
 
 ## What's changed in 0.0.5
 
@@ -81,11 +91,11 @@ All of it is DEV-1228.
 | [`code2b-tickets`](skills/code2b-tickets/SKILL.md) | Draft Technical, Research and update-skill tickets, check them against the project docs and open tickets, add their blocking dependencies, approve them; rewrite one existing ticket on request; split a ticket `code2b-ticket-review` hands over |
 | [`code2b-ticket-review`](skills/code2b-ticket-review/SKILL.md) | Assess a ticket before implementation; hands its independent low/none tasks to `code2b-implement`, and starts a split when the developer chooses one |
 | [`code2b-implement`](skills/code2b-implement/SKILL.md) | Implement an assessed ticket: independent low/none tasks alone, elevated and waiting tasks with the developer |
-| [`code2b-code-review`](skills/code2b-code-review/SKILL.md) | Final review (ticket, release, polish); fixes naming findings automatically before the Spec axis; writes the description of the ticket's open PR |
+| [`code2b-code-review`](skills/code2b-code-review/SKILL.md) | Final review (ticket, release, polish); fixes naming findings automatically before the Spec axis; writes the description of the ticket's PR, asks PRBot to open it, waits for CodeRabbit and hands its findings on |
 | [`code2b-hardener`](skills/code2b-hardener/SKILL.md) | Mutation testing inside the final review |
 | [`code2b-visualize`](skills/code2b-visualize/SKILL.md) | Human-review page in VS Code |
 | [`code2b-polish`](skills/code2b-polish/SKILL.md) | Verified-lead retrospective; the only path for changing ADRs, CODING_STANDARDS and GLOSSARY |
-| [`code2b-report`](skills/code2b-report/SKILL.md) | Only path for logs and Linear/Slack writes; also changes a ticket's status and posts comments for the developer |
+| [`code2b-report`](skills/code2b-report/SKILL.md) | Only path for logs and Linear/Slack writes; also changes a ticket's status and posts comments for the developer, and sends the message that asks PRBot for a PR |
 
 Project logs:
 
@@ -114,20 +124,22 @@ done
 
 Run it from the repository root. If `~/.claude/skills/<skill>` is an older copied folder, delete that folder first: `ln` does not replace a real directory.
 
-### Connect Linear and Slack under your own account
+### Connect Linear, Slack and CodeRabbit under your own account
 
 The claude.ai Linear and Slack connectors belong to whoever owns the claude.ai login. Everything done through them is attributed to that person, and they never verify a lead. Add your own connections in Claude Code:
 
 ```bash
 claude mcp add --scope user --transport http linear https://mcp.linear.app/mcp
 claude mcp add --scope user --transport http slack https://mcp.slack.com/mcp --client-id 12389359179845.12921163128546 --client-secret --callback-port 3118
+claude mcp add --transport http --scope user coderabbit https://mcp.coderabbit.ai/
 ```
 
 - Ask Alex or Dusan for the Slack Client Secret, and type it only into the command's prompt. Never paste it into a chat.
+- CodeRabbit is optional. Sign in with your own CodeRabbit account and choose **Read only**. Without it, you paste CodeRabbit's findings.
 - Restart with `claude --continue`, then sign in through `/mcp`.
 - Details, verification and the Slack app: [`mcp-connections.md`](skills/code2b-setup-project/references/mcp-connections.md).
 
-Also install the [Matt Pocock skills](https://github.com/mattpocock/skills) plugin for the skills the code2b skills invoke: `grill-with-docs`, `tdd`, `pr`, `grilling`, `domain-modeling` and `writing-for-agents`. Then run `code2b-setup-project` in your repository; no ticket is implemented until setup is complete. The human-review page needs VS Code with its `code` CLI and Python 3. The PR description needs the GitHub CLI `gh`, signed in (`gh auth login`); without it, the text is shown in chat.
+Also install the [Matt Pocock skills](https://github.com/mattpocock/skills) plugin for the skills the code2b skills invoke: `grill-with-docs`, `tdd`, `pr`, `grilling`, `domain-modeling` and `writing-for-agents`. Then run `code2b-setup-project` in your repository; no ticket is implemented until setup is complete. The human-review page needs VS Code with its `code` CLI and Python 3. The PR description, and noticing the PR and the end of CodeRabbit's review, need the GitHub CLI `gh`, signed in (`gh auth login`); without it, the text is shown in chat and you tell the session when CodeRabbit has finished.
 
 Keep Claude Code up to date (`claude update`, and the VS Code extension): the skills run on the alias `opus`, and an older Claude Code can start an older Opus.
 

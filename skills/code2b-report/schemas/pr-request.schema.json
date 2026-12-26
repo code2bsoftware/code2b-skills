@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "code2b-report: ask PRBot to open a ticket's PR (action 13)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["action", "caller", "ticket", "repository", "base_branch", "head_branch", "head", "compare_url", "channel_id", "prbot_user_id"],
+  "properties": {
+    "action": {"const": "request-pr"},
+    "caller": {"const": "code2b-code-review"},
+    "ticket": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*-[0-9]+$"},
+    "repository": {"type": "string", "pattern": "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$"},
+    "base_branch": {"type": "string", "minLength": 1},
+    "head_branch": {"type": "string", "minLength": 1},
+    "head": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "compare_url": {
+      "description": "https://github.com/<repository>/compare/<base_branch>...<head_branch>?expand=1",
+      "type": "string",
+      "pattern": "^https://github\\.com/[^/\\s]+/[^/\\s]+/compare/\\S+\\.\\.\\.\\S+\\?expand=1$"
+    },
+    "channel_id": {"type": "string", "pattern": "^[CG][A-Z0-9]+$"},
+    "prbot_user_id": {"type": "string", "pattern": "^[UW][A-Z0-9]+$"}
+  }
+}

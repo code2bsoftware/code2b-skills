@@ -3,7 +3,7 @@ name: code2b-report
 model: opus
 effort: medium
 allowed-tools: Bash(printenv CLAUDE_EFFORT)
-description: The single reporting boundary for the code2b workflow. Writes authorized project log entries in docs/history/ and docs/retrospective/, the approved log-layout migration from code2b-setup-project, and the Polish status updates and retrospective cleanup of a code2b-polish run; and delivers authorized Slack/Linear updates through MCP — comments and blocks on existing Linear tickets, skill-issues Slack reports, explicitly authorized Slack messages, a ticket status change or a plain ticket comment a developer asks for and confirms, developer-approved setup provisioning, and developer-approved ticket batches and ticket rewrites prepared by code2b-tickets. Other skills (including code2b-ticket-review, code2b-setup-project and code2b-code-review) must invoke this skill for every log write and every Slack/Linear MCP write instead of writing directly. Also use when a developer wants to report a ticket issue, a docs issue, a skill issue, or completed code changes, move an existing ticket to another workflow status ("move DEV-12 to In Progress", "unblock DEV-12"), or post a comment on a ticket and tag people. Creates or rewrites Linear tickets only from an approved code2b-tickets request, never as a side effect of reporting.
+description: The single reporting boundary for the code2b workflow. Writes authorized project log entries in docs/history/ and docs/retrospective/, the approved log-layout migration from code2b-setup-project, and the Polish status updates and retrospective cleanup of a code2b-polish run; and delivers authorized Slack/Linear updates through MCP — comments and blocks on existing Linear tickets, skill-issues Slack reports, explicitly authorized Slack messages, the one message that asks PRBot to open a ticket's PR (from code2b-code-review only), a ticket status change or a plain ticket comment a developer asks for and confirms, developer-approved setup provisioning, and developer-approved ticket batches and ticket rewrites prepared by code2b-tickets. Other skills (including code2b-ticket-review, code2b-setup-project and code2b-code-review) must invoke this skill for every log write and every Slack/Linear MCP write instead of writing directly. Also use when a developer wants to report a ticket issue, a docs issue, a skill issue, or completed code changes, move an existing ticket to another workflow status ("move DEV-12 to In Progress", "unblock DEV-12"), or post a comment on a ticket and tag people. Creates or rewrites Linear tickets only from an approved code2b-tickets request, never as a side effect of reporting.
 ---
 
 # code2b-report
@@ -100,6 +100,8 @@ In the same Approve sequence the coordinator also requests the summarized commen
 
 The `code2b-code-review` final-review coordinator also supplies the hardener's history payload whenever a review that ran `code2b-hardener` returns its result, whatever the outcome (see action 1a). Requests from triage mode, from `code2b-hardener` directly, or from any other skill are not authorized for the mutation histories: refuse them.
 
+The same coordinator asks for the PRBot message of its ticket after the developer pushed the reviewed branch (see action 13). A PRBot request from any other skill, from triage mode, or from a developer directly is refused.
+
 `code2b-setup-project` supplies a log-layout migration request after the developer approved that setup item (see action 8). Migration requests from any other skill are refused.
 
 `code2b-polish` supplies Polish status updates and retrospective cleanup for its run, after it verified the lead (see action 9). These are the only rewrites of existing log entries this skill makes; requests for them from any other skill or mode are refused.
@@ -151,7 +153,7 @@ None of this authorizes unrelated actions or inventing missing facts.
 The calling skill or developer interaction must supply enough information to identify:
 
 - the current project/repository and the calling skill;
-- the requested action: append a log entry, publish a Linear comment, send an explicitly authorized Slack message, apply a ticket block, create an approved ticket batch (action 7 only), migrate the log layout (action 8 only), update Polish records (action 9 only), rewrite an approved ticket (action 10 only), change a ticket's status (action 11, developer only), or post a plain comment (action 12, developer only);
+- the requested action: append a log entry, publish a Linear comment, send an explicitly authorized Slack message, apply a ticket block, create an approved ticket batch (action 7 only), migrate the log layout (action 8 only), update Polish records (action 9 only), rewrite an approved ticket (action 10 only), change a ticket's status (action 11, developer only), post a plain comment (action 12, developer only), or ask PRBot to open a PR (action 13, `code2b-code-review` only);
 - the target ticket, channel, or permitted log destination, as applicable;
 - the factual content, supporting references, and required next step;
 - the relevant author, executor, recipient, or ticket creator where required;
@@ -430,6 +432,16 @@ Post an ordinary comment on one existing ticket, for example verify results or a
 
 This comment never blocks a ticket and is no `ticket-issue`: ask for no risk grade. When the developer describes a problem in the ticket itself that its author must fix, offer `ticket-issue` instead.
 
+### 13. Ask PRBot to open a PR (from `code2b-code-review` only)
+
+PRBot opens a pull request when a message in Slack mentions it with a compare link. Send that one message for a ticket's pushed branch.
+
+1. Validate the request against [schemas/pr-request.schema.json](schemas/pr-request.schema.json). Refuse every other caller and a developer-initiated request.
+2. Read the PR Slack channel and the PRBot user ID from "Integrations" of `docs/CODING_STANDARDS.md`. Both must equal the request. Never guess them.
+3. The compare link must be built from the request's repository, base branch and head branch, the repository must be this repository's `origin`, and the head branch must not be the default branch. Otherwise refuse and send nothing.
+4. Send exactly one message to the channel: `<@<PRBot user ID>> <compare link>`. No other text, no preview and no confirmation: the workflow authorizes it.
+5. Return the message link and its timestamp. "One call per write" applies: an unconfirmed send is returned as unconfirmed and never repeated.
+
 ## Identity and presentation
 
 - When a report requires a person's identity and it is not explicitly known, ask for it. If the user declines, record the exact agreed marker `nepoznat (pitan)` ("unknown, asked"). Do not infer identity from a local account or Git configuration, and do not claim the user was asked when they were not.
@@ -461,4 +473,4 @@ Do not blindly retry an ambiguous remote write: it may already have succeeded. V
 
 ## Capability dependencies
 
-Before treating an action as available, verify the Linear MCP operations actually present, their permissions, and the team's Linear workflow statuses (a blocked status, or the backlog status as fallback). For action 7, verify only what it needs: Linear issue creation with project, priority and assignee, the native blocking relationship, the team's statuses and status update for a `dependency-scan` dependency, and issue comments for the blocking fallback; Slack only when that fallback reaches it. Action 10 needs issue read and update and the native blocking relationship, with the same fallback. Action 11 needs issue read, the team's statuses, the "blocked by" relationships and the status update; action 12 needs user lookup and issue comments. Verify Slack MCP only when it is connected, for skill-issue delivery or the blocking fallback. A missing capability is reported as an explicit dependency, never assumed to exist.
+Before treating an action as available, verify the Linear MCP operations actually present, their permissions, and the team's Linear workflow statuses (a blocked status, or the backlog status as fallback). For action 7, verify only what it needs: Linear issue creation with project, priority and assignee, the native blocking relationship, the team's statuses and status update for a `dependency-scan` dependency, and issue comments for the blocking fallback; Slack only when that fallback reaches it. Action 10 needs issue read and update and the native blocking relationship, with the same fallback. Action 11 needs issue read, the team's statuses, the "blocked by" relationships and the status update; action 12 needs user lookup and issue comments; action 13 needs only Slack message sending. Verify Slack MCP only when it is connected, for skill-issue delivery, the blocking fallback or action 13. A missing capability is reported as an explicit dependency, never assumed to exist.

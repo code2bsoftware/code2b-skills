@@ -1,4 +1,4 @@
-# Own Linear and Slack MCP connections
+# Own Linear, Slack and CodeRabbit MCP connections
 
 Every developer connects Linear MCP and Slack MCP in Claude Code under their own account. Only such a connection verifies a lead or a company rule owner (SKILL.md, "Lead identity", "Own connection only"). The guided steps are in SKILL.md, Step 5 ("Configure MCP connections locally").
 
@@ -28,6 +28,24 @@ Linear's MCP server supports OAuth with dynamic client registration: no app is n
 3. Sign in through `/mcp` or the server's `authenticate` tool, with the developer's own Slack account.
 
 Slack connects through the internal Slack app "Code2b Claude Code" in the Code2b Slack workspace. Only this one workspace is supported.
+
+## CodeRabbit
+
+Optional, and read-only for this workflow. This connection never verifies a lead.
+
+1. Add the server:
+
+   ```bash
+   claude mcp add --transport http --scope user coderabbit https://mcp.coderabbit.ai/
+   ```
+
+2. Sign in through `/mcp` with the developer's own CodeRabbit account, the one linked to their GitHub account. Nobody signs in with another person's account.
+3. Choose the organization that owns the repository. A connection works for one organization only.
+4. Choose **Read only** when the consent page offers it.
+
+A connection lasts at most 30 days; then sign in again. All connections of an organization share its CodeRabbit API limit.
+
+**Verify:** the connection status shows the right organization, and the review status of one PR of the repository can be read.
 
 ## Precedence
 
