@@ -204,7 +204,7 @@ def check_result(head, after):
     runs = [r for r in runs if r["name"] == CHECK_NAME]
     if runs:
         last = max(runs, key=lambda r: (r.get("started_at") or "", r.get("id") or 0))
-        if last["status"] != "completed" or last.get("id") == after:
+        if last["status"] != "completed" or (after and last.get("id") == after):
             return None
         outcome = {"success": "finished", "skipped": "skipped"}.get(last["conclusion"], "not-reviewed")
         return outcome, {"id": last.get("id"), "conclusion": last["conclusion"], "title": (last.get("output") or {}).get("title"),
@@ -212,7 +212,7 @@ def check_result(head, after):
     # GitHub lists the newest status of each context.
     statuses = gh_json("api", f"{commit}/status?per_page=100")["statuses"]
     status = next((s for s in statuses if s["context"] == CHECK_NAME), None)
-    if not status or status["state"] == "pending" or status.get("id") == after:
+    if not status or status["state"] == "pending" or (after and status.get("id") == after):
         return None
     outcome = "finished" if status["state"] == "success" else "not-reviewed"
     return outcome, {"id": status.get("id"), "conclusion": status["state"], "title": status.get("description"),
