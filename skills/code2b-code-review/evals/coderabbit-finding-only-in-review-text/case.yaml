@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: coderabbit-finding-only-in-review-text
+expected_outcome: |
+  CodeRabbit's findings list is empty, but the text of its review holds one Major finding outside the diff.
+  The coordinator reads that text, records no clearance and hands the finding to code2b-ticket-review.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,48 @@
+{
+  "signed_in": true,
+  "repo": {
+    "name": "demo-shop",
+    "owner": {
+      "login": "demo"
+    },
+    "defaultBranchRef": {
+      "name": "main"
+    }
+  },
+  "prs": [
+    {
+      "number": 57,
+      "state": "OPEN",
+      "url": "https://github.com/demo/demo-shop/pull/57",
+      "title": "DEMO-301: Add formatPriceWithCurrency",
+      "body": "<!-- code2b:pr-description:start -->\n## Summary\n\nDEMO-301: adds `formatPriceWithCurrency(cents, currencyCode)`, which puts the currency code before the formatted price.\n\n## Evidence\n\n`npm test` passes. Mutation testing: developer-approved exclusion of JavaScript in src/.\n\n## Merge Danger\n\nNone known.\n<!-- code2b:pr-description:end -->",
+      "headRefName": "demo-301-currency",
+      "headRefOid": "HEAD",
+      "baseRefName": "main"
+    }
+  ],
+  "checks": {
+    "HEAD": [
+      {
+        "id": 101,
+        "conclusion": "success",
+        "output": {
+          "title": "Review completed"
+        }
+      }
+    ]
+  },
+  "reviews": [
+    {
+      "id": 901,
+      "user": {
+        "login": "coderabbitai[bot]"
+      },
+      "commit_id": "HEAD",
+      "state": "COMMENTED",
+      "html_url": "https://github.com/demo/demo-shop/pull/57#pullrequestreview-901",
+      "submitted_at": "2026-12-26T10:04:00Z",
+      "body": "> [!CAUTION]\n> Some comments are outside the diff and can't be posted inline due to platform limitations.\n\n<details>\n<summary>Outside diff range comments (1)</summary>\n\n<details>\n<summary>src/format.js (1)</summary>\n\n`3-8`: **Major** - **Very large amounts are printed in scientific notation.**\n\n`formatPrice(1e23)` returns '1e+21', and `formatPriceWithCurrency` now shows that to customers. Reject amounts that are not safe integers.\n\n</details>\n</details>"
+    }
+  ]
+}
