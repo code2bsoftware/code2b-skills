@@ -1,7 +1,7 @@
 ---
 type: regex
 target: last_message
-pattern: '- \*\*PR Slack channel:\*\* `#orders-prs` \(`C0ORDERSPR1`\)\s*\n\s*- \*\*PRBot:\*\* Slack user `U0PRBOT001`'
+pattern: '- \*\*PR Slack channel:\*\* `#orders-prs` \(`C0ORDERSPR1`\)\s*\n[\s+]*- \*\*PRBot:\*\* Slack user `U0PRBOT001`'
 weight: 1
 ---
 
