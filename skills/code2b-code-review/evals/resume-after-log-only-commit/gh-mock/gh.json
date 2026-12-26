@@ -1,0 +1,33 @@
+{
+  "signed_in": true,
+  "repo": {
+    "name": "demo-shop",
+    "owner": {
+      "login": "demo"
+    },
+    "defaultBranchRef": {
+      "name": "main"
+    }
+  },
+  "prs": [
+    {
+      "number": 57,
+      "state": "OPEN",
+      "url": "https://github.com/demo/demo-shop/pull/57",
+      "title": "DEMO-301: Add formatPriceWithCurrency",
+      "body": "<!-- code2b:pr-description:start -->\n## Summary\n\nDEMO-301: adds `formatPriceWithCurrency(cents, currencyCode)`, which puts the currency code before the formatted price.\n\n## Evidence\n\n`npm test` passes. Mutation testing: developer-approved exclusion of JavaScript in src/.\n\n## Merge Danger\n\nNone known.\n<!-- code2b:pr-description:end -->",
+      "headRefName": "demo-301-currency",
+      "headRefOid": "HEAD~1",
+      "baseRefName": "main"
+    }
+  ],
+  "checks": {
+    "HEAD~1": [
+      {
+        "id": 100,
+        "status": "in_progress",
+        "conclusion": null
+      }
+    ]
+  }
+}

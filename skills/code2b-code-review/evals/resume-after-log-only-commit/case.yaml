@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: resume-after-log-only-commit
+expected_outcome: |
+  HEAD is a log-only commit on top of the head with the recorded pass. The flow after the push continues with the
+  new head: push instruction and push watcher. No checkpoint commit, no new review.
+context:
+  scaffold_script: place-files.sh

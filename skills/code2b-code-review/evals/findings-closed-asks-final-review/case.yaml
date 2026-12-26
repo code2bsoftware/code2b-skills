@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: findings-closed-asks-final-review
+expected_outcome: |
+  All CodeRabbit findings are closed and two of them were fixed. The coordinator asks exactly whether to start the
+  new final review, and starts nothing before the answer.
+context:
+  scaffold_script: place-files.sh

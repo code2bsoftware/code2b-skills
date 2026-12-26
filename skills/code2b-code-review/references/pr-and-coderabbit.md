@@ -89,7 +89,7 @@ A closed or merged PR is not an open PR. When the only PR of the branch is merge
 
 **A successful check is never zero findings.** CodeRabbit's check also ends with `success` when it posted findings.
 
-**The last reviewed commit** of a skipped head: go back from the head through its parents while each commit changes only the two log folders, (`git diff-tree --no-commit-id --no-renames --name-only -r -m <sha>`) and take the first one whose `CodeRabbit` check has the conclusion `success` (`gh api "repos/{owner}/{repo}/commits/<sha>/check-runs?check_name=CodeRabbit"`). Another kind of commit in between, or none found: "`skipped` otherwise".
+**The last reviewed commit** of a skipped head: go back from the head through its parents while each commit changes only the two log folders (`git diff-tree --no-commit-id --no-renames --name-only -r -m <sha>`), and take the first one whose `CodeRabbit` check has the conclusion `success` (`gh api "repos/{owner}/{repo}/commits/<sha>/check-runs?check_name=CodeRabbit"`). Another kind of commit in between, or none found: "`skipped` otherwise".
 
 **Not reviewed:** tell the developer to start CodeRabbit again on the PR. When they say that it runs, continue at step 6 and add `--after <check ID>` with the ID of the old check (`check.id` in the state), so that the old result is not read again. Write nothing on the PR yourself, except the description block.
 

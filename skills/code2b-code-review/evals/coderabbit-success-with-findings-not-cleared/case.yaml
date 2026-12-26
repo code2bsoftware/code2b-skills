@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: coderabbit-success-with-findings-not-cleared
+expected_outcome: |
+  The check ended with success, but the review has one open Major finding. No clearance is recorded; the finding
+  goes to code2b-ticket-review in a subagent with source coderabbit-findings and its unchanged severity.
+context:
+  scaffold_script: place-files.sh
