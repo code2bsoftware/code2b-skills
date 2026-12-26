@@ -1,19 +1,37 @@
 ---
 name: code2b-ticket-review
-description: Assess a ticket before implementation - Stage 1 standards gate per requirement (pass/fallback/fail/blocked), Stage 2 risk grade per change (none/low/elevated/unknown), split requests and ticket blocking, required human involvement, ticket and documentation issues reported through code2b-report, and automatic handoff of eligible low/none-only tickets to code2b-implement, shown first as a short table of what is implemented, with a detailed read-only explanation on request. Also coordinates the separate "PR findings" mode for CodeRabbit findings on an existing PR (minor/trivial/info findings to code2b-code-review triage, critical/major findings automatically elevated and handled with the developer, low/none fixes to code2b-implement automatically). Use when the user wants a ticket reviewed, assessed, graded, risk-checked or checked for readiness before coding ("review ticket X", "is this ticket ready", "how risky is this ticket", "can AI implement this alone"), or wants CodeRabbit findings / PR review comments on an existing PR processed. Not for the final review of written code (that is code2b-code-review).
+model: opus
+effort: medium
+allowed-tools: Bash(printenv CLAUDE_EFFORT)
+description: Assess a ticket before implementation - Stage 1 standards gate per requirement (pass/fallback/fail/blocked), Stage 2 risk grade per change (none/low/elevated/unknown), split requests and ticket blocking, required human involvement, ticket and documentation issues reported through code2b-report, and automatic handoff of the independent low/none tasks of a ticket that is not blocked to code2b-implement, shown first as a short table of what is implemented, with a detailed read-only explanation on request. When a ticket has more than two elevated tasks, asks the developer whether to work on it as it is, split it (started through code2b-tickets) or block it. Also coordinates the separate "PR findings" mode for CodeRabbit findings on an existing PR (minor/trivial/info findings to code2b-code-review triage, critical/major findings automatically elevated and handled with the developer, low/none fixes to code2b-implement automatically). Use when the user wants a ticket reviewed, assessed, graded, risk-checked or checked for readiness before coding ("review ticket X", "is this ticket ready", "how risky is this ticket", "can AI implement this alone"), or wants CodeRabbit findings / PR review comments on an existing PR processed. Not for the final review of written code (that is code2b-code-review).
 ---
 
 # code2b-ticket-review
 
 Assess a ticket **before implementation**: check whether its requirements comply with the applicable project rules, grade each distinct change, and recommend the necessary human involvement.
 
-This skill does not edit source code, write or edit ticket descriptions, split tickets, or create tickets. It does not review or commit implementation. Its only automatic follow-on actions are delegating an eligible low/none-only ticket to the `code2b-implement` skill (see "Automatic low/none implementation handoff") and, in PR findings mode only, invoking `code2b-code-review` for minor-finding triage and handing low/none finding fixes to `code2b-implement` (see "PR findings mode"). Before each handoff it shows a short table of what is implemented now; the developer may ask for a detailed, read-only explanation, which never stops or changes the implementation (see "Implementation table and detailed explanation").
+This skill does not edit source code, write or edit ticket descriptions, split tickets, or create tickets. It does not review or commit implementation. Its only follow-on actions are delegating the independent low/none tasks of a ticket that is not blocked to the `code2b-implement` skill (see "Automatic low/none implementation handoff"), starting `code2b-tickets` for a split the developer chose (see "More than two elevated tasks") and, in PR findings mode only, invoking `code2b-code-review` for minor-finding triage and handing low/none finding fixes to `code2b-implement` (see "PR findings mode"). Before each handoff it shows a short table of what is implemented now; the developer may ask for a detailed, read-only explanation, which never stops or changes the implementation (see "Implementation table and detailed explanation").
 
 **Two modes, kept separate.** The **initial ticket assessment** (Steps 1-8) assesses a Linear ticket before implementation. **PR findings mode** processes CodeRabbit findings on an existing PR for an already implemented ticket. Choose the mode first. Use PR findings mode only when the request is about findings on an existing PR; otherwise run the initial assessment. The split and blocking thresholds of Steps 5 and 6 belong to the initial assessment only and are unchanged by PR findings mode.
+
+**Calls to other code2b skills.** Every call to `code2b-report`, `code2b-implement`, `code2b-tickets` or `code2b-code-review` triage follows shared contract item 15 in `code2b-setup-project`: a foreground Agent call (general-purpose, `model: "opus"`, `effort:` the called skill's level: `high` for `code2b-tickets` and `code2b-code-review`, `medium` for the others). Its prompt names this skill as the caller and its role, tells the subagent to load the skill with the Skill tool, and carries the complete request. Never load one of these skills with the Skill tool in this session: that changes this skill's own effort level. When the subagent ends with `QUESTION FOR THE DEVELOPER`, show the question word for word, wait, and return the exact answer to the same subagent with SendMessage.
 
 Project setup, shared rules for other skills, reporting configuration, implementation change history, and retrospectives belong to `code2b-setup-project`, not here. This skill consumes prepared project context; incomplete setup does not prevent a fallback assessment.
 
 Never hardcode project names, ticket IDs, particular providers, or the contents of standards. Every assessment is driven by the current project's documentation and code, so a change to a standard changes the assessment without any change to this skill.
+
+## Model and effort
+
+This skill runs on Opus at effort `medium` (shared contract item 14 in `code2b-setup-project`). At the start of every turn, before anything else:
+
+1. Run `printenv CLAUDE_EFFORT`. When it is not `medium`, or prints nothing, ask `### **Run /effort medium. Is it set?**` and stop. After the answer, run the check again.
+2. When the model you run on is not an Opus model, ask `### **Run /model opus. Is it set?**` and stop. After the answer, check again.
+
+Do no other work while a check fails. No answer from the developer waives it.
+
+- **Still wrong after the developer set it:** name the likely cause. The environment variable `CLAUDE_CODE_EFFORT_LEVEL` overrides both the skill and `/effort`; the developer unsets it and restarts the session.
+- **Inside a subagent:** return the failed check to the caller, which asks the developer.
+- Run exactly `printenv CLAUDE_EFFORT`, never `echo $CLAUDE_EFFORT`: the permission check refuses the variable expansion. Do not check or name an Opus version: the alias `opus` provides the newest one.
 
 ## Questions to the developer
 
@@ -31,7 +49,7 @@ You prepare the assessment, evidence, destination context and the requested repo
 - protection of secrets (never copy secrets into the payload);
 - the presentation requirements for Stage 1 / Stage 2 labels (see "Label colors").
 
-A **documentation issue** (`docs-issues`) is any direct violation of the project or company documentation files in `docs/` (CODING_STANDARDS, COMPANY_STANDARDS, GLOSSARY, ADRs), and any requirement no explicit rule covers (every Stage 1 `fallback`). Every documentation issue affecting the reviewed ticket blocks that ticket (see Step 6). For documentation issues discovered during review, prepare the full description and evidence and invoke `code2b-report` to write each as a new entry file in `docs/retrospective/doc-issues/`, which a verified lead later processes with `code2b-polish`. Do not ask the developer to recreate any of these reporting inputs. Destination setup, reporting transport and shared reporting infrastructure are outside this skill.
+A **documentation issue** (`docs-issues`) is any direct violation of the project or company documentation files in `docs/` (CODING_STANDARDS, COMPANY_STANDARDS, GLOSSARY, ADRs), and any requirement no explicit rule covers (every Stage 1 `fallback`). Every documentation issue affecting the reviewed ticket blocks that ticket, except a `fallback` under the verified-lead exception (see Step 6). For documentation issues discovered during review, prepare the full description and evidence and invoke `code2b-report` to write each as a new entry file in `docs/retrospective/doc-issues/`, which a verified lead later processes with `code2b-polish`. Do not ask the developer to recreate any of these reporting inputs. Destination setup, reporting transport and shared reporting infrastructure are outside this skill.
 
 **Commit the documentation issues on the ticket's branch.** After `code2b-report` confirms a `docs-issues` entry file, commit the run's new entry files at the end of the run in one log-only commit, only on the ticket's branch:
 
@@ -76,12 +94,12 @@ Check each requirement itself against the applicable rules before grading implem
 | Outcome | Behavior |
 | --- | --- |
 | `pass` | The requirement satisfies the applicable rules that were checked. Proceed to risk assessment. |
-| `fallback` | Usable standards are missing. Continue the assessment through investigation, checking any available rules and stating the limitations. The ticket is blocked until the documentation issue is resolved (Step 6). |
+| `fallback` | Usable standards are missing. Continue the assessment through investigation, checking any available rules and stating the limitations. The ticket is blocked until the documentation issue is resolved, except under the verified-lead exception (Step 6). |
 | `fail` | The requirement violates an applicable rule. Identify the violation, the evidence, and the required correction outcome. Do not assign a risk grade to the affected requirement. |
 | `blocked` | An unresolved conflict or unavailable essential evidence prevents assessment. State what is needed to proceed. Do not assign a risk grade to the affected requirement. |
 
 - `fallback` does not certify compliance with unknown rules.
-- **Resolving a `fallback`.** Every `fallback` is a documentation issue: discuss the missing rule with the developer and record it as `docs-issues` through `code2b-report`. This skill never changes any file, including `docs/`. CODING_STANDARDS is a rulebook, never an issue log: only after the documentation issue is resolved is its outcome written into CODING_STANDARDS as a rule, by a verified lead through `code2b-polish` (shared contract item 10 in `code2b-setup-project`). A `fallback` counts as an implementation-permitting verdict only after that documentation issue has been resolved; until then it blocks the ticket (Step 6).
+- **Resolving a `fallback`.** Every `fallback` is a documentation issue: discuss the missing rule with the developer and record it as `docs-issues` through `code2b-report`. This skill never changes any file, including `docs/`. CODING_STANDARDS is a rulebook, never an issue log: only after the documentation issue is resolved is its outcome written into CODING_STANDARDS as a rule, by a verified lead through `code2b-polish` (shared contract item 10 in `code2b-setup-project`). A `fallback` counts as an implementation-permitting verdict only after that documentation issue has been resolved, or under the verified-lead exception (Step 6); otherwise it blocks the ticket.
 - A legacy deviation permitted by the stated precedence is not, by itself, a reason for `fail`.
 
 ## Step 3 - Stage 2: risk grade per change
@@ -93,7 +111,9 @@ Assess each distinct task/change separately and keep its individual grade. When 
 - **`none`** - a demonstrably mechanical change without behavioral changes. A folder refactor is not automatically `none`: check imports, build, routing and deployment references. AI may work independently with normal project checks.
 - **`unknown`** - an unclear, unreasonable or incoherent requirement, unproven assumptions, or material uncertainty remaining after investigation. More research or clarification by the ticket author is required; give concrete feedback. Disclose known sensitive impact even when uncertainty prevents a completed assessment.
 
-When part of a ticket is `unknown`, recommend independent implementation only for demonstrably unrelated `low`/`none` parts that do not depend on it. Connected parts wait for clarification; `elevated` parts require human involvement. This is a recommendation only - this skill performs no implementation itself.
+**Independent `low`/`none` tasks.** For each `low`/`none` task, establish from the code whether it is independent. It is not independent, and waits, when it uses something an `elevated` task creates or changes, or edits the same code as an `elevated` task. When independence cannot be shown from the code, the task waits. On a ticket that is not blocked, the independent tasks are handed off (Step 8), however many `elevated` tasks the ticket has; `elevated` tasks stay with the developer.
+
+A ticket with an `unknown` task is blocked (Step 6), so nothing of it is handed off. Recommend later independent work only for `low`/`none` parts demonstrably unrelated to the unclear one; connected parts wait for clarification. This skill performs no implementation itself.
 
 ## Step 4 - Requirement safety
 
@@ -107,19 +127,16 @@ When part of a ticket is `unknown`, recommend independent implementation only fo
 
 Initial ticket assessment only; PR findings mode never applies this rule (see "PR findings mode").
 
-Request that the author split the ticket **if and only if** either condition holds:
-
-- it contains **more than two `elevated` tasks**, or
-- it contains **at least one `unknown` task**.
+Request that the author split the ticket automatically **if and only if** it contains **at least one `unknown` task**. More than two `elevated` tasks trigger no automatic request: the developer decides (Step 6, "More than two elevated tasks").
 
 When triggered, immediately report the triggering condition through `code2b-report` and delegate restructuring to the ticket author, using their own ticket-writing protocol. For `unknown`, ask the author to separate the unclear work from any clearly defined work and to clarify it. If the ticket contains only a single `unknown` task, report the whole ticket as `unknown` and ask the author to clarify or decompose it as appropriate; do not invent an artificial second task.
 
 Not triggers:
-- exactly two `elevated` tasks (unless an `unknown` task is also present);
+- any number of `elevated` tasks (unless an `unknown` task is also present); more than two ask the developer instead;
 - any number of `low`/`none` tasks, including ten or more;
 - the number of changed files, endpoints, or broadly described major units. (This replaces the previous major-change-count rule.)
 
-Other ticket problems still require reporting, but they do not independently trigger a split under this rule. The skill never performs the split itself.
+Other ticket problems still require reporting, but they do not independently trigger a split under this rule. This skill never performs the split itself.
 
 ## Step 6 - Ticket blocking
 
@@ -128,14 +145,31 @@ Initial ticket assessment only; in PR findings mode the counts of `elevated`/`un
 Block the ticket when either condition holds:
 
 - Stage 1 returns `fallback`, `fail` or `blocked` for any requirement, or the assessment found any other documentation issue (`docs-issues`) affecting the ticket;
-- Stage 2 finds more than two `elevated` tasks or at least one `unknown` task.
+- Stage 2 finds at least one `unknown` task.
 
-Not blocking on their own: exactly two `elevated` tasks without an `unknown` task, and any number of `low`/`none` tasks. A `fallback` blocks the ticket, but its requirements still receive the full evidence-based risk assessment.
+Not blocking on their own: any number of `elevated` tasks (more than two ask the developer, below) and any number of `low`/`none` tasks. A `fallback` blocks the ticket, but its requirements still receive the full evidence-based risk assessment.
+
+**Verified-lead exception (`fallback` only).** Check it only when a `fallback` is the only blocking condition; `fail`, `blocked`, an `unknown` task and any documentation issue that is not a `fallback` block for everyone, leads included. Call the authenticated-user operation of the developer's own Linear connection and compare the user ID with every `Lead identity:` line in CLAUDE.md and with `references/company-rule-owners.md` of the `code2b-setup-project` skill, under the rules of "Lead identity" in `code2b-setup-project` ("Own connection only" included). The Linear assignee, the ticket creator, the Git identity and a name given in chat do not count.
+
+- **Match:** write the `docs-issues` entry through `code2b-report` as usual, with no block request and no comment about the missing rule. The ticket is not blocked and the `fallback` permits implementation; continue without waiting for the new rule. State in the assessment who was verified and that no rule exists yet.
+- **No match, or the identity cannot be established:** block as below.
+
+### More than two elevated tasks
+
+When more than two tasks are `elevated` and no blocking condition holds, ask the developer, with the real count. Until the developer answers, hand nothing off and write nothing to Linear. When a blocking condition holds, block as below and do not ask.
+
+> ### **This ticket has <N> elevated tasks. 1: work on it as it is. 2: split it with code2b-tickets. 3: block it.**
+
+- **1, work on it as it is:** no block, no split request, no comment about the count. Continue with Step 8.
+- **2, split it:** start `code2b-tickets` yourself, in a subagent (effort `high`), as a **split handoff**. The request carries the ticket identifier and full text, the per-task grades with evidence, the standards verdicts, the reason for the split, the repository path and the default project. Do not tell the developer to run a command, and hand nothing to `code2b-implement` in this run. Relay its questions, previews and approvals word for word. Afterwards name the tickets to assess next. When `code2b-tickets` returns that this developer or this ticket status does not allow a rewrite, say why and ask again with choices 1 and 3 only, under their same numbers.
+- **3, block it:** block as below. `code2b-report` applies the block and posts the comment that asks the creator to split the ticket. The request quotes the question and the developer's exact answer.
+
+### Applying a block
 
 When blocking:
 
 1. Return an explicit ticket-level **blocked** verdict with the triggering condition, evidence, and the resolution needed.
-2. Invoke `code2b-report` to record the block in Linear (the team's blocked status if one exists, otherwise moving the ticket back to backlog until it is changed or clarified) and to publish the issue comment tagging the creator. The comment (Step 7) ends with the line `Rewrite with code2b-tickets: rewrite <ticket ID>`, except a one-line repeat report. It only points the author to the rewrite; this skill never starts it.
+2. Invoke `code2b-report` to record the block in Linear (the team's blocked status if one exists, otherwise moving the ticket back to backlog until it is changed or clarified) and to publish the issue comment tagging the creator. The comment (Step 7) ends with the line `Rewrite with code2b-tickets: rewrite <ticket ID>`, except a one-line repeat report. It only points the author to the rewrite; this skill never starts that rewrite.
 3. Do not guess a workflow status, and do not treat a comment alone as a confirmed workflow block.
 4. If `code2b-report` cannot apply the block, show the intended action and state explicitly that the Linear block was not applied. The assessment still declares the ticket blocked.
 5. When a documentation issue triggered the block and the Linear block was not applied, warn the developer explicitly: continuing work on this ticket is unsafe, because implementing it would conflict with the project's rules (or proceed where no rule exists yet) until the documentation issue is resolved.
@@ -175,22 +209,23 @@ After the assessment, automatically invoke the `code2b-implement` skill **only w
 
 - mandatory setup is complete: the root CLAUDE.md "Code2b workflow" section and the required `docs/` files (`CODING_STANDARDS.md`, `COMPANY_STANDARDS.md`, `GLOSSARY.md`, `adr/`) exist and CLAUDE.md does not say setup is incomplete. If not, do not hand off; tell the user to run `code2b-setup-project` first;
 - the ticket is not blocked;
-- every requirement has an implementation-permitting standards verdict (`pass`, or a `fallback` whose documentation issue has been resolved, see Step 2);
-- every task is `low` or `none`;
+- every requirement of the tasks handed off has an implementation-permitting standards verdict (`pass`, or a `fallback` whose documentation issue has been resolved or that the verified-lead exception permits, see Step 6);
+- at least one independent `low`/`none` task exists (Step 3);
+- the question about more than two `elevated` tasks (Step 6), when it applied, was answered with 1;
 - no security problem was found (otherwise implementation is collaborative; Step 4 defines what counts as one);
-- no unresolved ticket issue or documentation issue remains (see below).
+- no unresolved ticket issue or documentation issue remains (see below); a `fallback` under the verified-lead exception is no obstacle here.
 
 An unavailable `code2b-report` is not a handoff condition: when the assessment has nothing to report, hand off even if `code2b-report` is unavailable.
 
-**No question before the handoff.** When all conditions hold, show the implementation table (below) and invoke `code2b-implement` in the same turn. Do not ask whether to implement and do not wait for an answer: for an eligible low/none-only ticket the handoff is automatic. A request such as "review this ticket before we implement it" takes the same path. Only an explicit instruction not to implement now (for example "only assess it", "don't implement yet") stops the handoff: then say the ticket is eligible for automatic implementation and invoke nothing.
+**No question before the handoff.** When all conditions hold, show the implementation table (below) and invoke `code2b-implement` in the same turn. Do not ask whether to implement and do not wait for an answer: the handoff of independent low/none tasks is automatic. A request such as "review this ticket before we implement it" takes the same path. Only an explicit instruction not to implement now (for example "only assess it", "don't implement yet") stops the handoff: then name the tasks that are eligible for automatic implementation and invoke nothing.
 
 ### Implementation table and detailed explanation
 
-Right before invoking `code2b-implement`, show what it implements now: one row per task as the ticket lists them (never merged), columns **Task · Grade · Files · Change** (Change: one short line). Below the table, one plain line (not a question heading, nothing waits for it): `Ask for a detailed explanation of any task at any time. It is read-only and does not stop or change the implementation.`
+Right before invoking `code2b-implement`, show what it implements now: one row per task handed off now, as the ticket lists them (never merged), columns **Task · Grade · Files · Change** (Change: one short line). When the ticket has other tasks, a second table below it lists them: **Task · Grade · Waits for · Reason** (an `elevated` task waits for the developer; a dependent `low`/`none` task waits for the `elevated` task it needs). Below the tables, one plain line (not a question heading, nothing waits for it): `Ask for a detailed explanation of any task at any time. It is read-only and does not stop or change the implementation.`
 
-Show the same table and the same line again in the final output of the run (the assessment output, or the PR findings output of step 8): the developer reads the final reply, and a table shown only before the handoff scrolls away during the implementation. Write the line exactly as above; do not shorten it.
+Show the same tables and the same line again in the final output of the run (the assessment output, or the PR findings output of step 8): the developer reads the final reply, and a table shown only before the handoff scrolls away during the implementation. Write the line exactly as above; do not shorten it.
 
-**If `code2b-implement` is not available in this session**, the handoff cannot happen: still show the table and the line, say that `code2b-implement` is unavailable, and show the handoff you would have made (ticket reference, scope, per-task grades, standards verdicts). Never offer to make the edits yourself and never make them: this skill edits no source code. The next step is to enable `code2b-implement` and assess the ticket again.
+**If `code2b-implement` is not available in this session**, the handoff cannot happen: still show the tables and the line, say that `code2b-implement` is unavailable, and show the handoff you would have made (ticket reference, scope, per-task grades, standards verdicts). Never offer to make the edits yourself and never make them: this skill edits no source code. The next step is to enable `code2b-implement` and assess the ticket again.
 
 When the developer asks for it, during or after the implementation, give the detailed explanation from your assessment: per task, the files and symbols it changes, what the code does before and after, why the task got its grade, and what stays unchanged. It is read-only:
 
@@ -202,15 +237,17 @@ The same table and the same read-only explanation apply to the low/none finding 
 
 **Reported issues and the handoff.**
 
-- A documentation issue (`docs-issues`) stops implementation of the ticket and blocks it (Step 6): the ticket violates the documented rules, or no explicit rule covers it. The ticket cannot be implemented until that documentation issue is resolved.
+- A documentation issue (`docs-issues`), except a `fallback` under the verified-lead exception, stops implementation of the ticket and blocks it (Step 6): the ticket violates the documented rules, or no explicit rule covers it. The ticket cannot be implemented until that documentation issue is resolved.
 - A ticket issue (an unclear or contradictory requirement in the ticket itself) stops the automatic handoff until the ticket author fixes the ticket.
-- After the issue is resolved, assess the ticket again. A ticket moved to the blocked or backlog status stays there until a human moves it; this skill never unblocks it. If it is still `low`/`none` only, hand it off to `code2b-implement` automatically. If not, do not hand it off; the ticket is implemented collaboratively, together with the developer (as for `elevated`/`unknown` tickets).
+- After the issue is resolved, assess the ticket again. A ticket moved to the blocked or backlog status stays there until a human moves it; this skill never unblocks it. Then the handoff conditions above decide again.
 
-Supply the exact ticket reference, the assessed scope, the per-task grades, the standards verdicts, and the relevant context/evidence.
+Supply the exact ticket reference, the per-task grades, the standards verdicts, and the relevant context/evidence. The handed-off tasks are the request's scope; list the `elevated` and waiting tasks as explicitly out of scope, each with its reason. Mark a `fallback` under the verified-lead exception as permitted by the verified lead, and name the existing code pattern to follow.
 
-Do not automatically implement a mixed ticket containing `elevated` or `unknown` tasks, even if some `low`/`none` parts might be independently workable - that independence is an assessment recommendation, not authorization for this handoff. Tickets with `elevated` or `unknown` tasks are never implemented autonomously; they are implemented collaboratively with the user. Blocked tickets never take this path.
+**Mixed tickets.** On a ticket that is not blocked, every independent `low`/`none` task goes to `code2b-implement`, however many `elevated` tasks the ticket has. An `elevated` task, and a `low`/`none` task that waits for one, is never handed off: it is implemented together with the developer. Blocked tickets never take this path.
 
-For the user's orientation: `code2b-implement` uses TDD/checks but does not call `code2b-code-review` or commit. The user invokes `code2b-code-review` manually after implementation; the agent running that review creates a scoped checkpoint commit first, reviews the pinned diff with the original code-smell checks retained, fixes naming findings automatically before the Spec axis (through `code2b-implement`; it asks only before renaming persisted names) and re-checks them, runs mutation hardening through `code2b-hardener` (`diff-and-impact`), and only after full success safely finalizes the message where permitted and invokes `/pr` to prepare a PR body. `code2b-ticket-review` itself neither reviews the implementation nor commits it, and it never starts the final review or hardening.
+After the handoff of a mixed ticket, tell the developer: the `elevated` and waiting tasks follow together with them through `code2b-implement <ticket>`, and `code2b-code-review` comes after all tasks are done. When the ticket has no independent `low`/`none` task, show only the second table and give the same next step.
+
+For the user's orientation: `code2b-implement` uses TDD/checks but does not call `code2b-code-review` or commit. The user invokes `code2b-code-review` manually after all tasks are implemented; the agent running that review creates a scoped checkpoint commit first, reviews the pinned diff with the original code-smell checks retained, fixes naming findings automatically before the Spec axis (through `code2b-implement`; it asks only before renaming persisted names) and re-checks them, runs mutation hardening through `code2b-hardener` (`diff-and-impact`), and only after full success safely finalizes the message where permitted and invokes `/pr` to prepare a PR body. `code2b-ticket-review` itself neither reviews the implementation nor commits it, and it never starts the final review or hardening.
 
 ## PR findings mode
 
@@ -253,7 +290,7 @@ Build one record per finding and carry it through every handoff (triage, impleme
 
 ### 4. Route by the original CodeRabbit severity
 
-- **`Minor`, `Trivial`, `Info`** → start one foreground sub-agent (Agent tool, `model: "opus"`, `effort: "high"`) that invokes `code2b-code-review` in **triage mode** (Skill tool) and returns its triage result. Its prompt carries the finding records, the ticket, and the relevant context; the sub-agent sees nothing else. None of these labels is evidence of low risk; only the triage result classifies the finding.
+- **`Minor`, `Trivial`, `Info`** → start one foreground sub-agent (Agent tool, `model: "opus"`, `effort: "high"`) that runs `code2b-code-review` in **triage mode** and returns its triage result. Its prompt carries the finding records, the ticket, and the relevant context; the sub-agent sees nothing else. None of these labels is evidence of low risk; only the triage result classifies the finding.
 - **`Major`, `Critical`** → classify automatically as `elevated` (origin `coderabbit-major` or `coderabbit-critical`), without triage. It is never implemented autonomously: process it together with the developer. The automatic classification skips only the initial risk triage. It is not evidence that the finding or its proposed fix is correct or safe, and it is no obligation to implement blindly: with the developer, the finding can still be rejected, recognized as a duplicate, or recognized as already resolved, each with a short reason. An implemented fix still passes the required checks and the final review.
 - **Missing or unrecognized severity** → no automatic classification. Such a finding never becomes `low`/`none` by default. Present it to the developer, who decides per finding: send it to triage, handle it collaboratively as `elevated`, or reject it with a reason. Until then it is `awaiting-developer`.
 
@@ -318,11 +355,13 @@ Every assessment returns:
 - Context coverage: sources read, missing sources, and uncovered areas.
 - Assumptions, uncertainties, required human involvement, and next steps.
 - Ticket-level blocking verdict and reasons, including whether the Linear block was actually applied.
-- For an eligible low/none-only ticket: the implementation table and its explanation line (Step 8), and whether `code2b-implement` was invoked or is unavailable.
+- For every ticket that is not blocked: the tables of tasks handed off now and tasks that wait, with the explanation line (Step 8), and whether `code2b-implement` was invoked or is unavailable.
+- When the verified-lead exception applied: who was verified, and that no rule exists yet.
+- When more than two tasks are `elevated` and the ticket is not blocked: the question and the developer's choice, or the question itself as the last part of the reply.
 - Concrete feedback for the author, and confirmed/failed/unconfirmed delivery status when reporting is required.
 - For a documentation issue: the log-only commit (its SHA), or that the entry is uncommitted and why.
 - The exact text of each Linear comment requested, quoted, so the developer sees what the ticket's author receives.
 
 ## Out of scope
 
-Global skill setup and rules for all skills; creating/changing project documentation or Slack configuration; reporting transport implementation; global skill complaints; implementation change history; retrospectives (`code2b-polish`, started by a verified lead); writing/editing/splitting tickets (new tickets are drafted by `code2b-tickets` and created by `code2b-report` only after the developer's approval, and an existing ticket is rewritten only when the developer asks `code2b-tickets` for it; this skill never requests ticket creation or a rewrite); directly editing application code; code review (minor-finding triage is done by `code2b-code-review`, which this skill invokes in PR findings mode); and committing changes, except the log-only commit of its own documentation issues. Delegating eligible low/none implementation to `code2b-implement` is in scope, as is coordinating PR findings mode.
+Global skill setup and rules for all skills; creating/changing project documentation or Slack configuration; reporting transport implementation; global skill complaints; implementation change history; retrospectives (`code2b-polish`, started by a verified lead); writing/editing/splitting tickets (new tickets are drafted by `code2b-tickets` and created by `code2b-report` only after the developer's approval, and an existing ticket is rewritten only when the developer asks `code2b-tickets` for it or chose the split; this skill never creates or rewrites a ticket itself, and starts `code2b-tickets` only for a split the developer chose); directly editing application code; code review (minor-finding triage is done by `code2b-code-review`, which this skill invokes in PR findings mode); and committing changes, except the log-only commit of its own documentation issues. Delegating independent low/none implementation to `code2b-implement` is in scope, as is coordinating PR findings mode.

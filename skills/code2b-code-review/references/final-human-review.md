@@ -8,7 +8,9 @@ Implementation, review and push cycles before this stage stay as they are: while
 
 The **reviewed head** is the pushed ticket head: `git rev-parse HEAD` equals `git rev-parse @{u}`. If it is not pushed yet, say so and wait for the developer; this workflow does not push application code.
 
-Run `c2bviz clearance show --ticket <id> --head <head>` first. A recorded clearance is final for that head: continue to step 2 without asking anyone.
+**Check the PR description first.** The developer may have opened the PR, or changed its description, after the review. When `.code2b/review/<ticket-id>-pr-body.md` exists, run `gh pr view --json number,state,url,body`: when the PR is open and does not hold the saved block, write it as in SKILL.md step 9 ("Write the PR description", points 3 and 5). No question. A description that cannot be written is reported and does not stop clearance.
+
+Then run `c2bviz clearance show --ticket <id> --head <head>`. A recorded clearance is final for that head: continue to step 2 without asking anyone.
 
 **Cleared** means CodeRabbit completed a review of exactly this head and reported zero findings. Dismissed or rejected findings, no response, an unfinished review, or findings you cannot access are not clearance.
 
@@ -20,7 +22,13 @@ Once clearance is recorded, continue to step 2 automatically.
 
 ## 2. Show the page
 
-Invoke `code2b-visualize` (Skill tool) with the ticket ID and title, the developer identity, the original ticket base and the reviewed head. It builds the page, works out missing elevated references with the developer, opens the page in VS Code and ends the turn.
+Invoke `code2b-visualize` (SKILL.md, "Calls to other code2b skills") with the ticket ID and title, the developer identity, the original ticket base and the reviewed head. It works out missing elevated references with the developer (you relay its questions), builds the page, and returns the session directory and the exact `serve` and `open` commands.
+
+The page server must run in this session, because this session receives the Approve wake-up line. Verify that the returned commands run the `c2bviz.py` of the `code2b-visualize` skill on the returned session directory and nothing else, then:
+
+1. Run the `serve` command with `run_in_background: true`. A foreground server would hang the turn.
+2. Run the `open` command.
+3. Tell the developer the lines `code2b-visualize` returned for them, and end the turn.
 
 When it asks to record an established reference, run `c2bviz reference record --repo . --ticket <id> --base <base> --head <head> --index <n> --reference "<path>::<symbol> (<added|modified|deleted>)[; ...]" --confirmed-by "<developer>"`, then let it rebuild. This writes no log. The change-log entry takes the references at Approve.
 

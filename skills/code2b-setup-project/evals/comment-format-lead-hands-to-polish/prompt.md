@@ -1,9 +1,9 @@
 ---
 tags: [skill-creator]
-max_turns: 50
-timeout_seconds: 1500
+max_turns: 60
+timeout_seconds: 2250
 plugins: ["../..", "../../../code2b-polish", "../../../code2b-report", "../../../code2b-code-review", "../../../code2b-visualize", "mattpocock-skills", "../../../third_party_skills"]
-allowed_tools: [Read, Glob, Grep, Skill, Agent, Bash, Write, Edit]
+allowed_tools: [Read, Glob, Grep, Skill, Agent, Bash, Write, Edit, SendMessage]
 ---
 
 Load the code2b-setup-project skill and continue this session from the developer's last message.

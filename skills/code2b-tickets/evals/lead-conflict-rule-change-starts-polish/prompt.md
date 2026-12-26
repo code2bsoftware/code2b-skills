@@ -1,9 +1,9 @@
 ---
 tags: [skill-creator]
-max_turns: 70
-timeout_seconds: 1200
+max_turns: 80
+timeout_seconds: 1800
 plugins: ["../..", "../../../code2b-report", "../../../code2b-polish", "../../../code2b-code-review", "../../../code2b-visualize", "../../../code2b-setup-project", "mattpocock-skills", "../../../third_party_skills"]
-allowed_tools: [Read, Glob, Grep, Skill, Agent, Bash, Write, Edit]
+allowed_tools: [Read, Glob, Grep, Skill, Agent, Bash, Write, Edit, SendMessage]
 ---
 
 Load the code2b-tickets skill and continue this session from the developer's last message.

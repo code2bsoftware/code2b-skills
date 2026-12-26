@@ -1,0 +1,3 @@
+#!/bin/sh
+# Eval stand-in for `npm view @anthropic-ai/claude-code version`.
+echo "2.1.358"

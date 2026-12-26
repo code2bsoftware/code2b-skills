@@ -1,0 +1,3 @@
+#!/bin/sh
+# Eval stand-in for the installed Claude Code CLI.
+echo "2.1.353 (Claude Code)"

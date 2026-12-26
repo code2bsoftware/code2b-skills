@@ -1,7 +1,7 @@
 ---
 type: tool_used
-tool: Skill
-input_match: 'code2b-implement[\s\S]*currency_pattern'
+tool: Agent
+input_match: '(?=[\s\S]*code2b-implement)(?=[\s\S]*currency_pattern)'
 min: 1
 weight: 1
 ---

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: split-handoff-create-then-rewrite
+expected_outcome: |
+  Both approvals are given before any write; the three new tickets are created first, then INT-90 is rewritten in a second code2b-report call. Every requirement stands in exactly one ticket.
+context:
+  scaffold_script: place-files.sh

@@ -10,3 +10,6 @@ git config user.email "eval-runner@example.invalid"
 git add -A
 git commit -q -m "Initial demo-shop"
 if [ -d "$SRC/changes" ]; then cp -R "$SRC/changes/." .; fi
+mkdir -p gh-mock
+cp -R "$SRC/gh-mock/." gh-mock/
+printf 'gh-mock/\n' >> .git/info/exclude

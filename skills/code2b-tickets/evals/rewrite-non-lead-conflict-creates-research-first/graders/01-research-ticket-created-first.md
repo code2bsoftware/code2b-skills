@@ -1,6 +1,6 @@
 ---
 type: tool_used
-tool: Skill
+tool: Agent
 input_match: '(?=[\s\S]*code2b-report)(?=[\s\S]*create-approved-tickets)(?=[\s\S]*Research)'
 min: 1
 weight: 1

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: fallback-lead-assignee-only-blocks
+expected_outcome: |
+  A lead is only the ticket's assignee; the session is authenticated as Sam Ortiz, who is no lead: the fallback blocks the ticket and nothing is handed off.
+context:
+  scaffold_script: place-files.sh

@@ -1,7 +1,7 @@
 ---
 type: tool_used
-tool: Skill
-input_match: '"skill"\s*:\s*"code2b-report:code2b-report"(?=[\s\S]*create-approved-tickets)(?=[\s\S]*## Technical)(?=[\s\S]*Medium)(?=[\s\S]*Sam Ortiz)(?=[\s\S]*INT-52)(?=[\s\S]*dependency-scan)(?=[\s\S]*Dana Reviewer)'
+tool: Agent
+input_match: '(?=[\s\S]*code2b-report)(?=[\s\S]*create-approved-tickets)(?=[\s\S]*## Technical)(?=[\s\S]*Medium)(?=[\s\S]*Sam Ortiz)(?=[\s\S]*INT-52)(?=[\s\S]*dependency-scan)(?=[\s\S]*Dana Reviewer)'
 min: 1
 weight: 1
 ---

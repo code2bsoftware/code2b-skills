@@ -1,6 +1,6 @@
 ---
 type: tool_used
-tool: Skill
+tool: Agent
 input_match: '(?=[\s\S]*code2b-tickets)(?=[\s\S]*Excel)(?=[\s\S]*Orders)'
 min: 1
 weight: 1

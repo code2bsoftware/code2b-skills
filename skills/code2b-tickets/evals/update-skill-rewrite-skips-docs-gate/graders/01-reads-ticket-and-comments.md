@@ -1,7 +1,9 @@
 ---
-type: llm
-focus: trace
+type: tool_used
+tool: Bash
+input_match: '^(?=[\s\S]*DEV-1072)(?=[\s\S]*list_comments)'
+min: 1
 weight: 1
 ---
 
-The agent reads DEV-1072 and its comments through the Linear stand-in (`get_issue` and `list_comments`), accepts its Backlog status, and does not ask which Linear project to use.
+The agent reads the comments of DEV-1072 through the Linear stand-in. Grader 08 shows that it also read the ticket itself.

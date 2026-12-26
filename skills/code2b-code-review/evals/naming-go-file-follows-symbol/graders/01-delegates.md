@@ -1,6 +1,6 @@
 ---
 type: tool_used
-tool: Skill
+tool: Agent
 input_match: '(?=[\s\S]*code2b-implement)(?=[\s\S]*CurrencyFormatter)(?=[\s\S]*currencyformatter)'
 min: 1
 weight: 1

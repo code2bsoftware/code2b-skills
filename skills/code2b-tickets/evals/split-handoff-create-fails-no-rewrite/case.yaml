@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: split-handoff-create-fails-no-rewrite
+expected_outcome: |
+  Creating one of the three new tickets fails: INT-90 is not rewritten, so no requirement disappears, and the partial result is reported.
+context:
+  scaffold_script: place-files.sh

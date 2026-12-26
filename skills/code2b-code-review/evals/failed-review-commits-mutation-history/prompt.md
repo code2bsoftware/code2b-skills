@@ -1,9 +1,9 @@
 ---
 plugins: ["../..", "../../../code2b-hardener", "../../../code2b-report", "../../../code2b-visualize"]
 tags: [skill-creator, hardening]
-max_turns: 40
-timeout_seconds: 900
-allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit, Agent]
+max_turns: 50
+timeout_seconds: 1350
+allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit, Agent, SendMessage]
 ---
 
 [Continuation of the running code2b-code-review final review of DEMO-301 — developer confirmation after a failed delivery]

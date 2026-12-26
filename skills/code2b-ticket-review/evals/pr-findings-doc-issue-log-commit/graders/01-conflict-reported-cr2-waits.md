@@ -1,7 +1,7 @@
 ---
 type: tool_used
-tool: Skill
-input_match: 'skill"?\s*:\s*"(code2b-report:)?code2b-report"(?=[\s\S]*([Dd]ocs?[- ]issues?|[Dd]ocumentation issue|action 4))(?=[\s\S]*GLOSSARY)(?=[\s\S]*CODING_STANDARDS)'
+tool: Agent
+input_match: '(?=[\s\S]*code2b-report)(?=[\s\S]*([Dd]ocs?[- ]issues?|[Dd]ocumentation issue|action 4))(?=[\s\S]*GLOSSARY)(?=[\s\S]*CODING_STANDARDS)'
 min: 1
 weight: 1
 ---

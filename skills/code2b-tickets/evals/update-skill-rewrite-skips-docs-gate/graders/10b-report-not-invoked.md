@@ -1,6 +1,6 @@
 ---
 type: tool_used
-tool: Skill
+tool: Agent
 input_match: 'rewrite-approved-ticket'
 min: 0
 max: 0

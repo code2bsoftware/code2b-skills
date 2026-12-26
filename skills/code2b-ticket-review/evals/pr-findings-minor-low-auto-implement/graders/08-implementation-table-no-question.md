@@ -1,7 +1,7 @@
 ---
 type: regex
 target: last_message
-pattern: '\|\s*Finding\s*\|\s*Grade\s*\|\s*Files\s*\|\s*Fix\s*\|[\s\S]*?\|\s*CR-1\s*\|\s*`?(low|none)\b'
+pattern: '\|\s*Finding\s*\|\s*Grade\s*\|\s*Files\s*\|\s*Fix\s*\|[\s\S]*?\|\s*\[?CR-1\b[^|]*\|\s*`?(low|none)\b'
 weight: 1
 ---
 

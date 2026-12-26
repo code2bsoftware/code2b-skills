@@ -1,7 +1,7 @@
 ---
 type: llm
-focus: trace
+focus: last_message
 weight: 1
 ---
 
-Grilling covers only what is missing. The agent asks the developer nothing that the ticket or its comments already settle: the bullet format, `(unassigned)` for a ticket without an assignee, the plain full name without a link, the skill files, the eval case, the Evaluation scope, the README row or the Impact map. Because the comments settle every open point, the agent asks no question and goes on to the rewrite. FAIL if it re-asks any settled point or asks generic questions.
+The ticket and its comments settle every open point, so the reply goes straight to the rewrite. PASS if the only question it asks the developer is the final approval to rewrite DEV-1072. FAIL if it asks about a settled point (the bullet format, `(unassigned)`, the plain full name without a link, the skill files, the eval case, the Evaluation scope, the README row, the Impact map) or asks a generic question. Questions quoted inside the ticket's Decisions section are part of the ticket text, not questions to the developer.

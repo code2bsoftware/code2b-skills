@@ -1,5 +1,8 @@
 ---
 name: code2b-polish
+model: opus
+effort: medium
+allowed-tools: Bash(printenv CLAUDE_EFFORT)
 description: "Project retrospective a verified lead (a lead developer recorded in CLAUDE.md, or a Code2b company rule owner) starts explicitly (\"polish\", \"run a retrospective\", \"process the doc issues and review comments\"). Reads the entry files of docs/retrospective/doc-issues/, docs/retrospective/human-review-comments/ and the unprocessed Problems and Code smells of docs/history/code-changes/, and proposes project-specific improvements one at a time: CODING_STANDARDS rules, glossary terms, ADRs, automated checks, lead-approved application repairs. Proposes and writes nothing until the connector proves it is authenticated as a lead recorded in CLAUDE.md or a company rule owner. Then runs code2b-code-review polish, offers an optional code2b-visualize page, updates Polish statuses and clears processed entries through code2b-report, commits \"lead-dev polished\" and prepares PR text. Never pushes. Never starts on its own initiative or after a ticket; only two skills may start it, each for a verified lead and with a narrow scope: code2b-tickets (the one doc-issue of a rule a ticket draft conflicts with) and code2b-setup-project (its \"Linear comment format\" section of CODING_STANDARDS)."
 ---
 
@@ -10,6 +13,19 @@ A retrospective of the project, started by a verified lead when they decide it i
 In this skill, "the lead" is the verified lead running the polish: a lead recorded in CLAUDE.md or a Code2b company rule owner, verified in Step 3 ("Lead identity" in `code2b-setup-project`).
 
 **The lead decides.** Evidence supports a proposal; it never overrides the lead. When the lead disagrees, discuss the evidence, revise the proposal, and ask again. Never apply a change the lead has not approved, and never argue a change through by repetition.
+
+## Model and effort
+
+This skill runs on Opus at effort `medium` (shared contract item 14 in `code2b-setup-project`). At the start of every turn, before anything else:
+
+1. Run `printenv CLAUDE_EFFORT`. When it is not `medium`, or prints nothing, ask `### **Run /effort medium. Is it set?**` and stop. After the answer, run the check again.
+2. When the model you run on is not an Opus model, ask `### **Run /model opus. Is it set?**` and stop. After the answer, check again.
+
+Do no other work while a check fails. No answer from the developer waives it.
+
+- **Still wrong after the developer set it:** name the likely cause. The environment variable `CLAUDE_CODE_EFFORT_LEVEL` overrides both the skill and `/effort`; the developer unsets it and restarts the session.
+- **Inside a subagent:** return the failed check to the caller, which asks the developer.
+- Run exactly `printenv CLAUDE_EFFORT`, never `echo $CLAUDE_EFFORT`: the permission check refuses the variable expansion. Do not check or name an Opus version: the alias `opus` provides the newest one.
 
 ## When this skill runs
 
@@ -52,7 +68,11 @@ Every write to `docs/history/` and `docs/retrospective/` goes through `code2b-re
 | `mattpocock-skills:domain-modeling` | glossary and ADR formats | Skill tool; its "update GLOSSARY.md inline" step is replaced by Step 6 approvals |
 | `i-have-adhd` | style of every document polish writes | `disable-model-invocation: true`: read its installed `SKILL.md` |
 | `mattpocock-skills:pr` | the PR description text (Step 11) | Skill tool |
-| `code2b-report`, `code2b-code-review`, `code2b-visualize`, `code2b-tickets` | records, review, visual review, tickets | Skill tool |
+| `code2b-report`, `code2b-code-review`, `code2b-visualize`, `code2b-tickets` | records, review, visual review, tickets | a subagent ("Calls to other code2b skills") |
+
+**Calls to other code2b skills.** Every call to a `code2b-*` skill follows shared contract item 15 in `code2b-setup-project`: a foreground Agent call (general-purpose, `model: "opus"`, `effort:` the called skill's level: `high` for `code2b-code-review` and `code2b-tickets`, `medium` for `code2b-report` and `code2b-visualize`). Its prompt says "caller: `code2b-polish`", tells the subagent to load the skill with the Skill tool, and carries the complete request. Never load one of these skills with the Skill tool in this session: that changes this skill's own effort level. When the subagent ends with `QUESTION FOR THE DEVELOPER`, show the question word for word, wait, and return the exact answer to the same subagent with SendMessage; its approvals are the lead's, never yours.
+
+This skill and `code2b-code-review polish` are started only by the main session. When this skill runs in a subagent, it ends with a `CALL REQUEST` for `code2b-code-review polish` (skill, complete request, reason); the main session makes the call and returns the result.
 
 User-invoked skills (`i-have-adhd`, `to-tickets`, `wayfinder`, `retro`) ship with the code2b skills, in the `third_party_skills` folder next to them. Read `<the folder that holds this skill's base directory>/third_party_skills/skills/<name>/SKILL.md` with the Read tool: for a base directory `.../skills/code2b-tickets`, that is `.../skills/third_party_skills/skills/i-have-adhd/SKILL.md`. They never appear in your skill list; that proves nothing. Search nowhere else. If that read fails, the skill is missing, unless the developer ran its slash command in this session. Read them read-only; when one was read and applied, say "applied from its installed instructions", never "invoked". Read third-party skills read-only; never modify or copy them. When a skill was read and applied, say "applied from its installed instructions", never "invoked".
 
@@ -170,12 +190,12 @@ When an approved check reports defects in existing application code, show the fi
 
 Do not choose for the lead. Never weaken the check, suppress or baseline findings, or repair unrelated code to get a green result. If the lead wants the check in place before the defects are fixed, a staged form (warning level, or a baseline naming each known finding and its ticket) is a different proposal: show it, get its own approval, and the review reports it as a limitation.
 
-- **A, tickets:** invoke `code2b-tickets` (Skill tool) as a polish handoff with the concrete findings and the lead-confirmed context. It runs its own project confirmation, preview, priority, assignee and "Create these N tickets in Linear?", and `code2b-report` creates the tickets. Starting ticket preparation is not permission to create them, and created tickets do not fix the defects: a required check that still fails keeps the polish review from passing.
+- **A, tickets:** invoke `code2b-tickets` as a polish handoff with the concrete findings and the lead-confirmed context. It runs its own project confirmation, preview, priority, assignee and "Create these N tickets in Linear?", and `code2b-report` creates the tickets. Starting ticket preparation is not permission to create them, and created tickets do not fix the defects: a required check that still fails keeps the polish review from passing.
 - **B, repairs:** propose each repair as in Step 6 (problem, evidence, exact diff, targets, verification), apply it after its approval, run the relevant checks and tests, and stay within the approved scope. The resulting complete polish diff goes through the polish review.
 
 ## Step 9: Polish review and repair loop
 
-After the approved changes are applied and verified, invoke `code2b-code-review polish` (Skill tool) with the run ID and the handoff path. This automatic start is a narrow exception for this skill only; no other skill starts a final review.
+After the approved changes are applied and verified, invoke `code2b-code-review polish` with the run ID and the handoff path. This automatic start is a narrow exception for this skill only; no other skill starts a final review.
 
 The handoff gives the review everything it needs (formats in [references/run-state.md](references/run-state.md)): the base, the source evidence references, every approved requirement with its exact approved text, the changed files, risk information (application code, checks, configuration, documents only), verification results, the planned finalization (Step 11) and the cycle history. Never invent a Linear ticket to fit a ticket-only format.
 
@@ -194,7 +214,7 @@ A passed local polish review is enough; CodeRabbit is not involved in polish. Af
 ### **Do you want to visually see all changes during polishing?**
 
 - **No:** skip visualization. This says nothing about the changes themselves; continue with Step 11.
-- **Yes:** invoke `code2b-visualize` in polish mode with the run ID, a short title, the lead's identity, the polish base, the reviewed snapshot commit and the approved changes. Wait for the lead.
+- **Yes:** invoke `code2b-visualize` in polish mode with the run ID, a short title, the lead's identity, the polish base, the reviewed snapshot commit and the approved changes. It returns the session directory, the exact `serve` and `open` commands and the lines for the lead. The page server must run in the session that receives the wake-up line: check that the commands run the `c2bviz.py` of the `code2b-visualize` skill on that session directory and nothing else, run `serve` with `run_in_background: true`, run `open`, tell the lead the lines, end the turn and wait for the lead.
 
 During the visual review:
 

@@ -1,11 +1,27 @@
 ---
 name: code2b-implement
-description: "Implement an assessed Linear ticket, or approved fixes for CodeRabbit PR findings: execute the approved scope, use mattpocock-skills:tdd where applicable, run project checks, leave the changes uncommitted, and append an indexed handoff entry to the ticket's own handoff file in docs/ (named after the lowercase ticket ID, e.g. cod-868_implement_handoff.md), replacing another ticket's handoff file. Use when code2b-ticket-review delegates an eligible ticket automatically (setup complete, not blocked, implementation-permitting standards verdicts, every task graded low or none) or, in PR findings mode, a finding fix that triage graded low or none; when the code2b-code-review coordinator delegates an approved hardener test-only task or, in a ticket review, a review-origin naming task (up to two per review: renames, file moves and listed string references only; delegated directly, never asks the developer); or when the user invokes it manually. Elevated/unknown tasks and findings (including every CodeRabbit major or critical finding) are never implemented autonomously, only together with the user. Never invokes code2b-code-review, never commits, and reports nothing (the handoff file is not a report)."
+model: opus
+effort: medium
+allowed-tools: Bash(printenv CLAUDE_EFFORT)
+description: "Implement an assessed Linear ticket, or approved fixes for CodeRabbit PR findings: execute the approved scope, use mattpocock-skills:tdd where applicable, run project checks, leave the changes uncommitted, and append an indexed handoff entry to the ticket's own handoff file in docs/ (named after the lowercase ticket ID, e.g. cod-868_implement_handoff.md), replacing another ticket's handoff file. Use when code2b-ticket-review automatically delegates the independent low/none tasks of a ticket (setup complete, not blocked, implementation-permitting standards verdicts) or, in PR findings mode, a finding fix that triage graded low or none; when the code2b-code-review coordinator delegates an approved hardener test-only task or, in a ticket review, a review-origin naming task (up to two per review: renames, file moves and listed string references only; delegated directly, never asks the developer); or when the user invokes it manually. Elevated/unknown tasks and findings (including every CodeRabbit major or critical finding) are never implemented autonomously, only together with the user. Never invokes code2b-code-review, never commits, and reports nothing (the handoff file is not a report)."
 ---
 
 Implement the work described by the Linear ticket, within the scope assessed by `code2b-ticket-review`, or the approved fixes for CodeRabbit findings on an existing PR (PR findings input, below).
 
 This is a separately maintained adaptation of Matt Pocock's `implement` skill. It keeps that skill's implementation, TDD, and checking responsibilities, but it does not review or commit. Review is a separate step the user starts explicitly by invoking `code2b-code-review`; the agent running that review creates the ticket-scoped checkpoint commit and owns everything after it. Keeping this skill free of review and commit actions is what lets the review start from the real uncommitted ticket changes.
+
+## Model and effort
+
+This skill runs on Opus at effort `medium` (shared contract item 14 in `code2b-setup-project`). At the start of every turn, before anything else:
+
+1. Run `printenv CLAUDE_EFFORT`. When it is not `medium`, or prints nothing, ask `### **Run /effort medium. Is it set?**` and stop. After the answer, run the check again.
+2. When the model you run on is not an Opus model, ask `### **Run /model opus. Is it set?**` and stop. After the answer, check again.
+
+Do no other work while a check fails. No answer from the developer waives it.
+
+- **Still wrong after the developer set it:** name the likely cause. The environment variable `CLAUDE_CODE_EFFORT_LEVEL` overrides both the skill and `/effort`; the developer unsets it and restarts the session.
+- **Inside a subagent:** return the failed check to the caller, which asks the developer.
+- Run exactly `printenv CLAUDE_EFFORT`, never `echo $CLAUDE_EFFORT`: the permission check refuses the variable expansion. Do not check or name an Opus version: the alias `opus` provides the newest one.
 
 ## Questions to the developer
 
@@ -14,19 +30,27 @@ Write every question, approval request or choice addressed to the developer as a
 ## Where this skill sits in the workflow
 
 1. `code2b-ticket-review` assesses the ticket.
-2. If setup is complete, the ticket is not blocked, the applicable standards gate permits implementation, and every task is graded `low` or `none`, it shows a short table of what is implemented and automatically invokes this skill, without asking. The developer may ask `code2b-ticket-review` for a detailed, read-only explanation of the scope; that never stops or changes this run. The user may also invoke this skill manually.
+2. If setup is complete, the ticket is not blocked, and the applicable standards gate permits implementation, it shows a short table of what is implemented and automatically hands the ticket's independent `low`/`none` tasks to this skill, without asking. The ticket's `elevated` tasks, and the tasks that wait for them, stay with the developer. The developer may ask `code2b-ticket-review` for a detailed, read-only explanation of the scope; that never stops or changes this run. The user may also invoke this skill manually.
 3. This skill executes the assessed scope, using `mattpocock-skills:tdd` where applicable and running project checks.
 4. It leaves changes uncommitted and returns an implementation handoff. It invokes neither `code2b-code-review` nor a commit action.
-5. The user explicitly invokes `code2b-code-review` afterward.
+5. While `elevated` or waiting tasks remain, the user continues them together with this skill (`code2b-implement <ticket>`). When all tasks are done, the user explicitly invokes `code2b-code-review`.
 6. The agent running the manually invoked `code2b-code-review` workflow first creates a ticket-scoped checkpoint commit, then reviews the pinned diff and runs mutation hardening. Only full review success permits finalizing the checkpoint message under the agreed safeguards and invoking `/pr` to prepare the PR body. A checkpoint is not review success.
 7. During that review, the coordinator may delegate a developer-approved, hardener-origin test-only task to this skill (see "Hardener-origin test task"). This skill performs it and returns to that same coordinator, which verifies it and resumes its review.
 8. During a ticket review, the coordinator may also delegate up to two review-origin naming tasks: renames for naming findings it classified as eligible, without asking the developer (see "Review-origin naming task"). This skill performs it and returns to that same coordinator, which verifies it and resumes its review.
 
 ## Eligibility: autonomous vs. collaborative implementation
 
-Autonomous implementation is authorized only for tickets that are not blocked and where every task is `low` or `none`, in PR findings input for individual finding fixes as described below, and for a review-origin naming task (graded `none`).
+Autonomous implementation is authorized only for the independent `low`/`none` tasks of a ticket that is not blocked, whatever the rest of the ticket contains, in PR findings input for individual finding fixes as described below, and for a review-origin naming task (graded `none`).
 
-A blocked ticket is not implemented at all. For a ticket containing `elevated` or `unknown` tasks, do not implement on your own: tell the user, state which tasks are `elevated`/`unknown` and why, and implement only in collaboration with the user — the user guides and approves the work as you go. Recommendations from the assessment about potentially independent low-risk parts of a mixed ticket do not authorize implementing them autonomously.
+A blocked ticket is not implemented at all.
+
+- **Independent** means: the task uses nothing an `elevated` task creates or changes, and edits none of the same code. When that cannot be shown from the code, the task waits.
+- **Out of scope stays untouched.** Never edit code for a task the request names as out of scope.
+- **A dependency found during the work:** when a `low`/`none` task turns out to depend on an `elevated` one, stop that task, undo only your own edits for it, keep the others, and return it as waiting with the reason.
+- **`elevated` and waiting tasks:** implement them only in collaboration with the user, who guides and approves the work as you go. Never start them on your own: tell the user which tasks they are and why.
+- **`unknown` tasks** block the ticket: they wait for clarification and a new assessment.
+- **`fallback` verdict:** accept it when the request marks it as permitted by a verified lead, and follow the existing code pattern the assessment names. Any other unresolved `fallback` blocks the ticket.
+- **Manual run on a mixed ticket with an assessment:** implement the independent `low`/`none` tasks that are not done yet, then ask the user to work on the `elevated` and waiting tasks together, one at a time.
 
 ## PR findings input
 
@@ -68,14 +92,14 @@ The `code2b-code-review` coordinator of a ticket review may delegate up to two n
 
 ## Inputs
 
-When delegated by `code2b-ticket-review`, expect:
+When delegated by `code2b-ticket-review` (in a subagent, shared contract item 15 in `code2b-setup-project`; the caller named in the prompt is your caller), expect:
 
 - The exact ticket reference.
 - The assessed requirements.
 - Per-task grades.
 - Standards verdicts.
 - Relevant evidence.
-- The allowed scope.
+- The allowed scope, and the `elevated` and waiting tasks that are explicitly out of scope.
 
 When the user invokes this skill manually, these are the same inputs to establish before starting; if there is no assessment for the ticket, ask the user rather than assuming grades.
 
@@ -86,7 +110,7 @@ When the user invokes this skill manually, these are the same inputs to establis
 - Read and follow the applicable project documentation and setup requirements. Do not bypass ticket blocks or expand the approved scope.
 - Call the Skill tool with `mattpocock-skills:tdd` where possible, at the agreed behavioral seams. Mechanical changes need appropriate verification instead; do not invent behavioral changes just to justify TDD.
 - Run relevant typechecking and focused tests regularly, and the full applicable test suite at the end. Use the verification commands and paths of the Q3 answer in the "Project choices" section of `docs/CODING_STANDARDS.md` when the project records one, never the company default commands it replaces. Report unavailable or failed checks accurately.
-- If new uncertainty, sensitive impact, or a security problem invalidates the low/none eligibility, stop the affected work and return the finding for reassessment. Do not repair unrelated code, and do not continue under stale grades.
+- If new uncertainty, sensitive impact, or a security problem invalidates a task's low/none eligibility, stop the affected work and return the finding for reassessment. Do not repair unrelated code, and do not continue under stale grades.
 - Write every code comment as described in "Code comments".
 
 ## Code comments
@@ -118,9 +142,10 @@ When implementation ends, leave the changes uncommitted and return a handoff con
 - Checks run and their outcomes.
 - Outstanding issues.
 - The exact uncommitted diff scope for manual review.
+- The `elevated` and waiting tasks that remain, each with its reason.
 - The handoff entry you appended to `docs/<ticket-id>_implement_handoff.md` (or why it could not be written), and any other ticket's handoff file you deleted or kept.
 
-Tell the user that the next step is to invoke `code2b-code-review` (final review), which reads the handoff file and reviews the complete ticket diff from the original ticket base. For a hardener-origin test task or a review-origin naming task, return the handoff to the delegating review coordinator instead; it continues its own review.
+**Next step.** While `elevated` or waiting tasks of the ticket remain, the next step is those tasks, together with the user through `code2b-implement <ticket>`, not `code2b-code-review`. When none remain, tell the user that the next step is to invoke `code2b-code-review` (final review), which reads the handoff file and reviews the complete ticket diff from the original ticket base. For a hardener-origin test task or a review-origin naming task, return the handoff to the delegating review coordinator instead; it continues its own review.
 
 ## Handoff file `docs/<ticket-id>_implement_handoff.md`
 
@@ -169,7 +194,7 @@ This cleanup is workflow-state maintenance, not a log write, and does not go thr
   - `<symbol>`: the changed function, method, class, constant or type (`Cart.total` for a method); `*` for a whole file without symbols (configuration, migration, data).
   - `<change>`: `added`, `modified` or `deleted`. Deleted code stays locatable on the old side of the diff.
   - Name every file and symbol the item changed, from the code you actually edited; never line numbers. Write it when the item is recorded. When rework moves the change, add the new line under **Reworked** as `High-risk {<index>}` with a nested `reference:` line. Never put tracking markers or special comments into application code. If you cannot name the location, write the item without the line and say so under **Outstanding**: the final human review then locates it with the developer.
-- A PR finding fix carries its finding record as a nested `finding:` line under its item. A hardener-origin test task carries a nested `hardener:` line: `hardener: <run-id> · task <task-id> · findings <ids> · mutants <ids>`. A review-origin naming task's one Low-risk item carries one nested `review:` line per rename or file move: `review: <review-id> · findings <ids> · <old> → <new>` (paths for a move). Not-implemented findings (`unknown`, waiting, rejected, duplicate, already-resolved, not-current, not-applicable) go only under **Not implemented**; they never get an index.
+- A PR finding fix carries its finding record as a nested `finding:` line under its item. A hardener-origin test task carries a nested `hardener:` line: `hardener: <run-id> · task <task-id> · findings <ids> · mutants <ids>`. A review-origin naming task's one Low-risk item carries one nested `review:` line per rename or file move: `review: <review-id> · findings <ids> · <old> → <new>` (paths for a move). Not-implemented findings (`unknown`, waiting, rejected, duplicate, already-resolved, not-current, not-applicable) go only under **Not implemented**; they never get an index. The `elevated` and waiting tasks of a ticket that are not done yet go there too, one per line, as `<task> - waiting - <reason>`.
 - **Indexes.** Low-risk and High-risk each have their own sequence per ticket. A new ticket starts at `1` in each category; every new task gets the next number after the highest index already recorded for that ticket and category, across all entries and cycles. If the ticket's handoff file was deleted earlier and is now created again (for example for later PR findings), continue after the highest index already logged for that ticket in `docs/history/code-changes/`, so a new item never reuses a logged index.
 - **Uniqueness.** The index identifies an item and takes precedence, but always read the descriptions too: a task whose description already appears for the ticket (under any index) is already recorded; do not add it again. Rework of a recorded task (for example after a failed review) keeps its index: name it under **Reworked** instead of adding a new item. If an existing index carries a materially different description than the task you are recording, do not overwrite it; tell the developer about the conflict.
 
