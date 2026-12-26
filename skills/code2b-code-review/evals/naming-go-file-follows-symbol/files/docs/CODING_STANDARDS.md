@@ -7,7 +7,7 @@
 ## Naming
 
 - Function names are verb phrases: `ParseRow`, not `RowParser`.
-- A file is named after its main symbol, in lowercase without separators: `ParseRow` lives in `parserow.go`, its tests in `parserow_test.go`.
+- File names follow the COMPANY_STANDARDS Go "Files" section. Existing files keep their names until a ticket touches them.
 - A test function is `Test` followed by the name of the function it tests.
 
 ## Mutation testing

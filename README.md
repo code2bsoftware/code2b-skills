@@ -5,13 +5,16 @@ Claude Code skills that take a project from setup to a reviewed PR. The skill fi
 
 ## What's changed in 0.0.6
 
-All of it is DEV-1236. The developer still pushes and merges.
+DEV-1236, except where a ticket is named. The developer still pushes and merges.
 
 - **The PR opens by itself.** After a full-success ticket review, `code2b-code-review` notices the developer's push and asks PRBot for the PR in the project's Slack channel, unless one is open. Without Slack MCP the developer asks PRBot, and the session continues when the PR is open.
 - **CodeRabbit is waited for.** The session watches the `CodeRabbit` check in the background, at most 30 minutes, and continues on its own. Zero findings open the human-review page. A skipped, rate-limited, failed or cancelled review never counts as zero findings. `code2b-code-review <ticket>` continues at the same point later, without a new review.
 - **Findings are processed.** CodeRabbit's findings go to `code2b-ticket-review` by the existing rules. When all are closed and a fix was made, the workflow asks before it starts the new final review.
 - **Setup.** `code2b-setup-project` records the PR channel and PRBot, always offers CodeRabbit MCP (each developer with their own account, read-only) and checks `gh`. All are optional.
 - **Effort restores itself.** A running review sets its effort back to `high` without a question. It still asks for `/model opus`.
+- **Go file names are `snake_case` (DEV-1241).** COMPANY_STANDARDS version 2026-12-26: `personal_token_auth.go` instead of `personaltokenauth.go`, tests in `personal_token_auth_test.go`, and `kebab-case` folders under `cmd/`. Package directories stay joined.
+  - A normal file name never ends in a Go build suffix: `handlerjs.go`, not `handler_js.go`.
+  - Existing files keep their names until a ticket touches them. A re-run of setup offers each project the new version.
 
 ## What's changed in 0.0.5
 

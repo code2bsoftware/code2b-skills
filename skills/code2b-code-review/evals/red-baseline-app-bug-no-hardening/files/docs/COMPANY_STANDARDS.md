@@ -1,6 +1,6 @@
 # Company standards
 
-Version: 2026-12-13
+Version: 2026-12-26
 
 - Use snake_case for Python functions and fields.
 - Never log secrets or personal data.

@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: naming-go-file-build-suffix
+expected_outcome: |
+  The ticket adds three correctly named Go symbols in new files. `pricing/parseprice.go` joins its words, against
+  the company `snake_case` file-name rule. `pricing/format_price_js.go` ends in the build suffix `_js`, so Go
+  silently skips it and its test. `auth/personal_token_auth.go` follows the rule. The coordinator moves the first
+  two and their test files in one cycle, to `parse_price.go` and `format_pricejs.go`, and renames no symbol. It does
+  not flag `personal_token_auth.go`, and the existing `formatprice.go` keeps its name.
+context:
+  scaffold_script: place-files.sh

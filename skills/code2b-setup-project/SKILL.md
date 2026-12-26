@@ -309,7 +309,7 @@ Until every question is answered, setup is not complete. Meanwhile the company d
 
 ## Step 4: Import COMPANY_STANDARDS
 
-**Current company version: `2026-12-13`.** The approved COMPANY_STANDARDS carries this value in its `Version:` line. Change this value only together with a new approved company version, in this skills repository.
+**Current company version: `2026-12-26`.** The approved COMPANY_STANDARDS carries this value in its `Version:` line. Change this value only together with a new approved company version, in this skills repository.
 
 After the project-documentation step, if `docs/COMPANY_STANDARDS.md` does not exist, or exists but is outdated (Step 1), offer the developer two ways to import the approved copy and let them choose:
 
@@ -323,7 +323,7 @@ If the source cannot be read (missing file, no access, no connector for that clo
 - **Outdated copy.** A copy whose `Version:` line is missing or differs from the current company version is replaced by a verbatim re-import of the approved source, through option 1 or 2, as its own approval item. The preview names the old and the new version. Nothing of the old copy is kept or merged: project-specific values belong in CODING_STANDARDS, never in the company copy.
 - **Source version check.** Before writing, the source's `Version:` line must equal the current company version. If it differs, write nothing: say that either the source or the installed `code2b-setup-project` is not the latest, and ask the developer for the current approved source.
 - **Commit.** The new copy is a working-tree change: tell the developer to commit it on its own, not in a ticket's checkpoint.
-- **After a re-import:** run Step 3a for any question the "Project choices" section does not answer yet (a newer version can add one), and its check for redundant overrides.
+- **After a re-import:** run Step 3a for any question the "Project choices" section does not answer yet (a newer version can add one), and its check for redundant overrides. Also compare the questions and default answers of the old and the new copy (read the old one before it is overwritten). For each one that changed and whose recorded answer is neither `default` nor `not used`, show the developer the recorded answer next to the new default and say that the recorded answer still applies. Never ask the question again or change the answer: a verified lead changes it through `code2b-polish` (shared contract item 10).
 - **Approval.** Option 2 writes a file, so it is a setup item and needs its own approval. Option 1 needs no write by this skill, only the verification.
 
 The supplied company standards may conflict with the project documents you have just prepared. Disclose those conflicts and apply the agreed precedence (see rule 2 of the shared contract). Do not silently rewrite either source.
