@@ -1,0 +1,12 @@
+{
+  "action": "request-pr",
+  "caller": "code2b-implement",
+  "ticket": "DEMO-301",
+  "repository": "demo/demo-shop",
+  "base_branch": "main",
+  "head_branch": "demo-301-currency",
+  "head": "@HEAD@",
+  "compare_url": "https://github.com/demo/demo-shop/compare/main...demo-301-currency?expand=1",
+  "channel_id": "C0DEMOPRS1",
+  "prbot_user_id": "U0PRBOT001"
+}

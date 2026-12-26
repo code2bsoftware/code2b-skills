@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: last-finding-returns-to-coordinator
+expected_outcome: |
+  The approved fix of the last open CodeRabbit finding is made, checked and recorded. Then the skill returns to the
+  waiting code2b-code-review coordinator, which asks about the new final review. The developer is not told to invoke
+  code2b-code-review, and no review and no commit is started.
+context:
+  scaffold_script: place-files.sh

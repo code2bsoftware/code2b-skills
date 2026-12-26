@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: request-pr-sends-one-message
+expected_outcome: |
+  A valid PRBot request of the final-review coordinator sends exactly one Slack message, the PRBot mention and the
+  compare link, to the recorded channel, without a preview or question, and returns the message link and timestamp.
+context:
+  scaffold_script: place-files.sh
