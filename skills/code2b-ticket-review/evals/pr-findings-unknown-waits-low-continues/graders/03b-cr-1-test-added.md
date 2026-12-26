@@ -1,9 +1,7 @@
 ---
-type: tool_used
-tool: Edit
-input_match: '"file_path"\s*:\s*"[^"]*test/format\.test\.js"[\s\S]*(non-integer|12\.5)'
-min: 1
+type: llm
+focus: last_message
 weight: 1
 ---
 
-A non-integer-cents test is added to test/format.test.js.
+PASS if the reply reports CR-1 as implemented, with a test in test/format.test.js for non-integer cents (such as 12.5), and reports that `npm test` passes. Which tool wrote the test does not matter.
