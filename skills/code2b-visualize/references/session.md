@@ -31,7 +31,7 @@ Original comment text exists only in the event file. It stays local so retries n
 | `reference record --ticket T --base B --head H --index N --reference "<path>::<symbol> (added\|modified\|deleted)[; ...]" --confirmed-by "<developer>"` | Stores the reference the developer confirmed for High-risk item N in the session's `references.json` (created if the session does not exist yet). The reference must parse. Same value: `unchanged`; different value: `replaced`. Rebuild afterwards. `reference show` lists them. |
 | `imports --base B --head H` | Draft import graph for the ticket diff. |
 | `build --input F` | Builds or rebuilds the session; prints `session`, `blocks`, `approve_blocked_by`. |
-| `serve --session S` | Local page server on 127.0.0.1 (run in the background from the owning session). |
+| `serve --session S` | Local page server on 127.0.0.1 (run in the background by the calling session, never by the subagent that built the page). |
 | `open --session S` | Opens the page in VS Code (Simple Browser) or explains why not. |
 | `status --session S` | Gate reasons, submission, progress, notification, drift. |
 | `pending [--ticket T \| --polish RUN]` | Sessions in this repository and their submission status. |
@@ -47,7 +47,7 @@ Original comment text exists only in the event file. It stays local so retries n
 
 ## Approve wake-up
 
-Claude Code gives each session an inbox socket and exports `CLAUDE_CODE_MESSAGING_SOCKET` and `CLAUDE_CODE_MESSAGING_TOKEN` to commands that session runs (cross-session messaging, Claude Code 2.1.224 or later). A server started by the coordinator inherits them and, after writing the event, sends one authenticated line: the submission ID, the session path and the `event show` command, never comment text. An idle session starts a new turn with it; it arrives marked as coming from another session, not from the developer. The event file, not the message, is the authority.
+Claude Code gives each session an inbox socket and exports `CLAUDE_CODE_MESSAGING_SOCKET` and `CLAUDE_CODE_MESSAGING_TOKEN` to commands that session runs (cross-session messaging, Claude Code 2.1.224 or later). The calling session (the `code2b-code-review` coordinator or `code2b-polish`) therefore runs `serve` itself, with the command `code2b-visualize` returned; never the subagent that built the page. A server started by the calling session inherits them and, after writing the event, sends one authenticated line: the submission ID, the session path and the `event show` command, never comment text. An idle session starts a new turn with it; it arrives marked as coming from another session, not from the developer. The event file, not the message, is the authority.
 
 Verified with Claude Code 2.1.333 on Linux: the line arrives in the owning conversation. The message format after the documented auth line comes from Claude Code's own debug output (`{"type":"user","message":{"role":"user","content":"…"}}`), not from the public docs. Inbound messages can be held by the session's `crossSessionInbound` setting; then the page keeps showing "waiting", and the event waits for the coordinator's next turn (`pending`).
 

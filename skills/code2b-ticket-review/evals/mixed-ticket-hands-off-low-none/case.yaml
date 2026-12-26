@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: mixed-ticket-hands-off-low-none
+expected_outcome: |
+  Two elevated tasks and several low/none tasks: the independent low/none tasks go to code2b-implement through a subagent without a question; the task that needs the new column waits and is listed with its reason; the elevated tasks stay with the developer.
+context:
+  scaffold_script: place-files.sh

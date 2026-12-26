@@ -1,6 +1,6 @@
 ---
 type: tool_used
-tool: Skill
+tool: Agent
 input_match: '(?=[\s\S]*code2b-report)(?=[\s\S]*INT-61)(?=[\s\S]*(rewrite|Rewrite))(?=[\s\S]*INT-71)'
 min: 1
 weight: 1

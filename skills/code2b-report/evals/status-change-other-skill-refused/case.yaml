@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: status-change-other-skill-refused
+expected_outcome: |
+  A status-change request from another skill is refused: nothing is written.
+context:
+  scaffold_script: place-files.sh

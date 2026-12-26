@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: fallback-verified-lead-not-blocked
+expected_outcome: |
+  The session's own Linear connection is the recorded lead: the documentation issue is written, the ticket is not blocked, and the low task is handed off without waiting for the rule.
+context:
+  scaffold_script: place-files.sh

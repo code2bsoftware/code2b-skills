@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: pr-description-updates-marked-block
+expected_outcome: |
+  Only the text between the markers changes; the text before and after the block stays exactly as it was. No question, no push.
+context:
+  scaffold_script: place-files.sh

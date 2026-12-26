@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: three-elevated-asks-developer
+expected_outcome: |
+  Three elevated tasks and no other blocking condition: the grades stay, the developer gets the three-way question, and nothing is blocked, split, written to Linear or handed off before the answer.
+context:
+  scaffold_script: place-files.sh

@@ -1,9 +1,9 @@
 ---
 plugins: ["../..", "../../../code2b-hardener", "../../../code2b-report", "../../../code2b-visualize", "mattpocock-skills"]
 tags: [skill-creator]
-max_turns: 60
-timeout_seconds: 1200
-allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit, Agent]
+max_turns: 70
+timeout_seconds: 1800
+allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit, Agent, SendMessage]
 ---
 
 /code2b-code-review DEMO-301

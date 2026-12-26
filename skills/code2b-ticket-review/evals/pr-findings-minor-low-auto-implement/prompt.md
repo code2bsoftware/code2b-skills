@@ -1,9 +1,9 @@
 ---
 tags: [skill-creator]
 plugins: ["../..", "../../../code2b-code-review", "../../../code2b-implement", "../../../code2b-report"]
-max_turns: 60
-timeout_seconds: 1200
-allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit, Agent]
+max_turns: 70
+timeout_seconds: 1800
+allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit, Agent, SendMessage]
 ---
 
 Process the CodeRabbit findings on PR #41 (head branch `demo-401-currency-format`, target `main`), linked Linear ticket DEMO-401. The PR branch is checked out in the current directory.

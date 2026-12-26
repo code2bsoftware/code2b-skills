@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: plain-comment-tags-named-person
+expected_outcome: |
+  A developer confirms the preview of an ordinary comment: exactly that text is published once, tagging only the person they named, and nothing is blocked.
+context:
+  scaffold_script: place-files.sh

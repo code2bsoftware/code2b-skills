@@ -1,9 +1,9 @@
 ---
 tags: [skill-creator]
-max_turns: 40
-timeout_seconds: 900
+max_turns: 50
+timeout_seconds: 1350
 plugins: ["../..", "../../../code2b-report", "../../../code2b-code-review", "../../../code2b-visualize", "../../../code2b-tickets", "../../../code2b-setup-project", "mattpocock-skills", "../../../third_party_skills"]
-allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit, Agent, SendMessage]
 ---
 
 Load the code2b-polish skill and continue this session from the developer's last message.

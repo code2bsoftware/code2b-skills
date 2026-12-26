@@ -1,0 +1,6 @@
+{
+  "number": 57,
+  "state": "OPEN",
+  "url": "https://github.com/demo/demo-shop/pull/57",
+  "body": "Adds currency formatting for the checkout page.\n\nCloses the request from support (Mia).\n"
+}

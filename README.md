@@ -1,7 +1,18 @@
 # Code2B Agentic Workflow
-Release version 0.0.4
+Release version 0.0.5
 
 Claude Code skills that take a project from setup to a reviewed PR. The skill files are authoritative.
+
+## What's changed in 0.0.5
+
+All of it is DEV-1228.
+
+- **More work handed off.** On a ticket that is not blocked, `code2b-ticket-review` hands every independent `low`/`none` task to `code2b-implement`, however many `elevated` tasks the ticket has. A task that needs an `elevated` one, or edits the same code, waits and is listed with its reason. The `elevated` and waiting tasks follow together with the developer.
+- **More than two elevated tasks: the developer chooses.** Work on the ticket as it is, split it, or block it. Nothing is handed off or written before the answer. For a split, `code2b-ticket-review` starts `code2b-tickets` itself: the original ticket keeps the first part, new tickets hold the rest.
+- **A missing rule no longer blocks a verified lead.** A `fallback` still blocks the ticket, except when the session's own Linear connection is a recorded lead or a company rule owner. The documentation issue is logged in both cases.
+- **Status changes and comments.** A developer can ask `code2b-report` to move a ticket to any status of its team, out of Blocked included, or to post a comment and tag anyone. Both need a preview and a confirmation.
+- **PR description.** After every full-success ticket review, `code2b-code-review` writes the description into the ticket's open PR, only between its own markers. Without an open PR it creates none: it saves the text and gives a `gh pr create` command.
+- **Fixed model and effort.** Every skill runs on Opus through the alias `opus`: `code2b-code-review` and `code2b-tickets` at effort `high`, the others at `medium`. Any other level or model is refused until the developer sets it. Skills call each other through subagents, so each keeps its own level. Setup reports an outdated Claude Code, because it can start an older Opus.
 
 ## What's changed in 0.0.4
 
@@ -33,7 +44,7 @@ Claude Code skills that take a project from setup to a reviewed PR. The skill fi
   - The `skill-issues` Slack channel is defined in "Company destinations" of COMPANY_STANDARDS.
   - Company and project rules apply to new and changed code.
 - **update-skill tickets (DEV-1089).** `code2b-tickets` offers a third type, `update-skill`, for changes to the code2b skills themselves.
-  - It needs no `docs/`, always goes to the Linear project `code2b-agent-skills`, and only Claude Opus 5.5 at effort high drafts it.
+  - It needs no `docs/`, and always goes to the Linear project `code2b-agent-skills`.
   - A scope check fills the ticket's Impact map. The ticket holds every grilling decision, rejected alternatives and a `How to run` section, so a plain frontier model implements it without a second grilling.
 - **One command for every eval case (DEV-1123).** `scripts/run-evals.sh <skill>` runs a skill's whole eval suite, including the cases that load sibling skills (see "Run the evals").
 - **Implementation table before the automatic handoff.** For a low/none-only ticket, `code2b-ticket-review` still invokes `code2b-implement` automatically, without asking. Right before the handoff it shows a short table of what is implemented now (one row per task). The final reply repeats the table. The developer may ask for a detailed explanation at any time; it is read-only and never stops or changes the implementation. Without `code2b-implement` in the session, the table is still shown and the agent never offers to edit the code itself. PR findings mode does the same for all low/none finding fixes. Review-origin naming tasks from `code2b-code-review` never ask: the coordinator renames and then tells the developer what changed.
@@ -67,14 +78,14 @@ Claude Code skills that take a project from setup to a reviewed PR. The skill fi
 | Skill | Job |
 | --- | --- |
 | [`code2b-setup-project`](skills/code2b-setup-project/SKILL.md) | Project setup, including the 12 Project choices questions and the COMPANY_STANDARDS version check on every re-run; optional handoff to tickets ("Do you wish to create tickets from this session?") |
-| [`code2b-tickets`](skills/code2b-tickets/SKILL.md) | Draft Technical, Research and update-skill tickets, check them against the project docs and open tickets, add their blocking dependencies, approve them; rewrite one existing ticket on request |
-| [`code2b-ticket-review`](skills/code2b-ticket-review/SKILL.md) | Assess a ticket before implementation |
-| [`code2b-implement`](skills/code2b-implement/SKILL.md) | Implement an assessed ticket |
-| [`code2b-code-review`](skills/code2b-code-review/SKILL.md) | Final review (ticket, release, polish); fixes naming findings automatically before the Spec axis |
+| [`code2b-tickets`](skills/code2b-tickets/SKILL.md) | Draft Technical, Research and update-skill tickets, check them against the project docs and open tickets, add their blocking dependencies, approve them; rewrite one existing ticket on request; split a ticket `code2b-ticket-review` hands over |
+| [`code2b-ticket-review`](skills/code2b-ticket-review/SKILL.md) | Assess a ticket before implementation; hands its independent low/none tasks to `code2b-implement`, and starts a split when the developer chooses one |
+| [`code2b-implement`](skills/code2b-implement/SKILL.md) | Implement an assessed ticket: independent low/none tasks alone, elevated and waiting tasks with the developer |
+| [`code2b-code-review`](skills/code2b-code-review/SKILL.md) | Final review (ticket, release, polish); fixes naming findings automatically before the Spec axis; writes the description of the ticket's open PR |
 | [`code2b-hardener`](skills/code2b-hardener/SKILL.md) | Mutation testing inside the final review |
 | [`code2b-visualize`](skills/code2b-visualize/SKILL.md) | Human-review page in VS Code |
 | [`code2b-polish`](skills/code2b-polish/SKILL.md) | Verified-lead retrospective; the only path for changing ADRs, CODING_STANDARDS and GLOSSARY |
-| [`code2b-report`](skills/code2b-report/SKILL.md) | Only path for logs and Linear/Slack writes |
+| [`code2b-report`](skills/code2b-report/SKILL.md) | Only path for logs and Linear/Slack writes; also changes a ticket's status and posts comments for the developer |
 
 Project logs:
 
@@ -116,7 +127,9 @@ claude mcp add --scope user --transport http slack https://mcp.slack.com/mcp --c
 - Restart with `claude --continue`, then sign in through `/mcp`.
 - Details, verification and the Slack app: [`mcp-connections.md`](skills/code2b-setup-project/references/mcp-connections.md).
 
-Also install the [Matt Pocock skills](https://github.com/mattpocock/skills) plugin for the skills the code2b skills invoke: `grill-with-docs`, `tdd`, `pr`, `grilling`, `domain-modeling` and `writing-for-agents`. Then run `code2b-setup-project` in your repository; no ticket is implemented until setup is complete. The human-review page needs VS Code with its `code` CLI and Python 3.
+Also install the [Matt Pocock skills](https://github.com/mattpocock/skills) plugin for the skills the code2b skills invoke: `grill-with-docs`, `tdd`, `pr`, `grilling`, `domain-modeling` and `writing-for-agents`. Then run `code2b-setup-project` in your repository; no ticket is implemented until setup is complete. The human-review page needs VS Code with its `code` CLI and Python 3. The PR description needs the GitHub CLI `gh`, signed in (`gh auth login`); without it, the text is shown in chat.
+
+Keep Claude Code up to date (`claude update`, and the VS Code extension): the skills run on the alias `opus`, and an older Claude Code can start an older Opus.
 
 ## Run the evals
 
@@ -125,11 +138,11 @@ Run a skill's eval suite with `scripts/run-evals.sh`, not `claude plugin eval sk
 ```bash
 scripts/run-evals.sh code2b-report                                  # whole suite
 scripts/run-evals.sh code2b-report 'ticket-review-*'                # cases matching one glob
-scripts/run-evals.sh code2b-tickets -- --runs 1 --model sonnet -j 4 # extra claude plugin eval options
+scripts/run-evals.sh code2b-tickets -- --runs 1 -j 4                # extra claude plugin eval options
 ```
 
 - **Needs** `bubblewrap` and `socat` (`apt-get install -y bubblewrap socat`).
-- **Defaults:** runs the case scaffolds, grants Bash, Write and Edit, and runs no no-plugin baseline.
+- **Defaults:** runs on Opus (`--model opus`; the skills refuse any other model), runs the case scaffolds, grants Bash, Write and Edit, and runs no no-plugin baseline.
 - **Memory cap:** each run is capped at 6 GB through `systemd-run --user`, when available, so a runaway case ends that run instead of freezing the machine. Change it with `EVAL_MEM_MAX=8G`; `EVAL_MEM_MAX=off` disables it.
 - **Results** go to `evals-results/<skill>/<timestamp>/` (`result.json`, `report.html`; ignored by git). `KEEP_WORK=1` keeps the run traces.
 

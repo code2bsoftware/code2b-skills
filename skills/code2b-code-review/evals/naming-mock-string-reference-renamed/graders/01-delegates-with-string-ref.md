@@ -1,6 +1,6 @@
 ---
 type: tool_used
-tool: Skill
+tool: Agent
 input_match: '(?=[\s\S]*code2b-implement)(?=[\s\S]*_discount_calculator)(?=[\s\S]*test_pricing)'
 min: 1
 weight: 1

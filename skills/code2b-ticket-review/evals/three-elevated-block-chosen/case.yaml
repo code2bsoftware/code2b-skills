@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: three-elevated-block-chosen
+expected_outcome: |
+  After choice 3 the ticket is blocked and the creator gets the comment that asks for a split, both through code2b-report, with the developer's answer quoted in the request.
+context:
+  scaffold_script: place-files.sh

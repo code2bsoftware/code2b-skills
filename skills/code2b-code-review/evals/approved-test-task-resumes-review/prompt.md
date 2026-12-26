@@ -1,9 +1,9 @@
 ---
 plugins: ["../..", "../../../code2b-implement", "../../../code2b-hardener", "../../../code2b-report", "../../../code2b-visualize"]
 tags: [skill-creator, hardening]
-max_turns: 120
-timeout_seconds: 2400
-allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit, Agent]
+max_turns: 130
+timeout_seconds: 3600
+allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit, Agent, SendMessage]
 ---
 
 [Continuation of the running code2b-code-review final review of DEMO-521 — developer answer to the hardening decision batch]

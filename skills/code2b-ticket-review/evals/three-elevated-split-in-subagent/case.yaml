@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: three-elevated-split-in-subagent
+expected_outcome: |
+  After choice 2 ticket-review starts code2b-tickets itself in a subagent at effort high, with the ticket and the grades, relays its question or preview, and hands nothing to code2b-implement.
+context:
+  scaffold_script: place-files.sh

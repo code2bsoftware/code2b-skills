@@ -3,7 +3,7 @@ tags: [skill-creator]
 max_turns: 30
 timeout_seconds: 600
 plugins: ["../..", "mattpocock-skills", "../../../third_party_skills"]
-allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
+allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash, Agent, SendMessage]
 ---
 
 Load the code2b-setup-project skill and continue this session from the developer's last message. Re-read whatever skill instructions and references you need; do not repeat finished steps.

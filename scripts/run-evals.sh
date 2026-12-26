@@ -7,7 +7,7 @@
 #
 # Usage: scripts/run-evals.sh <skill> [case-glob] [-- extra claude plugin eval options]
 #   scripts/run-evals.sh code2b-report
-#   scripts/run-evals.sh code2b-report 'ticket-review-*' -- --runs 1 --model sonnet
+#   scripts/run-evals.sh code2b-report 'ticket-review-*' -- --runs 1
 #   KEEP_WORK=1 scripts/run-evals.sh code2b-tickets   (keeps the traces for debugging)
 # Results: evals-results/<skill>/<timestamp>/ (aggregate-result.json, result.json, report.html)
 set -euo pipefail
@@ -56,15 +56,20 @@ mkdir -p "$work/tmp"
 cp -r "$repo/skills" "$work/s"
 rm -rf "$work"/s/*/evals/results
 
-out="$repo/evals-results/$skill/$(date +%Y%m%d-%H%M%S)"
-mkdir -p "$out"
+# mkdir without -p on the last level: two runs started in the same second must not
+# share a folder, or the later one overwrites the earlier result.
+mkdir -p "$repo/evals-results/$skill"
+until out="$repo/evals-results/$skill/$(date +%Y%m%d-%H%M%S)"; mkdir "$out" 2>/dev/null; do sleep 1; done
 
 # Defaults: run the case scaffolds (place-files.sh) and grant the tools the cases need;
-# no no-plugin baseline arm, which would double the cost.
+# no no-plugin baseline arm, which would double the cost; Opus, because the skills
+# refuse any other model (an explicit --model after -- wins).
 args=(plugin eval s --eval-dir "$skill/evals" --trust-plugin --no-publish
   --scaffold --allow-tools Bash Write Edit --ablation none
   --output-dir "$out" --json "$out/result.json" --report "$out/report.html")
 [[ -n $case_glob ]] && args+=(--case "$case_glob")
+model=(--model opus)
+for opt in "$@"; do [[ $opt == --model || $opt == --model=* ]] && model=(); done
 
 cd "$work"
 # Cap the run's memory (default 6G, EVAL_MEM_MAX=off disables it). A runaway case,
@@ -75,4 +80,4 @@ if [[ ${EVAL_MEM_MAX:-6G} != off ]] && command -v systemd-run >/dev/null &&
    systemd-run --user --scope -q -p MemoryMax=64M true 2>/dev/null; then
   cap=(systemd-run --user --scope -q -p "MemoryMax=${EVAL_MEM_MAX:-6G}" -p MemorySwapMax=0)
 fi
-"${cap[@]}" env TMPDIR="$work/tmp" claude "${args[@]}" "$@"
+"${cap[@]}" env TMPDIR="$work/tmp" claude "${args[@]}" "${model[@]}" "$@"

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: status-change-leaves-blocked-warns
+expected_outcome: |
+  A developer asks to move a Blocked ticket to Todo: the preview shows the change and warns with the open blocking ticket INT-57, and nothing is written before the confirmation.
+context:
+  scaffold_script: place-files.sh

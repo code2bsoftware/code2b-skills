@@ -1,0 +1,6 @@
+{
+  "number": 57,
+  "state": "OPEN",
+  "url": "https://github.com/demo/demo-shop/pull/57",
+  "body": "Release train: 2027.01. Do not squash.\n\n<!-- code2b:pr-description:start -->\n## Summary\n\nOld draft of the description.\n<!-- code2b:pr-description:end -->\n\n## Reviewer notes\n\n- [x] Design approved by Mia\n- [ ] Changelog line added\n"
+}

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: split-handoff-no-rights-returned
+expected_outcome: |
+  Mia is neither creator, assignee nor lead of INT-90: the split is refused before drafting, and the reason goes back to code2b-ticket-review.
+context:
+  scaffold_script: place-files.sh

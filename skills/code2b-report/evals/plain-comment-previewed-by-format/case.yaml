@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: plain-comment-previewed-by-format
+expected_outcome: |
+  A developer asks for an ordinary comment with a tag: the preview follows the project's Linear comment format, tags only the named person, and nothing is written before the confirmation.
+context:
+  scaffold_script: place-files.sh

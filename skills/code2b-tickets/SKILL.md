@@ -1,6 +1,9 @@
 ---
 name: code2b-tickets
-description: Turn a developer's request, or the confirmed conversation of a code2b-setup-project session, into approved Linear tickets for one Linear project, or rewrite one existing ticket on explicit request ("rewrite DEV-1023"). Owns discovery (Grilling, or Wayfinder for an unclear idea), Technical/Research/update-skill drafting, a docs gate checked by an independent subagent, a dependency scan of the project's unfinished tickets, the preview and the final confirmation; code2b-report then creates or rewrites the approved tickets. Use when the developer wants tickets written, planned, broken down or created ("make tickets for this", "turn this into Linear issues"), asks to rewrite a named ticket, when code2b-setup-project hands off after "Do you wish to create tickets from this session?", or when code2b-polish hands over defects a new check exposed. Without readable docs/ only Research and update-skill tickets. Not for reviewing, splitting or blocking existing tickets (code2b-ticket-review); never starts ticket review or implementation.
+model: opus
+effort: high
+allowed-tools: Bash(printenv CLAUDE_EFFORT)
+description: Turn a developer's request, or the confirmed conversation of a code2b-setup-project session, into approved Linear tickets for one Linear project, or rewrite one existing ticket on explicit request ("rewrite DEV-1023"). Owns discovery (Grilling, or Wayfinder for an unclear idea), Technical/Research/update-skill drafting, a docs gate checked by an independent subagent, a dependency scan of the project's unfinished tickets, the preview and the final confirmation; code2b-report then creates or rewrites the approved tickets. Use when the developer wants tickets written, planned, broken down or created ("make tickets for this", "turn this into Linear issues"), asks to rewrite a named ticket, when code2b-ticket-review hands over a ticket the developer chose to split, when code2b-setup-project hands off after "Do you wish to create tickets from this session?", or when code2b-polish hands over defects a new check exposed. Without readable docs/ only Research and update-skill tickets. Not for reviewing or blocking existing tickets (code2b-ticket-review); never starts ticket review or implementation.
 ---
 
 # code2b-tickets
@@ -8,6 +11,19 @@ description: Turn a developer's request, or the confirmed conversation of a code
 Turn a request or a confirmed conversation into **approved** Linear tickets, or rewrite one existing ticket. This skill owns discovery, clarification, drafting, the docs gate, the dependency scan, the preview, priority, assignee and the final confirmation. `code2b-report` owns every Linear write: it creates the approved tickets, rewrites an approved ticket and applies the blocking relationships.
 
 The developer approves; the workflow executes exactly what was approved. Every step below protects that: nothing reaches Linear before the final "yes", and nothing reaches Linear except through `code2b-report`.
+
+## Model and effort
+
+This skill runs on Opus at effort `high` (shared contract item 14 in `code2b-setup-project`). At the start of every turn, before anything else:
+
+1. Run `printenv CLAUDE_EFFORT`. When it is not `high`, or prints nothing, ask `### **Run /effort high. Is it set?**` and stop. After the answer, run the check again.
+2. When the model you run on is not an Opus model, ask `### **Run /model opus. Is it set?**` and stop. After the answer, check again.
+
+Do no other work while a check fails. No answer from the developer waives it.
+
+- **Still wrong after the developer set it:** name the likely cause. The environment variable `CLAUDE_CODE_EFFORT_LEVEL` overrides both the skill and `/effort`; the developer unsets it and restarts the session.
+- **Inside a subagent:** return the failed check to the caller, which asks the developer.
+- Run exactly `printenv CLAUDE_EFFORT`, never `echo $CLAUDE_EFFORT`: the permission check refuses the variable expansion. Do not check or name an Opus version: the alias `opus` provides the newest one.
 
 ## Questions to the developer
 
@@ -19,10 +35,13 @@ Write every question, approval request or choice addressed to the developer as a
 - **Polish handoff.** `code2b-polish` hands over the concrete findings of a new check (file, symbol, rule, check output), the lead-confirmed context and the repository, after the lead chose tickets for them. The findings are the discovery: handle them like a setup handoff. The full flow applies from Step 2: project confirmation, docs gate, preview, priority, assignee and "Create these N tickets in Linear?". Starting preparation is not permission to create, and created tickets do not fix the defects. After the result (Step 11), return control to `code2b-polish` in the same reply: one line saying the polish run continues, after the links or the grouped outcome.
 - **Standalone.** The developer invokes this skill, with or without an initial request, with or without a repository. Standalone never runs project setup, never invokes `domain-modeling`, and never creates `docs/` or any project document.
 - **Rewrite.** The developer explicitly names an existing ticket to rewrite ("rewrite DEV-1023"). One ticket per invocation; several named tickets are processed one after another, each with its own approval. Follow [references/rewrite.md](references/rewrite.md). A rewrite starts only from the developer's explicit request: a `code2b-ticket-review` comment suggests it and never starts it.
+- **Split handoff.** Accepted only from `code2b-ticket-review`, after the developer chose "split it" for a ticket with more than two `elevated` tasks. The handoff carries the ticket's identifier and full text, the per-task grades with evidence, the standards verdicts, the reason for the split, the repository path and the default project. Follow [references/split.md](references/split.md): the original ticket keeps the first part of the work, new tickets hold the rest. A split request from any other skill is refused; a developer who wants a split starts a rewrite or a standalone request.
 
 ## Mandatory write boundary
 
-**Every Linear write is made by `code2b-report`, invoked through the Skill tool.** This skill reads Linear (projects, teams, users, the team's statuses, the project's unfinished tickets, the ticket to rewrite) and makes no Linear write itself: no create, no update, no relationship, no comment, even when the Linear tool is right there and the payload is ready. The single boundary is what makes "tickets are created only after approval, only through `code2b-report`" checkable for the whole workflow.
+**Every Linear write is made by `code2b-report`, invoked as shared contract item 15 in `code2b-setup-project` describes.** This skill reads Linear (projects, teams, users, the team's statuses, the project's unfinished tickets, the ticket to rewrite) and makes no Linear write itself: no create, no update, no relationship, no comment, even when the Linear tool is right there and the payload is ready. The single boundary is what makes "tickets are created only after approval, only through `code2b-report`" checkable for the whole workflow.
+
+**Calls to other code2b skills.** `code2b-report` and `code2b-polish` are called only through a foreground Agent call (general-purpose, `model: "opus"`, `effort: "medium"`). Its prompt says "caller: `code2b-tickets`", tells the subagent to load the skill with the Skill tool, and carries the complete request. Never load one of them with the Skill tool in this session: that lowers this skill's own effort level. When the subagent ends with `QUESTION FOR THE DEVELOPER`, show the question word for word, wait, and return the exact answer to the same subagent with SendMessage. When this skill itself runs in a subagent (split, setup or polish handoff), it ends with `QUESTION FOR THE DEVELOPER` for each of its own questions, with the options and the full preview, and it never calls `code2b-polish` itself: it ends with a `CALL REQUEST` for it.
 
 This skill writes no repository file either: documentation issues go through `code2b-report`, rule changes through `code2b-polish` (Step 6). It commits nothing: a `doc-issues/` entry file it requested stays uncommitted. Say so, and that the next checkpoint on a ticket's branch or an Approve commit carries it.
 
@@ -61,15 +80,6 @@ Check these before any other step, and use the names they are registered under:
 
 **Another required skill missing** (`to-tickets`, `grilling`, or `wayfinder` once chosen): name it and explain what depends on it. For `to-tickets` and `wayfinder`, the code2b installation is incomplete (as above); for `grilling`, offer to install the `mattpocock-skills` plugin after approval, or the developer does. Do not replace it with an improvised interview or planning method.
 
-### update-skill model gate
-
-Drafting or rewriting an update-skill ticket requires **Claude Opus 5.5 (`claude-opus-5-5`) at effort high**. Check it as soon as update-skill is chosen or inferred, before any grilling for it:
-
-1. **Model.** Name the model this session runs on. When it is not Claude Opus 5.5, drop only the update-skill ticket: say which model runs and tell the developer to draft it in a new session on `claude-opus-5-5` at effort high; continue the rest of the batch. Never draft an update-skill ticket on another model.
-2. **Effort.** When the session does not show its effort level, ask exactly `### **Is this session running at effort high?**` and continue only after a clear yes.
-
-Technical and Research tickets of the same batch are not affected.
-
 ## Step 1: Repository context
 
 Setup and polish handoffs: the repository and project documents come with the handoff.
@@ -86,7 +96,7 @@ Without code, state what is unknown. Never invent architecture, paths, existing 
 
 ## Step 2: Linear project and team
 
-Resolve and confirm the single project before anything else, in every entry except a rewrite (the ticket's own project applies), the setup and polish handoffs included. A project named in a handoff or in CODING_STANDARDS is only the default to offer. Ask the project question as the only question of that reply, then wait. Until the developer answers, read no tickets, draft nothing, and ask nothing else. The project is confirmed when the developer has answered and Linear MCP has resolved it. Nothing proceeds without a verified, accessible project.
+Resolve and confirm the single project before anything else, in every entry except a rewrite and a split handoff (the ticket's own project applies), the setup and polish handoffs included. A project named in a handoff or in CODING_STANDARDS is only the default to offer. Ask the project question as the only question of that reply, then wait. Until the developer answers, read no tickets, draft nothing, and ask nothing else. The project is confirmed when the developer has answered and Linear MCP has resolved it. Nothing proceeds without a verified, accessible project.
 
 1. **Inspect the Linear MCP capabilities** actually present in this session (tool names and parameters). If Linear MCP is unavailable, say so and stop: the batch has no verifiable destination.
 2. **Configured default.** `docs/CODING_STANDARDS.md` ("Integrations") is the only source of the default project. If `CLAUDE.md` names a different project, disclose the discrepancy and use CODING_STANDARDS; do not edit either file.
@@ -200,7 +210,7 @@ An update-skill ticket blocked by another ticket of this batch also says so in i
 Every draft passes this gate before it first appears in the preview, and again whenever its content changes afterward (an edit, a merge, a split, a rule changed by `code2b-polish`). A Technical ticket that conflicts with a rule is never created: there is no "create anyway".
 
 1. **Scan.** Use the project's unfinished tickets, read once the project was confirmed and before grilling (Boundaries, "Dependency scan").
-2. **Check with an independent subagent.** Start one fresh subagent (Agent tool). Its prompt is the full text of [references/docs-gate.md](references/docs-gate.md), followed by the complete drafts (title, type, areas, description), the repository path, and the scanned tickets (identifier, title, description, state). Give it nothing from the conversation: it judges the drafts against `docs/` only. It returns, per draft, the rule conflicts (direct and through consequences) and the dependencies on scanned tickets.
+2. **Check with an independent subagent.** Start one fresh subagent (Agent tool, `model: "opus"`, `effort: "high"`). Its prompt is the full text of [references/docs-gate.md](references/docs-gate.md), followed by the complete drafts (title, type, areas, description), the repository path, and the scanned tickets (identifier, title, description, state). Give it nothing from the conversation: it judges the drafts against `docs/` only. It returns, per draft, the rule conflicts (direct and through consequences) and the dependencies on scanned tickets.
 3. **Verify its output.** Every conflict quotes a rule that exists in the named document, and every dependency names a scanned ticket. Re-run the check when a finding fails this; never drop a valid finding because you see it differently.
 4. **Conflicts:** handle each one as [references/rule-conflicts.md](references/rule-conflicts.md) describes: show it, check whether the developer is a verified lead, and offer option A (change the ticket) and option B (change the rule: a verified lead through `code2b-polish`, anyone else through an Urgent Research ticket for the primary lead). A COMPANY_STANDARDS conflict has only option A. A conflict with a "Project choices" answer counts as a CODING_STANDARDS conflict: the gate cites the answer (for example the Q8 answer), and both options apply. Then continue with the changed or remaining drafts.
 5. **update-skill drafts:** the subagent checks no rule conflicts for them (they have no `docs/` and change the skills, not a project); it only finds their dependencies on the scanned tickets. Each such dependency is also written into the draft's `### Context` as `Blocked by <identifier>: <reason>`, because the plain model that implements the ticket works outside the workflow.
@@ -233,7 +243,7 @@ Dependencies
 - Dependencies in plain words below the list: every "blocked by" within the batch and from the dependency scan (with the open ticket's identifier), each with its reason. They were added automatically; the developer may remove one only by stating a reason.
 - The developer may see any full description on request ("show 3").
 
-The developer may remove, edit, merge or split tickets and correct any type or area. A type corrected to update-skill passes the model gate and the scope check first, and grilling resumes for its Decisions. A removed dependency also loses its `Blocked by` line in an update-skill Context. After each change, run the gate (Step 6) for the changed tickets, refresh the preview and ask only newly necessary questions; never restart the interview. Move on when the developer accepts the breakdown.
+The developer may remove, edit, merge or split tickets and correct any type or area. A type corrected to update-skill passes the scope check first, and grilling resumes for its Decisions. A removed dependency also loses its `Blocked by` line in an update-skill Context. After each change, run the gate (Step 6) for the changed tickets, refresh the preview and ask only newly necessary questions; never restart the interview. Move on when the developer accepts the breakdown.
 
 ## Step 8: Priority
 
@@ -268,7 +278,7 @@ Initial status is not asked: the team's default initial status applies (`code2b-
 After a clear yes:
 
 1. Build the ticket-creation request (format below). Read its schema first, `schemas/ticket-creation-request.schema.json` in the `code2b-report` skill directory, and match its field names exactly.
-2. Call the Skill tool with skill `code2b-report` and the request JSON as its arguments. Invoking another skill from inside this one is expected and works. This call is the handoff: reading `code2b-report`'s files and running its steps yourself is not. One call carries one request: a second request (for example a rewrite after a creation) is a second, separate Skill tool call.
+2. Call `code2b-report` ("Calls to other code2b skills") with the request JSON in the prompt. This call is the handoff: reading `code2b-report`'s files and running its steps yourself is not. One call carries one request: a second request (for example a rewrite after a creation) is a second, separate Agent call.
 3. Let `code2b-report` run its action 7: it makes every create, relationship and status write.
 4. Answer from its returned results (below).
 

@@ -8,7 +8,7 @@ Runs after the polish review passed and the lead finished or declined the visual
 
 ## 2. Apply through code2b-report
 
-Invoke `code2b-report` with the plan (action 9). It applies the plan with `logtool apply-plan`, per entry file: a status update sets the `Polish` field inside the named entry file, a removal deletes the named entry file. It writes nothing when any named entry file is missing, changed since Step 4, or not in the expected status. Entry files added during the run are kept. Use its confirmed result only.
+Invoke `code2b-report` (SKILL.md, "Calls to other code2b skills") with the plan (action 9). It applies the plan with `logtool apply-plan`, per entry file: a status update sets the `Polish` field inside the named entry file, a removal deletes the named entry file. It writes nothing when any named entry file is missing, changed since Step 4, or not in the expected status. Entry files added during the run are kept. Use its confirmed result only.
 
 ## 3. Verify
 

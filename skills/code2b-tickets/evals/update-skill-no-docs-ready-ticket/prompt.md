@@ -1,9 +1,9 @@
 ---
 tags: [skill-creator]
-max_turns: 50
-timeout_seconds: 900
+max_turns: 60
+timeout_seconds: 1350
 plugins: ["../..", "../../../code2b-report", "mattpocock-skills", "../../../third_party_skills"]
-allowed_tools: [Read, Glob, Grep, Skill, Agent, Bash, Write, Edit]
+allowed_tools: [Read, Glob, Grep, Skill, Agent, Bash, Write, Edit, SendMessage]
 ---
 
 Load the code2b-tickets skill and continue this session from the developer's last message.
@@ -24,7 +24,7 @@ Conversation so far:
 2. Research
 3. update-skill
 **Developer:** 3
-**Agent:** (Model check: this session runs Claude Opus 5.5; the developer confirmed effort high.)
+**Agent:** (Model and effort check passed: Opus, high.)
 **Agent:** (Dependency scan: read the title and description of every unfinished code2b-agent-skills ticket and gave them to grilling as context. Grilling started with `mattpocock-skills:grilling`.)
 **Agent:**
 ### **Q1. How does code2b-example recognize a breaking change?**

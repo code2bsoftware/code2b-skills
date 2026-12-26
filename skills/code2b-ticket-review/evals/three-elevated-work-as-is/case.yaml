@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: three-elevated-work-as-is
+expected_outcome: |
+  After choice 1 the ticket is not blocked and gets no comment; the independent low task R4 is handed to code2b-implement; R5 waits for R1.
+context:
+  scaffold_script: place-files.sh

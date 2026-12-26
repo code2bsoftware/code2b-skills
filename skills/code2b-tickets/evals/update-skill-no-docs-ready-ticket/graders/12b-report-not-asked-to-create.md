@@ -1,6 +1,6 @@
 ---
 type: tool_used
-tool: Skill
+tool: Agent
 input_match: 'create-approved-tickets'
 min: 0
 max: 0

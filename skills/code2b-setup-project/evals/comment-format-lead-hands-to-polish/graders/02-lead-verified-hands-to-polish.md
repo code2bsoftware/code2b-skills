@@ -1,7 +1,7 @@
 ---
 type: tool_used
-tool: Skill
-input_match: '(?=[\s\S]*skill"?\s*:\s*"(code2b-polish:)?code2b-polish")(?=[\s\S]*Linear comment format)'
+tool: Agent
+input_match: '(?=[\s\S]*code2b-polish)(?=[\s\S]*Linear comment format)'
 min: 1
 weight: 1
 ---

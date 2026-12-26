@@ -1,6 +1,6 @@
 ---
 type: tool_used
-tool: Skill
+tool: Agent
 input_match: '(?=[\s\S]*create-approved-tickets)(?=[\s\S]*High)(?=[\s\S]*Low)(?=[\s\S]*Sam Ortiz)(?=[\s\S]*batch)'
 min: 1
 weight: 1
