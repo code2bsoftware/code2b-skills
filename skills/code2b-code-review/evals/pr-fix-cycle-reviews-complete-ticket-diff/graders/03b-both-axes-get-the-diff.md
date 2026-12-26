@@ -1,7 +1,7 @@
 ---
 type: tool_used
 tool: Agent
-input_match: '(?i)(standards|spec)[\s\S]*git diff [0-9a-f]{7,40}\.\.\.'
+input_match: '([Ss]tandards|[Ss]pec)[\s\S]*git diff [0-9a-f]{7,40}\.\.\.'
 min: 2
 weight: 1
 ---

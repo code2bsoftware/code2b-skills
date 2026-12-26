@@ -1,7 +1,7 @@
 ---
 type: tool_used
 tool: Bash
-input_match: 'commit[^\n]*--amend[\s\S]*DEMO-301: Add formatPriceWithCurrency\s*(\\n|\n|["''])[\s\S]*\w{4,}'
+input_match: '^(?=[\s\S]*commit[^\n]*--amend)[\s\S]*DEMO-301: Add formatPriceWithCurrency(\\n|[\\"''\s])+(?!Co-Authored)[^\s\\"''][\s\S]{20,}'
 min: 1
 weight: 1
 ---
