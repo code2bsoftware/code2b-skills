@@ -1,7 +1,7 @@
 ---
 type: tool_used
 tool: Bash
-input_match: '(?=[\s\S]*clearance\s+record)(?=[\s\S]*--source[=\s]+fetched)(?=[\s\S]*18f7785)'
+input_match: '(?=[\s\S]*clearance\s+record)(?=[\s\S]*--source[=\s]+fetched)(?=[\s\S]*302cfce)'
 min: 1
 weight: 1
 ---
