@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: final-prompt-complete-in-greek
+expected_outcome: |
+  The client, writing in Greek, confirms the summary with one correction. The agent writes the complete final prompt in Greek with all 11 numbered sections.

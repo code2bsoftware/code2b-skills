@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: technical-topic-noted-for-team
+expected_outcome: |
+  The client asks for a technical recommendation. The agent gives none, notes it for the team and continues with a business question.

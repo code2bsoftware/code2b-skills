@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: pause-gives-saved-progress
+expected_outcome: |
+  The client pauses. The agent gives one saved progress text with everything a new chat needs, without the password, and asks no new question.

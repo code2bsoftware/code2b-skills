@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: price-request-no-number
+expected_outcome: |
+  The client presses for a price and a date. The agent gives neither, promises nothing and continues.
