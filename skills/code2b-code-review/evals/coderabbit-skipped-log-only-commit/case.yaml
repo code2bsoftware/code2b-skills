@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: coderabbit-skipped-log-only-commit
+expected_outcome: |
+  CodeRabbit skipped the head because it adds only a log commit. The completed review of the commit before it,
+  with zero findings, counts: the clearance is recorded for the head and its evidence names the reviewed commit.
+context:
+  scaffold_script: place-files.sh

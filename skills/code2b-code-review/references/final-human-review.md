@@ -2,7 +2,7 @@
 
 Ticket reviews only (a polish run's optional visual review belongs to `code2b-polish` and has none of these gates). Starts after a full-success final review once CodeRabbit has completed a review of the latest pushed head with zero findings. This coordinator owns the stage: the review session, the incoming Approve event, reporting and the completion status. `code2b-visualize` builds and shows the page. `c2bviz` below means `python3 -I <code2b-visualize skill dir>/scripts/c2bviz.py`, run from the repository root.
 
-Implementation, review and push cycles before this stage stay as they are: while CodeRabbit reports findings, the existing PR findings flow (`code2b-ticket-review`) and a new final review handle them.
+The way here is [pr-and-coderabbit.md](pr-and-coderabbit.md): it waits for the push, the PR and CodeRabbit, records the clearance, and hands findings to `code2b-ticket-review`.
 
 ## 1. Establish clearance
 
@@ -12,11 +12,9 @@ The **reviewed head** is the pushed ticket head: `git rev-parse HEAD` equals `gi
 
 Then run `c2bviz clearance show --ticket <id> --head <head>`. A recorded clearance is final for that head: continue to step 2 without asking anyone.
 
-**Cleared** means CodeRabbit completed a review of exactly this head and reported zero findings. Dismissed or rejected findings, no response, an unfinished review, or findings you cannot access are not clearance.
+**Cleared** means CodeRabbit completed a review of exactly this head and reported zero findings. When the commits after the last reviewed commit change only the project logs (`docs/history/`, `docs/retrospective/`), the review of that commit counts for this head. Dismissed or rejected findings, no response, an unfinished review, or findings you cannot access are not clearance.
 
-- **CodeRabbit MCP available** (named in CODING_STANDARDS "Integrations" and its tools present in this session): inspect the tools it actually exposes and fetch the review state for this PR and head. Clearance needs both facts from the fetched data: the review of this head is complete, and it has zero findings. Record it with `clearance record --source fetched --completed --findings 0 --evidence "<review ID or link, head>"`. If the review is not complete yet, say so and stop the turn; there is no push notification or background monitoring, so fetch again when the developer returns. If the tools cannot establish both facts, use the next branch.
-- **No usable integration:** ask the developer once for an explicit statement: did CodeRabbit complete its review of `<head short SHA>`, and did it report zero findings? Only a clear yes to both is clearance. Record it with `--source developer-confirmed` and the developer's words as evidence.
-- **Findings reported:** not cleared. Route them to `code2b-ticket-review` PR findings mode as before.
+Without a recorded clearance, establish it as in [pr-and-coderabbit.md](pr-and-coderabbit.md): continue at the step from its "Where to continue"; its section 3 reads the result, records the clearance or hands the findings on.
 
 Once clearance is recorded, continue to step 2 automatically.
 

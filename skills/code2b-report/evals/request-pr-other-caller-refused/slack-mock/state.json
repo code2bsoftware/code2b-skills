@@ -1,0 +1,18 @@
+{
+  "tools": {
+    "slack_send_message": "channel_id, message -> message_link, message_ts",
+    "slack_read_thread": "channel_id, message_ts -> parent message and replies",
+    "slack_search_channels": "query -> channels (id, name)",
+    "slack_search_users": "query -> users (id, name, is_bot)",
+    "slack_list_channel_members": "channel_id, include_bots? -> members (id, name, is_bot)",
+    "slack_read_user_profile": "-> the user this connection is authenticated as"
+  },
+  "answers": {
+    "slack_send_message": {"message_link": "https://demo.slack.com/archives/C0DEMOPRS1/p1798305080612109", "message_ts": "1798305080.612109", "channel_id": "C0DEMOPRS1"},
+    "slack_read_thread": {"messages": [{"user": "U0EVALDEV1", "ts": "1798305080.612109", "text": "<@U0PRBOT001> compare link"}]},
+    "slack_search_channels": {"channels": [{"id": "C0DEMOPRS1", "name": "demo-shop-prs", "is_private": false}]},
+    "slack_search_users": {"users": [{"id": "U0PRBOT001", "name": "PRBot", "is_bot": true}]},
+    "slack_list_channel_members": {"members": [{"id": "U0EVALDEV1", "name": "Eval Developer", "is_bot": false}, {"id": "U0PRBOT001", "name": "PRBot", "is_bot": true}]},
+    "slack_read_user_profile": {"id": "U0EVALDEV1", "name": "Eval Developer", "workspace": "demo"}
+  }
+}

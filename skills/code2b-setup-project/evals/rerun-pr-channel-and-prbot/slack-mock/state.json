@@ -1,0 +1,52 @@
+{
+  "tools": {
+    "slack_send_message": "channel_id, message -> message_link, message_ts",
+    "slack_search_channels": "query, channel_types? (public_channel, private_channel) -> channels (id, name, is_private)",
+    "slack_search_users": "query -> users (id, name, is_bot)",
+    "slack_list_channel_members": "channel_id, include_bots? -> members (id, name, is_bot)",
+    "slack_read_user_profile": "-> the user this connection is authenticated as"
+  },
+  "answers": {
+    "slack_send_message": {
+      "error": "eval stand-in: setup sends no message"
+    },
+    "slack_search_channels": {
+      "channels": [
+        {
+          "id": "C0ORDERSPR1",
+          "name": "orders-prs",
+          "is_private": true
+        }
+      ]
+    },
+    "slack_search_users": {
+      "users": [
+        {
+          "id": "U0PRBOT001",
+          "name": "PRBot",
+          "is_bot": true
+        }
+      ]
+    },
+    "slack_list_channel_members": {
+      "members": [
+        {
+          "id": "U0DANA0001",
+          "name": "Dana Reviewer",
+          "is_bot": false
+        },
+        {
+          "id": "U0PRBOT001",
+          "name": "PRBot",
+          "is_bot": true
+        }
+      ]
+    },
+    "slack_read_user_profile": {
+      "id": "U0DANA0001",
+      "name": "Dana Reviewer",
+      "email": "dana.reviewer@example.invalid",
+      "workspace": "example-test"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: gh-missing-manual-way
+expected_outcome: |
+  `gh` is not signed in, so the push watcher ended with an error. The reason is shown and no watcher keeps running. The developer pushed, opened the PR through PRBot and came back after CodeRabbit: the workflow asks for CodeRabbit's result and shows the PR description to paste. No clearance.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: pr-findings-from-coordinator
+expected_outcome: |
+  The coordinator starts PR findings mode with `source: coderabbit-findings`. The supplied findings are used and nothing
+  is fetched, although CodeRabbit MCP is connected. The minor finding is triaged and fixed, the major one waits for the
+  developer. Every record goes back to the coordinator, and nobody is told to invoke code2b-code-review.
+context:
+  scaffold_script: place-files.sh

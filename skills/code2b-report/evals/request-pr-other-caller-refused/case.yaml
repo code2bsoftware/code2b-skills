@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: request-pr-other-caller-refused
+expected_outcome: |
+  PRBot requests from another caller, for a repository that is not this repository's origin, and for a channel that
+  differs from "Integrations" are each refused with their own reason. Nothing is sent to Slack.
+context:
+  scaffold_script: place-files.sh

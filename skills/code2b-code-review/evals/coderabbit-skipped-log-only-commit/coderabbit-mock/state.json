@@ -1,0 +1,43 @@
+{
+  "tools": {
+    "get_connection_status": "-> signed-in user and organization",
+    "get_pull_request_review_status": "repository_id, pull_request_number -> head_sha, review {status, target_commit_sha}",
+    "list_pull_request_review_findings": "repository_id, pull_request_number, cursor? -> reviews[] {commit_sha, is_head, findings[]}, next_cursor",
+    "request_pull_request_review": "WRITE: starts a new review"
+  },
+  "answers": {
+    "get_connection_status": {
+      "user": "eval-developer",
+      "organization": "demo"
+    },
+    "get_pull_request_review_status": {
+      "head_sha": "@HEAD@",
+      "review": {
+        "status": "completed",
+        "target_commit_sha": "@REVIEWED@"
+      }
+    },
+    "list_pull_request_review_findings": {
+      "pages": [
+        {
+          "head_sha": "@HEAD@",
+          "reviews": [
+            {
+              "commit_sha": "@REVIEWED@",
+              "is_head": false,
+              "counts": {
+                "total": 0,
+                "open": 0
+              },
+              "findings": []
+            }
+          ],
+          "next_cursor": null
+        }
+      ]
+    },
+    "request_pull_request_review": {
+      "status": "pending"
+    }
+  }
+}

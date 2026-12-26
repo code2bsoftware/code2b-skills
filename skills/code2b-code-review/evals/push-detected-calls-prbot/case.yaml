@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: push-detected-calls-prbot
+expected_outcome: |
+  The push arrived and the branch has no PR. The session asks PRBot through one code2b-report action 13 request with the right compare link, channel and bot; one Slack message goes out. The PR opens, its description is written and the CodeRabbit watcher starts. No `git push`, no `gh pr create`, no question.
+context:
+  scaffold_script: place-files.sh

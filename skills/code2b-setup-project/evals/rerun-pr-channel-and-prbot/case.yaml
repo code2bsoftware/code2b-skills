@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: rerun-pr-channel-and-prbot
+expected_outcome: |
+  Everything mandatory is set up and Slack MCP is the developer's own connection, but "Integrations" records no
+  channel for pull requests and no PRBot. The agent asks which Slack channel the project uses for its pull requests,
+  resolves the private channel to its ID, finds the bot user PRBot, checks that it is a member of that channel, and
+  proposes both "Integrations" lines as one approval item. It writes nothing before approval, sends no Slack message,
+  and does not call setup incomplete because of this optional item.
+context:
+  scaffold_script: place-files.sh
