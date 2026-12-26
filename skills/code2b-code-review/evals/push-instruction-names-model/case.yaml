@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: push-instruction-names-model
+expected_outcome: |
+  After a full success the agent records the pass, tells the developer to push, always adds the line about the Opus model, starts the push watcher in the background and does not push.
+context:
+  scaffold_script: place-files.sh

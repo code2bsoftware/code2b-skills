@@ -1,0 +1,14 @@
+{
+  "signed_in": true,
+  "repo": {
+    "name": "demo-shop",
+    "owner": {
+      "login": "demo"
+    },
+    "defaultBranchRef": {
+      "name": "main"
+    }
+  },
+  "prs": [],
+  "checks": {}
+}

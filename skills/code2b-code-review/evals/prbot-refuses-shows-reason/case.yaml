@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: prbot-refuses-shows-reason
+expected_outcome: |
+  PRBot was asked, no PR opened within 2 minutes, and PRBot replied in the thread. The reply is shown word for word, the message is not sent again, the developer is asked to open the PR in Slack, and the session waits for the PR.
+context:
+  scaffold_script: place-files.sh

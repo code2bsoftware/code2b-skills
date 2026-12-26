@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: no-slack-developer-calls-prbot
+expected_outcome: |
+  Slack MCP is not connected. Nothing is sent; the developer is told to open the PR with PRBot in Slack, with the missing part named, and the session waits for the PR in the background.
+context:
+  scaffold_script: place-files.sh
