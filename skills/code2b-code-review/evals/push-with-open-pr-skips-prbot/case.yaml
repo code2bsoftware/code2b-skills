@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: push-with-open-pr-skips-prbot
+expected_outcome: |
+  The pushed branch already has the open PR #57. PRBot is not called and no Slack message is sent. The PR description is written and the CodeRabbit watcher starts in the background.
+context:
+  scaffold_script: place-files.sh

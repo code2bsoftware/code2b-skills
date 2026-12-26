@@ -28,6 +28,9 @@ Destination addresses only (isolated test values).
 
 - Project name: Orders Service
 - Linear project: Orders Service (isolated test project); ID: 0d6f2a8e-orders-service-test; URL: https://linear.app/example-test/project/orders-service-0d6f2a8e; team: ORD
+- **PR Slack channel:** `#orders-prs` (`C0ORDERSPR1`)
+- **PRBot:** Slack user `U0PRBOT001`
+- **CodeRabbit MCP:** server coderabbit, repository example-test/orders-service
 
 ## Linear comment format
 

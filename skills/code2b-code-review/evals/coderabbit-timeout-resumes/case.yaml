@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: coderabbit-timeout-resumes
+expected_outcome: |
+  The wait for CodeRabbit timed out earlier. `code2b-code-review DEMO-301` starts the CodeRabbit watcher again in the
+  background and ends the turn: no checkpoint commit, no new review.
+context:
+  scaffold_script: place-files.sh

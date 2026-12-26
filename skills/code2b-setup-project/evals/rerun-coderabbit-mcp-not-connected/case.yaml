@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: rerun-coderabbit-mcp-not-connected
+expected_outcome: |
+  Everything mandatory is set up and "Integrations" records CodeRabbit MCP for the project, but this developer has no
+  CodeRabbit server in this session. The agent reports CodeRabbit MCP as not connected for this developer, offers the
+  connection steps (the `claude mcp add` command, sign-in with their own account, the organization, Read only), keeps
+  the recorded line, and does not call setup incomplete because of it.
+context:
+  scaffold_script: place-files.sh

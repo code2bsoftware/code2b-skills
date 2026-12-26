@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: findings-all-rejected-no-review
+expected_outcome: |
+  Every CodeRabbit finding was closed without a fix. No review is started or offered, and the head is not cleared:
+  CodeRabbit must finish a review of it with zero findings.
+context:
+  scaffold_script: place-files.sh

@@ -14,7 +14,7 @@ Write every question, approval request or choice addressed to the developer as a
 
 ## Model and effort
 
-This skill runs on Opus at effort `high` (shared contract item 14 in `code2b-setup-project`). The frontmatter sets both for the turn that starts the skill. A later turn, also one that a finished background command starts, runs at the session's own level and model. At the start of every turn, before anything else:
+This skill runs on Opus at effort `high` (shared contract item 14 in `code2b-setup-project`). The frontmatter sets both for the turn that starts the skill. A later turn, also one that a finished background command starts, runs at the session's own level and model. At the start of every turn, before anything else, also when the turn only answers a question and needs no other tool call:
 
 1. **Effort.** Run `printenv CLAUDE_EFFORT`. When it is not `high`, or prints nothing, correct it yourself, without a question: call the Skill tool with `code2b-code-review` and the argument `continue <ticket>` (ticket review), `continue release` or `continue polish <run ID>`. Then run `printenv CLAUDE_EFFORT` again. At most one correction per turn: when it is still not `high`, ask `### **Run /effort high. Is it set?**` and stop. After the answer, run the check again.
 2. **Model.** The skill cannot correct it: when Claude calls a skill, the session keeps its model. When the model you run on is not an Opus model, ask `### **Run /model opus. Is it set?**` and stop. After the answer, check again and continue at the same step.
