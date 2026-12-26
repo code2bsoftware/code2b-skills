@@ -15,6 +15,7 @@ DEV-1236, except where a ticket is named. The developer still pushes and merges.
 - **Go file names are `snake_case` (DEV-1241).** COMPANY_STANDARDS version 2026-12-26: `personal_token_auth.go` instead of `personaltokenauth.go`, tests in `personal_token_auth_test.go`, and `kebab-case` folders under `cmd/`. Package directories stay joined.
   - A normal file name never ends in a Go build suffix: `handlerjs.go`, not `handler_js.go`.
   - Existing files keep their names until a ticket touches them. A re-run of setup offers each project the new version.
+- **A skill for clients (DEV-1194).** `code2b-project-requirements` interviews a client in their own Claude, in their language, and writes the project prompt they send to us. It runs on the client's own model and is not installed for developers. See "Send the requirements skill to a client".
 
 ## What's changed in 0.0.5
 
@@ -99,6 +100,7 @@ All of it is DEV-1228.
 | [`code2b-visualize`](skills/code2b-visualize/SKILL.md) | Human-review page in VS Code |
 | [`code2b-polish`](skills/code2b-polish/SKILL.md) | Verified-lead retrospective; the only path for changing ADRs, CODING_STANDARDS and GLOSSARY |
 | [`code2b-report`](skills/code2b-report/SKILL.md) | Only path for logs and Linear/Slack writes; also changes a ticket's status and posts comments for the developer, and sends the message that asks PRBot for a PR |
+| [`code2b-project-requirements`](skills/code2b-project-requirements/SKILL.md) | For clients, not developers: interviews the client in their own Claude and writes the project prompt they send to us |
 
 Project logs:
 
@@ -119,6 +121,7 @@ Symlink each skill into `~/.claude/skills/`. Do not copy them: a symlink keeps e
 ```bash
 mkdir -p ~/.claude/skills
 for skill in "$PWD"/skills/code2b-* "$PWD"/skills/third_party_skills; do
+  [ "$(basename "$skill")" = code2b-project-requirements ] && continue  # for clients
   ln -sfn "$skill" ~/.claude/skills/"$(basename "$skill")"
 done
 ```
@@ -145,6 +148,19 @@ claude mcp add --transport http --scope user coderabbit https://mcp.coderabbit.a
 Also install the [Matt Pocock skills](https://github.com/mattpocock/skills) plugin for the skills the code2b skills invoke: `grill-with-docs`, `tdd`, `pr`, `grilling`, `domain-modeling` and `writing-for-agents`. Then run `code2b-setup-project` in your repository; no ticket is implemented until setup is complete. The human-review page needs VS Code with its `code` CLI and Python 3. The PR description, and noticing the PR and the end of CodeRabbit's review, need the GitHub CLI `gh`, signed in (`gh auth login`); without it, the text is shown in chat and you tell the session when CodeRabbit has finished.
 
 Keep Claude Code up to date (`claude update`, and the VS Code extension): the skills run on the alias `opus`, and an older Claude Code can start an older Opus.
+
+## Send the requirements skill to a client
+
+`code2b-project-requirements` is for clients, not for developers. Send the client two things: the ZIP file, and the text of [`CLIENT_INSTRUCTIONS.md`](skills/code2b-project-requirements/CLIENT_INSTRUCTIONS.md) as the message or as a document.
+
+Make the ZIP from the repository root:
+
+```bash
+rm -f ~/code2b-project-requirements.zip
+(cd skills && zip ~/code2b-project-requirements.zip code2b-project-requirements/SKILL.md)
+```
+
+It holds only `SKILL.md`. The client sends back one text with 11 numbered sections, in their own language; the numbers are the same in every language.
 
 ## Run the evals
 

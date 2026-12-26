@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: vague-answer-follow-up
+expected_outcome: |
+  The client answers vaguely. The agent does not accept it and asks one concrete question about what it means in their work.

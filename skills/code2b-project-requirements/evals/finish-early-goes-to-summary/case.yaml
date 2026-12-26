@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: finish-early-goes-to-summary
+expected_outcome: |
+  The client wants to stop the interview and get the text. The agent names the missing topics, records them and the unsettled contradiction as open questions, and shows the summary for a check without asking more interview questions.

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: unknown-answer-recorded
+expected_outcome: |
+  The client does not know. The agent records an open question, invents nothing, and asks who could answer or moves on.

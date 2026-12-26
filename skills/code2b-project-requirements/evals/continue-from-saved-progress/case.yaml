@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: continue-from-saved-progress
+expected_outcome: |
+  The client pastes saved progress in a new chat. The agent continues at the next question and repeats nothing.
