@@ -388,7 +388,7 @@ Recording is itself a setup item and needs developer approval.
 
 Without it, setup still completes: the developer opens each PR with PRBot in Slack by hand, and the workflow continues when the PR is open.
 
-**CodeRabbit MCP (optional).** With it, `code2b-code-review` reads CodeRabbit's result itself. Always offer it, as its own approval item. Every developer connects with their own CodeRabbit account; an account is never shared. The commands are in [references/mcp-connections.md](references/mcp-connections.md#coderabbit).
+**CodeRabbit MCP (optional).** With it, `code2b-code-review` reads CodeRabbit's result itself. Always offer it, as its own approval item. Offer it in the same message, also when Linear or Slack MCP is missing. Every developer connects with their own CodeRabbit account; an account is never shared. The commands are in [references/mcp-connections.md](references/mcp-connections.md#coderabbit).
 
 - **Set up:** after approval, run the `claude mcp add` command. The developer signs in through `/mcp`, chooses the organization that owns the repository, and chooses **Read only** when the consent page offers it.
 - **Verify in this session:** the connection status shows the right organization, and the review status of one PR of this repository can be read. For a repository without a PR, verify the connection and the repository only, and say so.
