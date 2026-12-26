@@ -4,7 +4,7 @@
 Usage (from the repository root):
   prwatch.py push --ticket T --branch B --head H [--timeout 1800]
   prwatch.py pr --ticket T --branch B [--timeout 120]
-  prwatch.py coderabbit --ticket T --pr N --head H [--timeout 1800]
+  prwatch.py coderabbit --ticket T --pr N --head H [--timeout 1800] [--after CHECK_ID]
   prwatch.py prbot --ticket T --result sent|unconfirmed [--message URL]
   prwatch.py status --ticket T
 
@@ -165,7 +165,7 @@ def push_poll(branch, head):
 
 def log_only(old, new):
     """True when every commit after `old` changes only the project logs."""
-    names = git("log", "-m", "--name-only", "--format=", "-z", f"{old}..{new}")
+    names = git("log", "-m", "--no-renames", "--name-only", "--format=", "-z", f"{old}..{new}")
     return all(n.strip().startswith(LOG_FOLDERS) for n in names.split("\0") if n.strip())
 
 
@@ -182,36 +182,40 @@ def pr_poll(branch):
     return poll
 
 
-def coderabbit_poll(number, head):
+def coderabbit_poll(number, head, after):
     def poll():
         pr = gh_json("pr", "view", str(number), "--json", "headRefOid,headRefName,url")
         found = {"branch": pr["headRefName"], "pr": {"number": number, "url": pr["url"]}}
         if pr["headRefOid"] != head:
+            # GitHub can show the previous head for a moment after a push.
+            if run("git", "merge-base", "--is-ancestor", pr["headRefOid"], head)[0] == 0:
+                return None
             return "head-changed", {**found, "pr_head": pr["headRefOid"]}
-        result = check_result(head)
+        result = check_result(head, after)
         return result and (result[0], {**found, "check": result[1]})
 
     return poll
 
 
-def check_result(head):
+def check_result(head, after):
+    """The newest CodeRabbit check; the one with the ID `after` is an old result and does not count."""
     commit = f"repos/{{owner}}/{{repo}}/commits/{head}"
     runs = gh_json("api", f"{commit}/check-runs?check_name={CHECK_NAME}&per_page=100")["check_runs"]
     runs = [r for r in runs if r["name"] == CHECK_NAME]
     if runs:
         last = max(runs, key=lambda r: (r.get("started_at") or "", r.get("id") or 0))
-        if last["status"] != "completed":
+        if last["status"] != "completed" or last.get("id") == after:
             return None
         outcome = {"success": "finished", "skipped": "skipped"}.get(last["conclusion"], "not-reviewed")
-        return outcome, {"conclusion": last["conclusion"], "title": (last.get("output") or {}).get("title"),
+        return outcome, {"id": last.get("id"), "conclusion": last["conclusion"], "title": (last.get("output") or {}).get("title"),
                          "url": last.get("html_url")}
     # GitHub lists the newest status of each context.
     statuses = gh_json("api", f"{commit}/status?per_page=100")["statuses"]
     status = next((s for s in statuses if s["context"] == CHECK_NAME), None)
-    if not status or status["state"] == "pending":
+    if not status or status["state"] == "pending" or status.get("id") == after:
         return None
     outcome = "finished" if status["state"] == "success" else "not-reviewed"
-    return outcome, {"conclusion": status["state"], "title": status.get("description"),
+    return outcome, {"id": status.get("id"), "conclusion": status["state"], "title": status.get("description"),
                      "url": status.get("target_url")}
 
 
@@ -237,10 +241,11 @@ def wait(poll, timeout, interval):
 
 def watch(state, ticket, command, known, make_poll, timeout, interval):
     """`known` holds the branch, head and PR given on the command line."""
-    out = {"outcome": "already-running", "ticket": ticket, **known}
-    if not state.lock():
-        return out
     old = state.read() or {}
+    if not state.lock():
+        watching = {k: old[k] for k in ("last_command", "branch", "head", "pr") if k in old}
+        return {"outcome": "already-running", "ticket": ticket, "watching": watching}
+    out = {"outcome": "running", "ticket": ticket, **known}
     start = {"last_command": command, "last_outcome": "running", **known}
     if known.get("branch") not in (None, old.get("branch")):
         start = {"pr": None, "prbot": None, "head": None, **start}
@@ -254,7 +259,9 @@ def watch(state, ticket, command, known, make_poll, timeout, interval):
     result = {k: found[k] for k in ("branch", "pr") if k in found}
     if outcome == "open":
         result.update(head=found["head"], prbot=None)
-    state.update(last_outcome=outcome, log_only=found.get("log_only"), **result)
+    # A detail of an earlier outcome is removed: only this outcome's details stay.
+    details = {k: found.get(k) for k in ("log_only", "remote_head", "pr_head", "check")}
+    state.update(last_outcome=outcome, last_error=error, **details, **result)
     out.update(found, outcome=outcome)
     if error:
         out["last_error"] = error
@@ -288,7 +295,7 @@ def main(argv=None):
         stored = (state.read() or {}).get("pr") or {}
         if stored.get("number") == args.pr:
             known["pr"] = stored
-        poll, interval = (lambda: coderabbit_poll(args.pr, args.head)), 15
+        poll, interval = (lambda: coderabbit_poll(args.pr, args.head, args.after)), 15
     return watch(state, args.ticket, args.command, known, poll, args.timeout, args.interval or interval)
 
 
@@ -319,6 +326,7 @@ def parse(argv):
             p.add_argument("--head", type=sha, required=True)
         if name == "coderabbit":
             p.add_argument("--pr", type=int, required=True)
+            p.add_argument("--after", type=int, metavar="CHECK_ID", help="ignore this finished check")
         if name == "prbot":
             p.add_argument("--result", choices=("sent", "unconfirmed"), required=True)
             p.add_argument("--message")

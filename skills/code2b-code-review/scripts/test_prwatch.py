@@ -110,7 +110,11 @@ class PrWatch(unittest.TestCase):
             self.answers["git log"] = [ok(names)]
             out = self.push()
             self.assertEqual((out["outcome"], out["remote_head"], out["log_only"]), ("moved", OTHER, log_only))
-            self.assertEqual(self.state()["log_only"], log_only)
+            self.assertEqual((self.state()["log_only"], self.state()["remote_head"]), (log_only, OTHER))
+        self.assertIn("--no-renames", (self.bin / "calls.log").read_text())
+        self.answers["git ls-remote"] = [remote(H)]
+        self.push()
+        self.assertFalse({"log_only", "remote_head"} & self.state().keys())
 
     def test_push_old_remote_head_keeps_waiting_and_a_changed_one_diverged(self):
         self.answers["git merge-base"] = [[1, "", ""]]
@@ -160,7 +164,7 @@ class PrWatch(unittest.TestCase):
                 self.answers[runs] = [check(conclusion)]
                 out = self.coderabbit()
                 self.assertEqual((out["outcome"], out["pr"], out["branch"]), (outcome, PR, BRANCH))
-                self.assertEqual(out["check"], {"conclusion": conclusion, "title": f"title {conclusion}",
+                self.assertEqual(out["check"], {"id": 1, "conclusion": conclusion, "title": f"title {conclusion}",
                                                 "url": "https://check"})
                 self.assertEqual(self.state()["last_outcome"], outcome)
 
@@ -190,8 +194,24 @@ class PrWatch(unittest.TestCase):
 
     def test_head_changed(self):
         self.answers["gh pr view 7"] = [ok({"headRefOid": OTHER, "headRefName": BRANCH, "url": PR["url"]})]
+        self.answers["git merge-base"] = [[1, "", ""]]
         out = self.coderabbit()
         self.assertEqual((out["outcome"], out["pr_head"]), ("head-changed", OTHER))
+        self.assertEqual(self.state()["pr_head"], OTHER)
+
+    def test_a_late_pr_head_is_waited_for(self):
+        self.answers["git merge-base"] = [ok()]
+        self.answers["gh pr view 7"].insert(0, ok({"headRefOid": OLD, "headRefName": BRANCH, "url": PR["url"]}))
+        self.answers["gh api"] = [check("success")]
+        self.assertEqual(self.coderabbit()["outcome"], "finished")
+
+    def test_after_ignores_the_old_check(self):
+        args = ("coderabbit", "--ticket", "DEV-1", "--pr", "7", "--head", H, "--interval", "0.01", "--after", "1")
+        self.answers["gh api"] = [check("neutral")]
+        self.assertEqual(self.call(*args, "--timeout", "0.2")["outcome"], "timeout")
+        (self.bin / "calls.log").unlink()
+        self.answers["gh api"] = [check("neutral"), check("success", id=2, started_at="2026-12-26T11:00:00Z")]
+        self.assertEqual(self.call(*args, "--timeout", "10")["outcome"], "finished")
 
     # state and lock
 
@@ -234,7 +254,9 @@ class PrWatch(unittest.TestCase):
                 break
             time.sleep(0.02)
         before = self.state()
-        self.assertEqual(self.pr()["outcome"], "already-running")
+        out = self.pr()
+        self.assertEqual((out["outcome"], out["watching"]["last_command"], out["watching"]["head"]),
+                         ("already-running", "push", H))
         self.assertEqual(self.state(), before)
         self.assertTrue(self.call("status", "--ticket", "DEV-1")["watcher_running"])
         first.kill()

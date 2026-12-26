@@ -195,7 +195,7 @@ Collect these items in this order. Reuse what Step 1 found confirmed and working
    - a project that does not exist yet may be created only as an approved provisioning item through `code2b-report` (Step 5);
    - exactly one valid team for the project: use it; several: ask.
    The verified name, stable ID, URL and team are recorded in CODING_STANDARDS (Step 5).
-4. **Slack MCP (optional).** Verify the connection when it exists, with the same origin check as item 3: a Slack connection that is only a claude.ai connector is shared and reported as "optional and not connected (shared claude.ai connector)". Offer to configure it when it is missing, broken or shared (Step 5, its own optional approval item). It serves skill-issue reports (without it, `code2b-report` returns the report for manual posting) and, when a lead uses Slack, that lead's identity. Declining it never pauses setup. Documentation issues need no Slack channel or Canvas.
+4. **Slack MCP (optional).** Verify the connection when it exists, with the same origin check as item 3: a Slack connection that is only a claude.ai connector is shared and reported as "optional and not connected (shared claude.ai connector)". Offer to configure it when it is missing, broken or shared (Step 5, its own optional approval item). It serves skill-issue reports (without it, `code2b-report` returns the report for manual posting), the message that asks PRBot for a ticket's PR (without it, the developer asks PRBot in Slack) and, when a lead uses Slack, that lead's identity. Declining it never pauses setup. Documentation issues need no Slack channel or Canvas.
 5. **"What do you have on your mind?"**
 6. **Wayfinder or Grilling.** Offer both:
    - **Wayfinder**: explores a direction when the idea is not clear.
