@@ -1,6 +1,6 @@
 # Code2b Engineering Standard
 
-Version: 2026-12-13
+Version: 2026-12-26
 
 Company-wide rules for writing code at Code2b. Every repository keeps this file at `docs/COMPANY_STANDARDS.md`. AI coding agents and human engineers follow it when writing backend code, database schema, HTTP APIs, frontend code, and Git history.
 
@@ -116,6 +116,7 @@ Use DDD with hexagonal architecture. *The paths in the table are the default (pr
 
 - Package names are lowercase, one word, no underscores.
 - Directory names match the package name: lowercase, no underscores. Join several words (`aicolumntemplate/` holds `package aicolumntemplate`). Prefer one word when possible. *Default (project choice Q11).*
+- Folders under `cmd/` are the exception: `kebab-case`, named after the program they build (`cmd/enrichment-worker/` holds `package main`). *Default (project choice Q11).*
 - Repository interfaces live in `domain/`. Their implementations live in `outbound/`. (The paths are project choice Q4.)
 - Handlers never import SQL drivers or run raw SQL.
 
@@ -123,13 +124,15 @@ Use DDD with hexagonal architecture. *The paths in the table are the default (pr
 
 | Rule | Example |
 |---|---|
-| One main exported function per file in handler and usecase layers. *Default (project choice Q11).* | `startenrichment.go`, `getjobbyid.go` |
-| File name is all lowercase, no separators, and matches the main symbol. *Default (project choice Q11).* | `personaltokenauth.go` |
-| Underscores only for Go's special suffixes: `_test`, and `_{GOOS}` / `_{GOARCH}` build files | `service_test.go`, `signal_linux.go` |
-| Tests sit next to the source file | `service_test.go` |
+| One main exported function per file in handler and usecase layers. *Default (project choice Q11).* | `start_enrichment.go`, `get_job_by_id.go` |
+| File name is lowercase `snake_case` and matches the main symbol. *Default (project choice Q11).* | `personal_token_auth.go` for `PersonalTokenAuth` |
+| `_test`, `_{GOOS}` and `_{GOARCH}` endings only for real test and build files (Rule) | `signal_linux.go` builds only on Linux |
+| A test file is the source file name plus `_test`, next to the source file | `personal_token_auth_test.go` |
 | No `utils.go` catch-all files | Split by domain, or delete |
 
-Why no underscores: Go treats `_linux`, `_amd64`, `_js` and similar suffixes as build constraints, so `handler_js.go` would silently build only for `GOOS=js`. Lowercase-only names also avoid Git rename problems on case-insensitive file systems (macOS, Windows).
+Build suffixes: Go reads a last word such as `_linux`, `_windows`, `_amd64`, `_js` or `_wasm` as a build condition, also before `_test`. `handler_js.go` would silently build only for `GOOS=js`, and `handler_js_test.go` would silently not run. When the name of a normal file would end in such a word, or in `_test`, join that word to the one before it: `HandlerJS` lives in `handlerjs.go`, its tests in `handlerjs_test.go`. `go tool dist list` prints the supported GOOS and GOARCH values; Go also reserves others, such as `_zos`, `_riscv`, `_s390` and `_sparc`. When in doubt, run `go list -f '{{.IgnoredGoFiles}}' ./...`: a normal file must not be listed.
+
+Keep file names lowercase: names that differ only in case cause Git problems on case-insensitive file systems (macOS, Windows).
 
 ### Functions and methods
 
@@ -534,9 +537,9 @@ Setup asks these questions one at a time, as written, and records the answers in
 - Default answer: `migration-X.Y.Z.sql` or numbered `001_...`, wrapped in `BEGIN; ... COMMIT;`, idempotent DDL, applied by hand with `psql`, version table bumped if present, `schema.sql` updated after every migration.
 - Existing project: look at the `migrations/` folder, tool config (goose, alembic, river, atlas), the deploy or CI step that applies them, and whether a `schema.sql` exists.
 
-**Q11. For existing Go packages, do you keep one main exported function per file and lowercase file and directory names?**
-- Default answer: yes for new packages. Existing packages keep their current split and names until a ticket touches them.
-- Existing project: count handler and usecase files that hold several exported functions, and files or directories with underscores.
+**Q11. For existing Go code, do you keep one main exported function per file, `snake_case` file names, joined lowercase package directories and `kebab-case` folders under `cmd/`?**
+- Default answer: yes for new files, packages and `cmd/` folders. Existing ones keep their current split and names until a ticket touches them.
+- Existing project: count handler and usecase files that hold several exported functions, file names that join words without underscores (`startjob.go`), package directories with underscores, and `cmd/` folders that are not `kebab-case`.
 
 **Q12. Which frontend framework, router and styling system does this project use?**
 - Default answer: Next.js App Router, Tailwind utilities with design-system tokens.

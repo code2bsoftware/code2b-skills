@@ -34,7 +34,7 @@ The coordinator verifies conditions 2 to 6 itself, in the repository. Any doubt 
 | Exported symbol **pre-existing**, declaration changed by the ticket | No: stays blocking | Other repositories or published packages may import it. One repository cannot check that. |
 | Re-exports, `__all__`, barrel files, mocks (`mock.patch("pkg.mod._name")`), `getattr` with a literal, Go test names in CI `-run` filters | Yes, as listed references | In-repository strings that name a code symbol are part of the same rename. |
 | Test function names (`test_<sentence>`, Go `TestX`) | Yes | Keep the discovery prefix. A CI filter that names the test is renamed too, as a listed reference. |
-| Package, module, file, directory **introduced by the ticket** | Yes | `git mv`, and update the imports. This covers Go's "file name matches the main symbol" rule and Python module names. |
+| Package, module, file, directory **introduced by the ticket** | Yes | `git mv`, and update the imports. This covers Go's file-name rule (`snake_case`, matches the main symbol: `personal_token_auth.go` for `PersonalTokenAuth`) and Python module names. A new Go file name never ends in a build suffix (`_js`, `_linux`, `_amd64`) unless the file is meant for that platform: join the last word, as the COMPANY_STANDARDS Go "Files" section says. |
 | File rename that follows a symbol rename | Yes | Same finding. The table gets a second row of kind `file`. |
 | Package, module, file or directory **pre-existing** | No | Import paths may be used by other repositories (Go module paths). Blocking only when the ticket created the violation; otherwise pre-existing (section 1.5). |
 | Visibility change (Go `startX` → `StartX`, Python `parse_row` → `_parse_row`) | No: stays blocking | It changes the API, not the name. |
@@ -46,7 +46,8 @@ The coordinator verifies conditions 2 to 6 itself, in the repository. Any doubt 
 | --- | --- | --- |
 | Python | local variable `jobID` in a new function | `job_id` |
 | Python | new module-private `_row_parser()` (noun), also in `mock.patch("app.jobs._row_parser")` | `_parse_row()`, and the mock string |
-| Go | new exported `JobStarter()` in new `jobstarter.go` | `StartJob()`, and the file to `startjob.go` |
+| Go | new exported `JobStarter()` in new `jobstarter.go` | `StartJob()`, and the file to `start_job.go` |
+| Go | new exported `HandlerJS` in new `handler_js.go` (`_js` is a build suffix) | the file to `handlerjs.go`; the symbol stays |
 | Go | local `user_id` | `userID` |
 | TS | new exported `currencyPriceFormatter` | `formatCurrencyPrice`, and its imports |
 | any | new `customer` where the GLOSSARY says `client` | `client` (coordinator's pick) |
@@ -150,8 +151,8 @@ Auto-fixed naming (checkpoint a1b2c3d, rules: CODING_STANDARDS Naming; COMPANY_S
 | --- | --- | --- | --- |
 | function | src/format.js | currencyCodeValidator | validateCurrencyCode |
 | local variable | src/format.js | currency_pattern | currencyPattern |
-| exported function | internal/handler/startjob.go | JobStarter | StartJob |
-| file | internal/handler/jobstarter.go | jobstarter.go | startjob.go |
+| exported function | internal/handler/start_job.go | JobStarter | StartJob |
+| file | internal/handler/jobstarter.go | jobstarter.go | start_job.go |
 ```
 
 Kind values: `local variable`, `parameter`, `function`, `method`, `type`, `constant`, `exported <kind>`, `test`, `package`, `module`, `file`, `directory`, and `persisted <kind>` for names the developer approved (section 1.4).

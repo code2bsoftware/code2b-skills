@@ -1,6 +1,6 @@
 # Company standards
 
-Version: 2026-12-13
+Version: 2026-12-26
 
 - Company and project rules apply to new and changed code.
 - Project choices: a rule marked *Default (project choice Qn)* applies unless `CODING_STANDARDS.md` → Project choices answers Qn.

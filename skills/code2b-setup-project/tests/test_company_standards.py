@@ -37,10 +37,10 @@ KEEP = {
     "GO-6": "Package names are lowercase, one word, no underscores",
     "GO-8": "Repository interfaces live in `domain/`",
     "GO-9": "Handlers never import SQL drivers or run raw SQL",
-    "GO-12": "Underscores only for Go's special suffixes",
-    "GO-13": "Tests sit next to the source file",
+    "GO-12": "endings only for real test and build files",
+    "GO-13": "plus `_test`, next to the source file",
     "GO-14": "No `utils.go` catch-all files",
-    "GO-15": "Why no underscores",
+    "GO-15": "Go reads a last word such as `_linux`",
     "GO-16": "`PascalCase` verb phrase",
     "GO-17": "`camelCase` verb phrase",
     "GO-18": "`New` or `NewThing`",
@@ -222,6 +222,25 @@ class Version(unittest.TestCase):
             with self.subTest(case=case):
                 has_current = f"\nVersion: {version}\n" in read(copy)
                 self.assertEqual(has_current, case != OUTDATED_CASE)
+
+    def test_eval_copies_of_every_skill_carry_the_current_version(self) -> None:
+        version = self.company_version()
+        copies = sorted(REPO.glob("skills/*/evals/**/COMPANY_STANDARDS.md"))
+        self.assertTrue(copies)
+        for copy in copies:
+            if copy == EVALS / OUTDATED_CASE / "files" / "docs" / "COMPANY_STANDARDS.md":
+                continue
+            with self.subTest(copy=str(copy.relative_to(REPO))):
+                self.assertIn(f"\nVersion: {version}\n", read(copy))
+
+    def test_go_naming_evals_hold_the_company_go_files_section(self) -> None:
+        def files_section(text: str) -> str:
+            return text.split("### Files\n", 1)[1].split("\n### ", 1)[0].strip()
+
+        for case in ("naming-go-file-follows-symbol", "naming-go-file-build-suffix"):
+            copy = REPO / "skills/code2b-code-review/evals" / case / "files/docs/COMPANY_STANDARDS.md"
+            with self.subTest(case=case):
+                self.assertEqual(files_section(read(copy)), files_section(read(COMPANY)))
 
     def test_configured_setup_fixtures_answer_every_question(self) -> None:
         for standards in sorted(EVALS.glob("*/files/docs/CODING_STANDARDS.md")):

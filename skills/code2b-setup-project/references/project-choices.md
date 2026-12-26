@@ -80,9 +80,9 @@ These are the questions of the COMPANY_STANDARDS appendix, verbatim. When a new 
 - Default answer: `migration-X.Y.Z.sql` or numbered `001_...`, wrapped in `BEGIN; ... COMMIT;`, idempotent DDL, applied by hand with `psql`, version table bumped if present, `schema.sql` updated after every migration.
 - Existing project: look at the `migrations/` folder, tool config (goose, alembic, river, atlas), the deploy or CI step that applies them, and whether a `schema.sql` exists.
 
-**Q11. For existing Go packages, do you keep one main exported function per file and lowercase file and directory names?**
-- Default answer: yes for new packages. Existing packages keep their current split and names until a ticket touches them.
-- Existing project: count handler and usecase files that hold several exported functions, and files or directories with underscores.
+**Q11. For existing Go code, do you keep one main exported function per file, `snake_case` file names, joined lowercase package directories and `kebab-case` folders under `cmd/`?**
+- Default answer: yes for new files, packages and `cmd/` folders. Existing ones keep their current split and names until a ticket touches them.
+- Existing project: count handler and usecase files that hold several exported functions, file names that join words without underscores (`startjob.go`), package directories with underscores, and `cmd/` folders that are not `kebab-case`.
 
 **Q12. Which frontend framework, router and styling system does this project use?**
 - Default answer: Next.js App Router, Tailwind utilities with design-system tokens.
