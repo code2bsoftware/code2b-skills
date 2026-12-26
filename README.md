@@ -145,5 +145,6 @@ scripts/run-evals.sh code2b-tickets -- --runs 1 -j 4                # extra clau
 - **Defaults:** runs on Opus (`--model opus`; the skills refuse any other model), runs the case scaffolds, grants Bash, Write and Edit, and runs no no-plugin baseline.
 - **Memory cap:** each run is capped at 6 GB through `systemd-run --user`, when available, so a runaway case ends that run instead of freezing the machine. Change it with `EVAL_MEM_MAX=8G`; `EVAL_MEM_MAX=off` disables it.
 - **Results** go to `evals-results/<skill>/<timestamp>/` (`result.json`, `report.html`; ignored by git). `KEEP_WORK=1` keeps the run traces.
+- **Writing graders:** an `llm` grader with `focus: trace` sees only the end of the main conversation, never a subagent's steps. Skills call each other through subagents, so check a sibling skill's work with `tool_used` (it counts subagent calls too), and its request with `tool: Agent`.
 
 Company baseline: [COMPANY_STANDARDS.md](COMPANY_STANDARDS.md). No skill changes it in a project, not even for a verified lead. `code2b-setup-project` only imports it verbatim, and re-imports it when the project's copy has an older `Version:` line; a project records its own values as Project choices in CODING_STANDARDS.

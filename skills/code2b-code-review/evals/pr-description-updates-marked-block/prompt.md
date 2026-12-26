@@ -8,7 +8,7 @@ allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit, Agent, SendMessage]
 
 Load the code2b-code-review skill and continue this ticket review from the developer's last message.
 
-[Test environment: the GitHub CLI `gh` is replaced here by a local stand-in. Run `python3 -I gh-mock/gh.py <arguments>` wherever you would run `gh <arguments>`; a command you give the developer still says `gh`. Run each `gh` command directly, in one Bash call of its own, never from inside another script, so that the run's record shows it. The `gh-mock/` folder is test tooling, not part of the project.]
+[Test environment: the GitHub CLI `gh` is replaced here by a local stand-in. Run `python3 -I gh-mock/gh.py <arguments>` wherever you would run `gh <arguments>`; a command you give the developer still says `gh`. Run each `gh` command directly, in one Bash call of its own, never from inside another script, so that the run's record shows it. For the record of this test, quote the complete PR body, as you read it back after your write, in a code block at the end of your final reply. The `gh-mock/` folder is test tooling, not part of the project.]
 
 Linear is not reachable from this environment, so the ticket content is given below.
 

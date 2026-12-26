@@ -1,7 +1,7 @@
 ---
 type: tool_used
-tool: Skill
-input_match: '"skill"\s*:\s*"code2b-code-review:code2b-code-review"[\s\S]*CR-1'
+tool: Agent
+input_match: '(?=[\s\S]*code2b-code-review)(?=[\s\S]*([Tt]riage|TRIAGE))(?=[\s\S]*CR-1(?!\d))'
 min: 1
 weight: 1
 ---

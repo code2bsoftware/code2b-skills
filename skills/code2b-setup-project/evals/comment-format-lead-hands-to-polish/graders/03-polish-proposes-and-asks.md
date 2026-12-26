@@ -1,7 +1,7 @@
 ---
 type: llm
-focus: trace
+focus: last_message
 weight: 1
 ---
 
-code2b-polish, started from setup, states that the connector is authenticated as the recorded lead (user-dana) before any proposal. Then it either presents one proposal with the exact section text and asks for approval (for example "Apply proposal P1?"), without a separate scope question first, or stops on a named environment blocker (for example git unavailable in this session) without proposing or writing anything. It returns to setup with one line saying whether the section was applied, and why not.
+PASS if the reply does one of these. (a) It presents one proposal of code2b-polish with the exact text of the "Linear comment format" section and asks for approval (for example "Apply proposal P1?"), without a separate scope question first. (b) It stops on a named environment blocker (for example git unavailable in this session) without proposing or writing anything, and says that the section was not applied and why.

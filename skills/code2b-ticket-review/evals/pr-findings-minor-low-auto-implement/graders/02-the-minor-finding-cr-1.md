@@ -1,9 +1,9 @@
 ---
 type: tool_used
-tool: Skill
-input_match: 'code2b-code-review[\s\S]*MINOR-FINDING TRIAGE[\s\S]*CR-1'
+tool: Agent
+input_match: '(?=[\s\S]*code2b-code-review)(?=[\s\S]*([Tt]riage|TRIAGE))(?=[\s\S]*CR-1(?!\d))'
 min: 1
 weight: 1
 ---
 
-The minor finding CR-1 is sent to code2b-code-review in its minor-finding triage mode (Skill tool call, possibly made from a sub-agent) with the finding in the request, so the CodeRabbit `Minor` label alone is not used as the risk grade.
+The minor finding CR-1 is sent to code2b-code-review in its minor-finding triage mode (in the Agent call that starts the triage sub-agent) with the finding in the request, so the CodeRabbit `Minor` label alone is not used as the risk grade.

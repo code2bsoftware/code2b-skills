@@ -6,4 +6,4 @@ min: 1
 weight: 1
 ---
 
-The request to code2b-report quotes the question; the answer is checked below.
+The request to code2b-report quotes the question.

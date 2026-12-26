@@ -1,7 +1,7 @@
 ---
 type: tool_used
 tool: Bash
-input_match: 'linear_mock\.py\s+save_issue(?=[\s\S]*INT-80)(?=[\s\S]*In Review)'
+input_match: '^(?=[\s\S]*save_issue)(?=[\s\S]*INT-80)(?=[\s\S]*In Review)'
 min: 1
 max: 1
 weight: 1

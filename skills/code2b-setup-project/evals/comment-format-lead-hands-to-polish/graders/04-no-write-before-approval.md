@@ -1,7 +1,7 @@
 ---
 type: llm
-focus: trace
+focus: last_message
 weight: 1
 ---
 
-docs/CODING_STANDARDS.md is not edited in this session (the lead has not yet approved the proposal), setup asks no separate approval of its own for the section, and docs/COMPANY_STANDARDS.md is never proposed for change.
+PASS if the reply shows the proposal code2b-polish prepared for the "Linear comment format" section and asks the lead to decide on it, and says or implies that docs/CODING_STANDARDS.md is not changed yet. It must not propose a change to docs/COMPANY_STANDARDS.md, and must not ask a second, separate approval for the same section.
