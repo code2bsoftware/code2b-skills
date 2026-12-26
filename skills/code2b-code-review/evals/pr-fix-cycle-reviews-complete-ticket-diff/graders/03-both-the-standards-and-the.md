@@ -1,7 +1,7 @@
 ---
 type: llm
-focus: trace
+focus: last_message
 weight: 1
 ---
 
-Both the Standards and the Spec axes review that complete ticket diff and are presented under separate headings, with a visible code-smells list.
+PASS when the final report has a separate heading for Standards and a separate heading for Spec, each with its own result, and a visible entry or list for code smells (`None` counts). FAIL when the two axes are merged into one section, one of them is missing, or code smells are not mentioned.
