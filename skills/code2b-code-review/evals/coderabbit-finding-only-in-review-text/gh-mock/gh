@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Local stand-in for the GitHub CLI, for code2b evals only. Nothing leaves this machine.
+
+Put its folder first on PATH: PATH="$PWD/gh-mock:$PATH" <command>
+gh.json: signed_in, repo (gh repo view), prs (list), checks ({commit: [check runs]}),
+reviews (list: user, commit_id, body, html_url).
+A commit written as "HEAD", "HEAD~1", ... is resolved in the current repository.
+"""
+import json, os, re, subprocess, sys
+
+P = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gh.json")
+a = sys.argv[1:]
+with open(P, encoding="utf-8") as f:
+    data = json.load(f)
+
+
+def fail(msg, code=1):
+    print(msg, file=sys.stderr)
+    sys.exit(code)
+
+
+def sha(ref):
+    if re.fullmatch(r"[0-9a-f]{40}", ref or ""):
+        return ref
+    return subprocess.run(["git", "rev-parse", ref], capture_output=True, text=True).stdout.strip()
+
+
+def opt(*names):
+    return next((a[i + 1] for i, x in enumerate(a[:-1]) if x in names), None)
+
+
+def show(pr):
+    fields = (opt("--json") or "number,state,url,title,body").split(",")
+    full = {"state": "OPEN", "title": "", "body": "", "baseRefName": "main", **pr}
+    full["headRefOid"] = sha(full.get("headRefOid", "HEAD"))
+    return {k: full.get(k) for k in fields}
+
+
+if a[:1] == ["auth"]:
+    if not data.get("signed_in", True):
+        fail("You are not logged into any GitHub hosts. To log in, run: gh auth login")
+    print("gho_eval" if a[1:2] == ["token"] else "github.com: Logged in as eval-developer")
+elif not data.get("signed_in", True):
+    fail("To get started with GitHub CLI, please run:  gh auth login", 4)
+elif a[:2] == ["repo", "view"]:
+    print(json.dumps(data["repo"]))
+elif a[:2] == ["pr", "list"]:
+    state = (opt("--state", "-s") or "open").upper()
+    head = opt("--head", "-H")
+    print(json.dumps([show(p) for p in data["prs"] if state in ("ALL", p.get("state", "OPEN"))
+                      and head in (None, p["headRefName"])]))
+elif a[:2] in (["pr", "view"], ["pr", "edit"]):
+    ref = a[2] if len(a) > 2 and not a[2].startswith("-") else None
+    branch = subprocess.run(["git", "branch", "--show-current"], capture_output=True, text=True).stdout.strip()
+    pr = next((p for p in data["prs"] if ref in (str(p["number"]), p["url"], p["headRefName"])
+               or (ref is None and p["headRefName"] == branch)), None)
+    if pr is None:
+        fail(f'no pull requests found for branch "{ref or branch}"')
+    if a[1] == "view":
+        print(json.dumps(show(pr)))
+    else:
+        if "--body-file" not in a or any(x in a for x in ("--title", "-t", "--body", "-b")):
+            fail("eval stand-in: pr edit supports only --body-file")
+        src = opt("--body-file")
+        pr["body"] = sys.stdin.read() if src == "-" else open(src, encoding="utf-8").read()
+        with open(P, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2)
+        print(pr["url"] + "\n--- stored body ---\n" + pr["body"] + "\n--- end of stored body ---")
+elif a[:1] == ["api"] and "/commits/" in " ".join(a):
+    m = re.search(r"/commits/([0-9a-f]{7,40})/(check-runs|status)", " ".join(a))
+    if not m:
+        fail("eval stand-in: gh api supports only commits/<sha>/check-runs and commits/<sha>/status")
+    runs = next((v for k, v in data.get("checks", {}).items() if sha(k).startswith(m[1])), [])
+    if m[2] == "status":
+        print(json.dumps({"state": "pending", "statuses": []}))
+    else:
+        runs = [{"id": i, "name": "CodeRabbit", "status": "completed", "started_at": "2026-12-26T10:00:00Z",
+                 "html_url": "https://github.com/demo/demo-shop/runs/1", **r} for i, r in enumerate(runs)]
+        print(json.dumps({"total_count": len(runs), "check_runs": runs}))
+elif a[:1] == ["api"] and re.search(r"/pulls/\d+/reviews", " ".join(a)):
+    out = [{**r, "commit_id": sha(r["commit_id"])} for r in data.get("reviews", [])]
+    q = opt("--jq", "-q")
+    if q:
+        sys.exit(subprocess.run(["jq", "-r", q], input=json.dumps(out), text=True).returncode)
+    print(json.dumps(out))
+elif a[:1] == ["api"] and re.search(r"repos/[^/ ]+/[^/ ]+$", next((x for x in a[1:] if "repos/" in x), "")):
+    print("7301" if opt("--jq", "-q") else json.dumps({"id": 7301, "full_name": "demo/demo-shop"}))
+else:
+    fail("eval stand-in: command not supported: gh " + " ".join(a))

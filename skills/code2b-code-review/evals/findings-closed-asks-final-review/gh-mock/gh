@@ -2,7 +2,8 @@
 """Local stand-in for the GitHub CLI, for code2b evals only. Nothing leaves this machine.
 
 Put its folder first on PATH: PATH="$PWD/gh-mock:$PATH" <command>
-gh.json: signed_in, repo (gh repo view), prs (list), checks ({commit: [check runs]}).
+gh.json: signed_in, repo (gh repo view), prs (list), checks ({commit: [check runs]}),
+reviews (list: user, commit_id, body, html_url).
 A commit written as "HEAD", "HEAD~1", ... is resolved in the current repository.
 """
 import json, os, re, subprocess, sys
@@ -76,5 +77,13 @@ elif a[:1] == ["api"] and "/commits/" in " ".join(a):
         runs = [{"id": i, "name": "CodeRabbit", "status": "completed", "started_at": "2026-12-26T10:00:00Z",
                  "html_url": "https://github.com/demo/demo-shop/runs/1", **r} for i, r in enumerate(runs)]
         print(json.dumps({"total_count": len(runs), "check_runs": runs}))
+elif a[:1] == ["api"] and re.search(r"/pulls/\d+/reviews", " ".join(a)):
+    out = [{**r, "commit_id": sha(r["commit_id"])} for r in data.get("reviews", [])]
+    q = opt("--jq", "-q")
+    if q:
+        sys.exit(subprocess.run(["jq", "-r", q], input=json.dumps(out), text=True).returncode)
+    print(json.dumps(out))
+elif a[:1] == ["api"] and re.search(r"repos/[^/ ]+/[^/ ]+$", next((x for x in a[1:] if "repos/" in x), "")):
+    print("7301" if opt("--jq", "-q") else json.dumps({"id": 7301, "full_name": "demo/demo-shop"}))
 else:
     fail("eval stand-in: command not supported: gh " + " ".join(a))

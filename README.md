@@ -9,6 +9,7 @@ DEV-1236, except where a ticket is named. The developer still pushes and merges.
 
 - **The PR opens by itself.** After a full-success ticket review, `code2b-code-review` notices the developer's push and asks PRBot for the PR in the project's Slack channel, unless one is open. Without Slack MCP the developer asks PRBot, and the session continues when the PR is open.
 - **CodeRabbit is waited for.** The session watches the `CodeRabbit` check in the background, at most 30 minutes, and continues on its own. Zero findings open the human-review page. A skipped, rate-limited, failed or cancelled review never counts as zero findings. `code2b-code-review <ticket>` continues at the same point later, without a new review.
+- **Zero findings must be proven.** CodeRabbit's findings list leaves out findings that stand only in its review text, so the workflow reads both.
 - **Findings are processed.** CodeRabbit's findings go to `code2b-ticket-review` by the existing rules. When all are closed and a fix was made, the workflow asks before it starts the new final review.
 - **Setup.** `code2b-setup-project` records the PR channel and PRBot, always offers CodeRabbit MCP (each developer with their own account, read-only) and checks `gh`. All are optional.
 - **Effort restores itself.** A running review sets its effort back to `high` without a question. It still asks for `/model opus`.

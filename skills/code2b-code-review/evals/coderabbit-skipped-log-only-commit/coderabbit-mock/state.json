@@ -1,21 +1,17 @@
 {
   "tools": {
-    "get_connection_status": "-> signed-in user and organization",
-    "get_pull_request_review_status": "repository_id, pull_request_number -> head_sha, review {status, target_commit_sha}",
-    "list_pull_request_review_findings": "repository_id, pull_request_number, cursor? -> reviews[] {commit_sha, is_head, findings[]}, next_cursor",
-    "request_pull_request_review": "WRITE: starts a new review"
+    "get_pull_request_review_status": "repository_id, pull_request_number -> head_sha, coderabbit_approval_state, review. A missing observation cannot tell whether a review stopped or never ran.",
+    "list_pull_request_review_findings": "repository_id, pull_request_number, state?, cursor? -> reviews[] {commit_sha, is_head, findings[]}, next_cursor. Findings published only in review bodies are excluded, so zero matches cannot establish a clean review.",
+    "request_pull_request_review": "WRITE: starts a new review",
+    "connection_status": "-> account, organization and scopes",
+    "list_repositories": "full_name -> data[] {id, full_name}",
+    "get_pull_request": "pull_request_url, include [checks|threads], view, threads {state, include_outdated, cursor} -> pull_request, checks, threads"
   },
   "answers": {
-    "get_connection_status": {
-      "user": "eval-developer",
-      "organization": "demo"
-    },
     "get_pull_request_review_status": {
       "head_sha": "@HEAD@",
-      "review": {
-        "status": "completed",
-        "target_commit_sha": "@REVIEWED@"
-      }
+      "coderabbit_approval_state": null,
+      "review": null
     },
     "list_pull_request_review_findings": {
       "pages": [
@@ -29,15 +25,62 @@
                 "total": 0,
                 "open": 0
               },
-              "findings": []
+              "findings": [],
+              "approval_state": null
             }
           ],
-          "next_cursor": null
+          "next_cursor": null,
+          "coverage": {
+            "complete": false,
+            "limitations": [
+              "merge_rules_and_actor_bypass_not_evaluated",
+              "coderabbit_completion_not_established",
+              "Findings published only in review bodies (such as outside-diff comments) are not included."
+            ]
+          }
         }
       ]
     },
     "request_pull_request_review": {
       "status": "pending"
+    },
+    "connection_status": {
+      "authenticated": true,
+      "organizationName": "demo",
+      "oauthScopes": [
+        "connection",
+        "pull_requests:read",
+        "repositories:read"
+      ]
+    },
+    "list_repositories": {
+      "data": [
+        {
+          "id": "7301",
+          "full_name": "demo/demo-shop"
+        }
+      ],
+      "next_cursor": null
+    },
+    "get_pull_request": {
+      "pull_request": {
+        "number": 57,
+        "url": "https://github.com/demo/demo-shop/pull/57",
+        "repository_id": "7301",
+        "state": "open",
+        "head_sha": "@HEAD@"
+      },
+      "reviews": {
+        "items": [],
+        "coderabbit": {
+          "status": "unknown",
+          "reviewed_sha": null
+        }
+      },
+      "threads": {
+        "threads": [],
+        "next_cursor": null
+      }
     }
   }
 }

@@ -41,11 +41,11 @@ Optional, and read-only for this workflow. This connection never verifies a lead
 
 2. Sign in through `/mcp` with the developer's own CodeRabbit account, the one linked to their GitHub account. Nobody signs in with another person's account.
 3. Choose the organization that owns the repository. A connection works for one organization only.
-4. Choose **Read only** when the consent page offers it.
+4. Choose **Read only** when the consent page offers it. Otherwise the connection can also write; the workflow still uses only read tools.
 
 A connection lasts at most 30 days; then sign in again. All connections of an organization share its CodeRabbit API limit.
 
-**Verify:** the connection status shows the right organization, and the review status of one PR of the repository can be read.
+**Verify:** the connection status shows the right organization, and the repository is in the result of `list_repositories`. An empty review status (`review: null`) is not an error.
 
 ## Precedence
 
