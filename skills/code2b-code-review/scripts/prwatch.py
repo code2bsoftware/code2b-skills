@@ -128,7 +128,13 @@ class State:
         self.folder.mkdir(parents=True, exist_ok=True)
         tmp = self.path.with_name(f"{self.path.name}.{os.getpid()}.tmp")
         tmp.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-        os.replace(tmp, self.path)
+        for attempt in range(50):
+            try:
+                return os.replace(tmp, self.path)
+            except PermissionError as e:  # Windows, while another process reads the state
+                if fcntl or attempt == 49:
+                    raise Fatal(f"{self.path} cannot be written: {e}")
+                time.sleep(0.02)
 
     def lock(self):
         """Take the watcher lock. The system releases it when the process ends."""

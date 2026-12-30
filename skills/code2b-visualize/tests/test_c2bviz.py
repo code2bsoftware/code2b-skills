@@ -4,7 +4,6 @@ Every test builds its own repository and bare remote in a temporary directory; n
 touches a real repository, ticket or live remote. Run: python3 -I -m unittest discover -s tests
 """
 import errno
-import fcntl
 import importlib.util
 import json
 import os
@@ -23,6 +22,11 @@ from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
 from unittest import mock
+
+try:
+    import fcntl
+except ImportError:  # Windows: the simulations below are skipped, the native lock test runs
+    fcntl = None
 
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("c2bviz", HERE.parent / "scripts" / "c2bviz.py")
@@ -561,6 +565,20 @@ def free_path(root, folder, name):
     return p
 
 
+@unittest.skipUnless(os.name == "nt", "needs Windows")
+class LockOnRealWindows(unittest.TestCase):
+    def test_lock_excludes_and_releases(self):
+        import msvcrt
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "session.lock"
+            with open(path, "a") as other:
+                with cv.FileLock(path), self.assertRaises(PermissionError):
+                    msvcrt.locking(other.fileno(), msvcrt.LK_NBLCK, 1)
+                msvcrt.locking(other.fileno(), msvcrt.LK_NBLCK, 1)
+                msvcrt.locking(other.fileno(), msvcrt.LK_UNLCK, 1)
+
+
+@unittest.skipUnless(fcntl, "simulates Windows on Unix")
 class OnWindows(unittest.TestCase):
     """c2bviz loaded as on Windows: no fcntl, a stand-in for msvcrt, no Unix sockets."""
 
