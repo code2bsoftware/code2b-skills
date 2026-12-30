@@ -9,7 +9,7 @@ git-ignored `.code2b/visualize/`. Never changes application code.
 """
 import argparse
 import datetime as dt
-import fcntl
+import errno
 import hashlib
 import hmac
 import html
@@ -17,6 +17,7 @@ import json
 import os
 import re
 import secrets
+import shutil
 import socket
 import subprocess
 import sys
@@ -26,6 +27,14 @@ import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import quote, urlsplit, parse_qs
+
+try:
+    import fcntl
+except ImportError:  # Windows
+    fcntl = None
+    import msvcrt
+
+WINDOWS = os.name == "nt"
 
 # The five project logs are folders: one entry per file, named <YYYYMMDD-HHMM>-<ticket>-<person>[-N].md,
 # read in file-name order. A missing folder means no entries.
@@ -97,6 +106,16 @@ def write_json(path, data):
         fh.write("\n")
         fh.flush()
         os.fsync(fh.fileno())
+    replace_file(tmp, path)
+
+
+def replace_file(tmp, path):
+    """os.replace; Windows refuses it for the moment another thread or process has `path` open."""
+    for _ in range(50 if WINDOWS else 0):
+        try:
+            return os.replace(tmp, path)
+        except PermissionError:
+            time.sleep(0.02)
     os.replace(tmp, path)
 
 
@@ -117,11 +136,28 @@ class FileLock:
     def __enter__(self):
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.fh = open(self.path, "a")
-        fcntl.flock(self.fh, fcntl.LOCK_EX)
+        if fcntl:
+            fcntl.flock(self.fh, fcntl.LOCK_EX)
+        else:
+            self._lock_windows()
         return self
 
+    def _lock_windows(self):
+        # LK_LOCK gives up after about 10 seconds; flock waits, so keep trying.
+        while True:
+            self.fh.seek(0)
+            try:
+                return msvcrt.locking(self.fh.fileno(), msvcrt.LK_LOCK, 1)
+            except OSError as exc:
+                if exc.errno not in (errno.EACCES, errno.EDEADLK):
+                    raise
+
     def __exit__(self, *exc):
-        fcntl.flock(self.fh, fcntl.LOCK_UN)
+        if fcntl:
+            fcntl.flock(self.fh, fcntl.LOCK_UN)
+        else:
+            self.fh.seek(0)
+            msvcrt.locking(self.fh.fileno(), msvcrt.LK_UNLCK, 1)
         self.fh.close()
 
 
@@ -1061,14 +1097,22 @@ def approve(sdir, review, owner=None):
         return event, False
 
 
+def inbox_socket():
+    """Path of the session's inbox socket, or None when this machine cannot reach one
+    (Python has no Unix sockets on Windows)."""
+    return os.environ.get("CLAUDE_CODE_MESSAGING_SOCKET") if hasattr(socket, "AF_UNIX") else None
+
+
 def notify_session(sdir, event, script_path):
     """Wake the Claude Code session that started this server (its own inbox socket)."""
-    sock_path = os.environ.get("CLAUDE_CODE_MESSAGING_SOCKET")
+    sock_path = inbox_socket()
     token = os.environ.get("CLAUDE_CODE_MESSAGING_TOKEN")
     rec = {"at": now_iso(), "target_session": os.environ.get("CLAUDE_CODE_SESSION_ID")}
     if not sock_path:
         rec.update(status="unavailable", detail="this page server was not started from a Claude Code "
-                   "session with cross-session messaging (CLAUDE_CODE_MESSAGING_SOCKET is not set)")
+                   "session with cross-session messaging (CLAUDE_CODE_MESSAGING_SOCKET is not set)"
+                   if hasattr(socket, "AF_UNIX") else "Python has no Unix sockets on this system, so the "
+                   "page cannot wake the session")
     else:
         if event.get("mode") == "polish":
             text = ("[code2b-visualize] The lead finished the visual review of polish run %s. Submission %s "
@@ -1332,7 +1376,7 @@ def cmd_serve(args):
     write_json(sdir / "server.json", {"pid": os.getpid(), "port": port, "token": token, "url": url,
                                       "started_at": now_iso(),
                                       "owner_session": os.environ.get("CLAUDE_CODE_SESSION_ID"),
-                                      "notify": "available" if os.environ.get("CLAUDE_CODE_MESSAGING_SOCKET") else "unavailable"})
+                                      "notify": "available" if inbox_socket() else "unavailable"})
     print(json.dumps({"url": url, "pid": os.getpid()}), flush=True)
     try:
         srv.serve_forever()
@@ -1344,10 +1388,11 @@ def server_alive(sdir):
     info = read_json(Path(sdir) / "server.json")
     if not info:
         return None
-    try:
-        os.kill(info["pid"], 0)
-    except OSError:
-        return None
+    if not WINDOWS:  # there, signal 0 is Ctrl+C, not a harmless check; the connection below decides
+        try:
+            os.kill(info["pid"], 0)
+        except OSError:
+            return None
     try:
         with socket.create_connection(("127.0.0.1", info["port"]), timeout=2):
             return info
@@ -1377,6 +1422,8 @@ def cmd_open(args):
 
 
 def shutil_which(name):
+    if WINDOWS:  # only shutil.which finds code.cmd; plain `code` there is a shell script
+        return shutil.which(name)
     for d in os.environ.get("PATH", "").split(os.pathsep):
         p = Path(d) / name
         if p.is_file() and os.access(p, os.X_OK):
@@ -1394,7 +1441,7 @@ def cmd_stop(args):
 
 def build_vsix(dest):
     src = ASSETS / "vscode-opener"
-    pkg = json.loads((src / "package.json").read_text())
+    pkg = json.loads((src / "package.json").read_text(encoding="utf-8"))
     manifest = """<?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
  <Metadata>
@@ -1900,6 +1947,8 @@ def main(argv=None):
     p.set_defaults(fn=cmd_install_opener)
 
     args = ap.parse_args(argv)
+    if WINDOWS and hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")  # piped output is cp1252 there
     try:
         args.fn(args)
     except Fail as exc:

@@ -15,7 +15,6 @@ remote-tracking branch. Prints one JSON object. Exit code 0 for every outcome,
 
 import argparse
 import datetime
-import fcntl
 import json
 import os
 import re
@@ -24,6 +23,12 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+
+try:
+    import fcntl
+except ImportError:  # Windows
+    fcntl = None
+    import msvcrt
 
 STATE_DIR = ".code2b/review"
 CHECK_NAME = "CodeRabbit"
@@ -47,7 +52,8 @@ def now():
 def run(*args):
     env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GH_PROMPT_DISABLED": "1"}
     try:
-        p = subprocess.run(args, capture_output=True, text=True, timeout=CALL_TIMEOUT, env=env)
+        p = subprocess.run(args, capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=CALL_TIMEOUT, env=env)
     except subprocess.TimeoutExpired:
         return 124, "", f"{args[0]} did not answer within {CALL_TIMEOUT} seconds"
     except OSError as e:
@@ -87,6 +93,19 @@ def preflight():
 
 # ---------------------------------------------------------------- state and lock
 
+def try_lock(fh, shared=False):
+    """Lock the open file without waiting; False when another process holds the lock."""
+    try:
+        if fcntl:
+            fcntl.flock(fh, (fcntl.LOCK_SH if shared else fcntl.LOCK_EX) | fcntl.LOCK_NB)
+        else:  # Windows has only exclusive locks here, on the byte at the file position
+            fh.seek(0)
+            msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+    except (BlockingIOError, PermissionError):
+        return False
+    return True
+
+
 class State:
     def __init__(self, root, ticket):
         self.folder = root / STATE_DIR
@@ -115,9 +134,7 @@ class State:
         """Take the watcher lock. The system releases it when the process ends."""
         self.folder.mkdir(parents=True, exist_ok=True)
         self.lock_file = open(self.lock_path, "a+", encoding="utf-8")
-        try:
-            fcntl.flock(self.lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
+        if not try_lock(self.lock_file):
             return False
         self.lock_file.truncate(0)
         self.lock_file.write(f"{os.getpid()}\n")
@@ -127,12 +144,9 @@ class State:
     def watcher_running(self):
         try:
             with open(self.lock_path, encoding="utf-8") as fh:
-                fcntl.flock(fh, fcntl.LOCK_SH | fcntl.LOCK_NB)
+                return not try_lock(fh, shared=True)
         except FileNotFoundError:
             return False
-        except BlockingIOError:
-            return True
-        return False
 
 
 # ---------------------------------------------------------------- polls

@@ -1,13 +1,18 @@
 """Tests for prwatch.py. Run: python3 skills/code2b-code-review/scripts/test_prwatch.py"""
 
+import errno
+import fcntl
+import importlib.util
 import json
 import os
 import subprocess
 import sys
 import tempfile
 import time
+import types
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SCRIPT = Path(__file__).with_name("prwatch.py")
 H, OTHER, OLD = "a" * 40, "b" * 40, "c" * 40
@@ -284,6 +289,33 @@ class PrWatch(unittest.TestCase):
                 self.answers[command] = saved
         (self.bin / "gh").unlink()
         self.assertIn("gh is not installed", self.pr(code=2)["reason"])
+
+
+class LockOnWindows(unittest.TestCase):
+    """The watcher lock without fcntl, with a stand-in for msvcrt."""
+
+    def test_second_watcher_is_refused_until_the_first_ends(self):
+        def locking(fd, mode, nbytes):
+            self.assertEqual((os.lseek(fd, 0, os.SEEK_CUR), nbytes), (0, 1))
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise PermissionError(errno.EACCES, "Permission denied")
+
+        spec = importlib.util.spec_from_file_location("prwatch_windows", SCRIPT)
+        win = importlib.util.module_from_spec(spec)
+        fake = types.SimpleNamespace(LK_NBLCK=2, locking=locking)
+        with mock.patch.dict(sys.modules, {"fcntl": None, "msvcrt": fake}):
+            spec.loader.exec_module(win)
+        with tempfile.TemporaryDirectory() as tmp:
+            first, second = win.State(Path(tmp), "DEV-1"), win.State(Path(tmp), "DEV-1")
+            self.assertFalse(second.watcher_running())
+            self.assertTrue(first.lock())
+            self.assertTrue(second.watcher_running())
+            self.assertFalse(second.lock())
+            second.lock_file.close()
+            first.lock_file.close()
+            self.assertFalse(second.watcher_running())
 
 
 if __name__ == "__main__":

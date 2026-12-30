@@ -440,8 +440,8 @@ def plan_layout(root, people=None):
     for d in LEGACY_DIRS:
         p = Path(root) / d
         if p.is_dir():
-            unknown += [str(f.relative_to(root)) for f in sorted(p.rglob("*")) if f.is_file()
-                        and str(f.relative_to(root)) not in known]
+            unknown += [f.relative_to(root).as_posix() for f in sorted(p.rglob("*")) if f.is_file()
+                        and f.relative_to(root).as_posix() not in known]
     union = union_lines(root)
     return {"targets": report, "unknown_legacy_files": unknown, "gitattributes_union_lines": union,
             "person_lookups": sorted(lookups),
@@ -990,6 +990,8 @@ def main(argv=None):
     p.add_argument("--paths", nargs="+", required=True, help="the entry files the run wrote (or their log folders)")
     p.add_argument("--message", required=True)
     a = ap.parse_args(argv)
+    if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")  # piped output is cp1252 there
     root = Path(a.repo).resolve()
     try:
         if a.cmd == "entries":

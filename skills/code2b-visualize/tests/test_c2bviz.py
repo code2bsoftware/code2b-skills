@@ -3,6 +3,8 @@
 Every test builds its own repository and bare remote in a temporary directory; nothing
 touches a real repository, ticket or live remote. Run: python3 -I -m unittest discover -s tests
 """
+import errno
+import fcntl
 import importlib.util
 import json
 import os
@@ -13,12 +15,14 @@ import sys
 import tempfile
 import textwrap
 import threading
+import types
 import unittest
 import urllib.error
 import urllib.request
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("c2bviz", HERE.parent / "scripts" / "c2bviz.py")
@@ -555,6 +559,68 @@ def free_path(root, folder, name):
         p = Path(root) / folder / name.replace(".md", "-%d.md" % n)
         n += 1
     return p
+
+
+class OnWindows(unittest.TestCase):
+    """c2bviz loaded as on Windows: no fcntl, a stand-in for msvcrt, no Unix sockets."""
+
+    def setUp(self):
+        self.msvcrt = types.SimpleNamespace(LK_LOCK=1, LK_NBLCK=2, LK_UNLCK=0, locking=self.locking)
+        self.busy = 0  # how often LK_LOCK gives up before it gets the lock
+        spec = importlib.util.spec_from_file_location("c2bviz_windows", HERE.parent / "scripts" / "c2bviz.py")
+        self.win = importlib.util.module_from_spec(spec)
+        with mock.patch.dict(sys.modules, {"fcntl": None, "msvcrt": self.msvcrt}):
+            spec.loader.exec_module(self.win)
+        self.win.WINDOWS = True
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name)
+
+    def locking(self, fd, mode, nbytes):
+        self.assertEqual((os.lseek(fd, 0, os.SEEK_CUR), nbytes), (0, 1))
+        if mode == self.msvcrt.LK_LOCK and self.busy:
+            self.busy -= 1
+            raise OSError(errno.EDEADLK, "Resource deadlock avoided")
+        fcntl.flock(fd, fcntl.LOCK_UN if mode == self.msvcrt.LK_UNLCK else fcntl.LOCK_EX)
+
+    def test_lock_waits_excludes_and_releases(self):
+        self.busy = 2
+        path = self.dir / "session.lock"
+        path.write_text("not empty")
+        with self.win.FileLock(path), open(path) as other:
+            self.assertEqual(self.busy, 0)
+            with self.assertRaises(BlockingIOError):
+                fcntl.flock(other, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        with self.win.FileLock(path):
+            pass
+
+    def test_replace_retries_while_the_target_is_open(self):
+        real, calls = os.replace, []
+
+        def replace(a, b):
+            calls.append(a)
+            if len(calls) < 3:
+                raise PermissionError(errno.EACCES, "in use")
+            return real(a, b)
+
+        with mock.patch.object(self.win.os, "replace", replace):
+            self.win.write_json(self.dir / "state.json", {"a": 1})
+        self.assertEqual(self.win.read_json(self.dir / "state.json"), {"a": 1})
+
+    def test_server_check_sends_no_signal(self):
+        with socket.create_server(("127.0.0.1", 0)) as srv:
+            self.win.write_json(self.dir / "server.json", {"pid": 1, "port": srv.getsockname()[1]})
+            with mock.patch.object(self.win.os, "kill", side_effect=AssertionError("signal sent")):
+                self.assertTrue(self.win.server_alive(self.dir))
+        self.assertIsNone(self.win.server_alive(self.dir))
+
+    def test_approve_without_unix_sockets_is_reported_not_raised(self):
+        event = {"submission_id": "s1", "ticket": "DEMO-1", "session": "x"}
+        with mock.patch.dict(os.environ, CLAUDE_CODE_MESSAGING_SOCKET="pipe"), \
+                mock.patch.object(self.win, "socket", types.SimpleNamespace()):
+            rec = self.win.notify_session(self.dir, event, "c2bviz.py")
+        self.assertEqual(rec["status"], "unavailable")
+        self.assertIn("no Unix sockets", rec["detail"])
 
 
 class SplitEntries(unittest.TestCase):
