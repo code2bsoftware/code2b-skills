@@ -1,7 +1,12 @@
 # Code2B Agentic Workflow
-Release version 0.0.6
+Release version 0.0.7
 
 Claude Code skills that take a project from setup to a reviewed PR. The skill files are authoritative.
+
+## What's changed in 0.0.7
+
+- **Windows (DEV-1269).** The scripts of `code2b-visualize` and `code2b-code-review` no longer need `fcntl`, which Windows does not have. The skills use `python` or `py -3` where `python3` does not start Python 3, and setup reports a missing Python.
+  - On Windows, a click on Approve cannot wake the session. The approval is saved: tell Claude Code in the chat that you clicked.
 
 ## What's changed in 0.0.6
 

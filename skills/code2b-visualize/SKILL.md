@@ -12,7 +12,7 @@ Builds and shows the final human-review page for a ticket (ticket mode), or the 
 
 Adapted in part from Nico Bailon's `visual-explainer` `diff-review` (MIT, see [NOTICE.md](NOTICE.md)): grounded claims, the same figure before and after, and labels as well as color. Its fix-and-apply loop, merge verdict and rendering kit are not used.
 
-All mechanics run through `scripts/c2bviz.py` in this skill's directory (Python 3 standard library). Call it as `python3 -I <skill-dir>/scripts/c2bviz.py <command>` from the repository root; every command prints JSON, and exit code `2` means a refusal whose `error` you report as stated. State lives in the git-ignored `.code2b/visualize/`.
+All mechanics run through `scripts/c2bviz.py` in this skill's directory (Python 3 standard library). Call it as `python3 -I <skill-dir>/scripts/c2bviz.py <command>` from the repository root. Where `python3` does not start Python 3 (on Windows it is often missing or the Microsoft Store stub), use `python`, else `py -3`, in every `python3` command of this skill and its references (shared contract item 16 in `code2b-setup-project`). Write the launcher that works into the commands you return in step 6. Every command prints JSON, and exit code `2` means a refusal whose `error` you report as stated. State lives in the git-ignored `.code2b/visualize/`.
 
 ## Model and effort
 

@@ -1,13 +1,22 @@
 """Tests for prwatch.py. Run: python3 skills/code2b-code-review/scripts/test_prwatch.py"""
 
+import errno
+import importlib.util
 import json
 import os
 import subprocess
 import sys
 import tempfile
 import time
+import types
 import unittest
 from pathlib import Path
+from unittest import mock
+
+try:
+    import fcntl
+except ImportError:  # Windows: the simulations below are skipped, the native lock test runs
+    fcntl = None
 
 SCRIPT = Path(__file__).with_name("prwatch.py")
 H, OTHER, OLD = "a" * 40, "b" * 40, "c" * 40
@@ -284,6 +293,70 @@ class PrWatch(unittest.TestCase):
                 self.answers[command] = saved
         (self.bin / "gh").unlink()
         self.assertIn("gh is not installed", self.pr(code=2)["reason"])
+
+
+def load_script(name):
+    spec = importlib.util.spec_from_file_location(name, SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@unittest.skipUnless(os.name == "nt", "needs Windows")
+class LockOnRealWindows(unittest.TestCase):
+    def test_second_watcher_is_refused_until_the_first_ends(self):
+        check_watcher_lock(self, load_script("prwatch_native"))
+
+
+def check_watcher_lock(test, module):
+    with tempfile.TemporaryDirectory() as tmp:
+        first, second = module.State(Path(tmp), "DEV-1"), module.State(Path(tmp), "DEV-1")
+        test.assertFalse(second.watcher_running())
+        test.assertTrue(first.lock())
+        test.assertTrue(second.watcher_running())
+        test.assertFalse(second.lock())
+        second.lock_file.close()
+        first.lock_file.close()
+        test.assertFalse(second.watcher_running())
+
+
+@unittest.skipUnless(fcntl, "simulates Windows on Unix")
+class SimulatedWindows(unittest.TestCase):
+    """prwatch without fcntl, with a stand-in for msvcrt."""
+
+    def setUp(self):
+        def locking(fd, mode, nbytes):
+            self.assertEqual((os.lseek(fd, 0, os.SEEK_CUR), nbytes), (0, 1))
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise PermissionError(errno.EACCES, "Permission denied")
+
+        fake = types.SimpleNamespace(LK_NBLCK=2, locking=locking)
+        with mock.patch.dict(sys.modules, {"fcntl": None, "msvcrt": fake}):
+            self.win = load_script("prwatch_windows")
+
+    def test_second_watcher_is_refused_until_the_first_ends(self):
+        check_watcher_lock(self, self.win)
+
+    def test_state_write_waits_for_a_reader(self):
+        real, busy = os.replace, [PermissionError("in use")] * 2
+
+        def replace(a, b):
+            if busy:
+                raise busy.pop()
+            return real(a, b)
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(self.win.os, "replace", replace):
+            state = self.win.State(Path(tmp), "DEV-1")
+            state.update(pr=7)
+            self.assertEqual(state.read()["pr"], 7)
+
+    def test_state_that_stays_unwritable_is_a_reported_error(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(self.win.time, "sleep"), \
+                mock.patch.object(self.win.os, "replace", side_effect=PermissionError("in use")):
+            with self.assertRaises(self.win.Fatal):
+                self.win.State(Path(tmp), "DEV-1").update(pr=7)
 
 
 if __name__ == "__main__":

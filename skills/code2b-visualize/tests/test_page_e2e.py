@@ -27,6 +27,7 @@ def drive(test, srv, phase, args=None):
 class PageInBrowser(T.Base):
     handoff = True
     report_append = T.Processing.report_append
+    changes_append = T.Processing.changes_append
 
     def drive(self, srv, phase, args=None):
         return drive(self, srv, phase, args)

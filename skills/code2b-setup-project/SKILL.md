@@ -172,6 +172,8 @@ Also check each recorded lead's identity line (see "Lead identity"), the Slack M
 
 **GitHub CLI (optional).** Run `gh auth status`. When `gh` is missing or not signed in, report it as optional and name the repair (install it, `gh auth login`): without it the session cannot notice the opened PR or the end of CodeRabbit's review, and cannot write the PR description. It never keeps setup incomplete.
 
+**Python.** Find the launcher as in shared contract item 16. When none prints `Python 3`, name the repair: install Python 3 (on Windows from python.org, with "Add python.exe to PATH"). Without it no project log can be written or committed and no review page opens. The log layout (Step 8a) then cannot be checked either: report it as unverified, continue with the items that need no script, and keep setup incomplete until a re-run with Python verifies it.
+
 **Read and respect all existing documentation.** Use it as context.
 
 **Default Linear project: one source.** `docs/CODING_STANDARDS.md` ("Integrations") is the only source of the default Linear project. If `CLAUDE.md` (or another legacy file) names a different project or team, disclose the discrepancy, follow CODING_STANDARDS, and propose removing or correcting the stale content through the approved CLAUDE.md item (Step 7). Never change either file without that approval.
@@ -180,7 +182,7 @@ Also check each recorded lead's identity line (see "Lead identity"), the Slack M
 
 - **If something is missing:** offer only the items that are missing, incomplete, outdated, or verified as not working. Do not regenerate complete documents, re-import a COMPANY_STANDARDS copy that is at the current version, ask a Project choices question the section already answers, or recreate working integrations or channels.
 - **If everything is in place:** if every required item is complete and working, report that no setup changes are needed and perform no writes.
-- **Unverifiable dependencies do not hold back other items.** A Linear MCP integration, a lead identity or `code2b-report` that cannot be verified in this session is reported as unverified, and setup stays incomplete (Step 5, "Partial completion"). An unverified Slack MCP is reported as optional and does not affect completion; the setup result always states Slack MCP's state (verified, or optional and not connected). Still present every other item this step found, mandatory or optional, each as its own approval item with its exact change (for example the exact `.gitignore` lines, or the CodeRabbit path filters), not as a question whether to propose it.
+- **Unverifiable dependencies do not hold back other items.** A Linear MCP integration, a lead identity, `code2b-report` or a log layout (no Python) that cannot be verified in this session is reported as unverified, and setup stays incomplete (Step 5, "Partial completion"). An unverified Slack MCP is reported as optional and does not affect completion; the setup result always states Slack MCP's state (verified, or optional and not connected). Still present every other item this step found, mandatory or optional, each as its own approval item with its exact change (for example the exact `.gitignore` lines, or the CodeRabbit path filters), not as a question whether to propose it.
 
 ## Step 1a: Intake
 
@@ -657,6 +659,7 @@ This contract and the reporting rules that follow are part of the shared custom-
    5. **Result.** The caller verifies the returned result. A subagent that ends without a result counts as an unconfirmed result; the "One call per write" rule of `code2b-report` still applies.
    6. **Third-party skills** (`mattpocock-skills:*`) are called directly with the Skill tool.
    7. **`code2b-visualize`.** The page server must run in the session that receives the Approve wake-up line. The subagent builds the review session and returns its directory with the exact `serve` and `open` commands; the calling session runs them.
+16. **Python launcher.** The skills write their script commands with `python3`. Where `python3 --version` does not print `Python 3`, use the first of `python` and `py -3` that does, and keep the rest of the command, `-I` included, unchanged. On Windows `python3` is often missing or the Microsoft Store stub, which prints no version and exits with 9009. When none works, stop at the first step that needs a script and report it: never replace a script by hand work. Steps that need no script continue. In setup, the log layout stays unverified and setup stays incomplete (Step 1, "Python").
 
 If a COMPANY_STANDARDS copy lacks approved rules, do not modify it incidentally during a project session. Updating the company source needs the company rule owners' approval in this skills repository; it then carries a new `Version:` line, and a re-run of setup re-imports it into each project (Step 4, "Outdated copy").
 
